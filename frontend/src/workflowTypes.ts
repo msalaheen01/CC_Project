@@ -53,6 +53,7 @@ export interface Deferral {
   reason: string
 }
 export interface Task {
+  commitment: boolean
   id: number
   case: number
   case_number: string

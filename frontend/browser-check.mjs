@@ -227,6 +227,33 @@ try {
   console.log('Pagination, case search, inline registration and initial assignment passed')
   await logout()
   await signIn('Rowan')
+  await see('CARE · Deadline Protection')
+  await see('Beyond capacity (1)')
+  await capture('care')
+  await btn('Acknowledge').click()
+  await see('Acknowledged · still outstanding')
+  await Promise.all([
+    page.waitForResponse('**/api/care/preferences/'),
+    field('Show scheduling insights').uncheck(),
+  ])
+  await page.getByText('CARE · Deadline Protection').waitFor({ state: 'hidden' })
+  await page.reload()
+  await see('Protect deadline: Example inspection')
+  assert.equal(await field('Show scheduling insights').isChecked(), false)
+  await Promise.all([
+    page.waitForResponse('**/api/care/preferences/'),
+    field('Show scheduling insights').check(),
+  ])
+  await see('CARE · Deadline Protection')
+  await btn('Team workload').click()
+  await btn('View queue').first().waitFor()
+  await btn('Scheduling policy').click()
+  await field('Low review days').fill('15')
+  await btn('Publish new version').click()
+  await see('CARE · Deadline Protection')
+  await link('DEMO-002').click()
+  await see('CARE · Scheduling insights')
+  console.log('Daily queue, overflow, acknowledgement, insights, team workload and policy passed')
   await link('Staff').click()
   await btn('+ New staff').click()
   await field('Username').fill('demo_maple')

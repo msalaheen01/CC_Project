@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Workflow } from './Workflow'
+import type { Dependency } from './workflowTypes'
 import type { Activity, Case, Context, Event, Ownership, Page, Person, Ref } from './types'
 import { Form, Load, Empty, Heading, Pager, Search } from './ui'
 import { go, name, label, options, refs, lookup, stamp } from './helpers'
@@ -253,6 +254,7 @@ function Timeline({ id }: { id: string }) {
 }
 
 function ActivityForm({ id, done, cancel }: { id: string; done: () => void; cancel: () => void }) {
+  const [evidence, setEvidence] = useState('')
   return (
     <Form
       submit="Save activity"
@@ -289,6 +291,44 @@ function ActivityForm({ id, done, cancel }: { id: string; done: () => void; canc
           {options(['reached', 'not_reached'])}
         </select>
       </label>
+      <label>
+        Communication evidence
+        <select name="evidence" value={evidence} onChange={(e) => setEvidence(e.target.value)}>
+          <option value="">None</option>
+          <option value="confirmed">Constituent received substantive update</option>
+          <option value="proxy">Substantive update sent, delivery unverified</option>
+          <option value="response">Substantive agency response</option>
+          <option value="outreach">Staff contacted agency</option>
+        </select>
+      </label>
+      {evidence && (
+        <small>
+          {evidence === 'response'
+            ? 'Use inbound agency update or received correspondence.'
+            : evidence === 'outreach'
+              ? 'Use outbound agency update, staff action or sent correspondence.'
+              : 'Use outbound constituent update or sent correspondence. Confirmed delivery requires Reached.'}
+        </small>
+      )}
+      {['response', 'outreach'].includes(evidence) && (
+        <Load<Dependency[]> url={'dependencies/?case=' + id} load={all<Dependency>}>
+          {(rows) => (
+            <label>
+              Agency dependency
+              <select required name="dependency">
+                <option value="">Choose outstanding dependency</option>
+                {rows
+                  .filter((d) => d.party === 'agency' && !d.resolved_at)
+                  .map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.description} · #{d.id}
+                    </option>
+                  ))}
+              </select>
+            </label>
+          )}
+        </Load>
+      )}
       <label>
         Summary
         <input name="summary" maxLength={255} required />
@@ -416,7 +456,7 @@ export function Workspace({ id, user, catalog }: Context & { id: string }) {
               {c.issue_location ? ' · ' + c.issue_location : ''}
             </small>
           </section>
-          <Workflow record={c} catalog={catalog} user={user}/>
+          <Workflow record={c} catalog={catalog} user={user} />
           <section className="panel pad">
             <div className="bar">
               <h2>Activity timeline</h2>

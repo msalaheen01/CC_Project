@@ -1,6 +1,6 @@
 # Constituent Services
 
-Claude Corps 2027 portfolio project. Phase 4A provides a React staff workspace
+Claude Corps 2027 portfolio project. Phase 4B provides a React staff workspace
 backed by the session-authenticated Django REST API and local SQLite.
 Use fictional data exclusively. Never connect this project to government systems.
 
@@ -107,6 +107,20 @@ process environment. See .env.example for the variable name. Django does
 not load .env files automatically. Never put secrets in frontend variables.
 No AI service or external systems are connected.
 
+## CARE daily recommendations
+
+Run the migration command above on existing databases to install the initial
+experimental policy. No new dependencies, keys, workers or services are
+needed. Link a staff profile to your account for a personal queue. Add work
+shifts in Staff and assign fictional cases. Without availability the dashboard
+shows excess work separately. Supervisors can inspect Team workload and
+administrators can publish a new scheduling policy from the dashboard.
+
+Show scheduling insights is on by default. To hide technical details across
+the app, run `$env:CARE_INSIGHTS = '0'` in the Django PowerShell window before
+starting Django. Set it to `'1'` and restart to restore individual preferences.
+See [CARE calculations, assumptions and tests](docs/care.md).
+
 ## Verify
 
 With both servers running, each request should return status ok.
@@ -122,7 +136,7 @@ Run these checks from the root independently of the servers.
 .\backend\.venv\Scripts\python.exe backend\manage.py check
 .\backend\.venv\Scripts\python.exe backend\manage.py migrate --check
 .\backend\.venv\Scripts\python.exe backend\manage.py makemigrations --check
-.\backend\.venv\Scripts\python.exe backend\manage.py test api cases
+.\backend\.venv\Scripts\python.exe backend\manage.py test api cases care
 npm.cmd --prefix frontend run lint
 npm.cmd --prefix frontend run build
 ```

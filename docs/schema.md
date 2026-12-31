@@ -42,7 +42,23 @@ erDiagram
     StaffProfile ||--o{ CaseFlag : applied_by
     StaffProfile |o--o{ CaseFlag : removed_by
     StaffProfile ||--o{ WorkShift : staff
+    CaseDependency |o--o{ CaseActivity : evidence_for
+    User |o--o{ SchedulingPolicy : author
+    User ||--o| Preference : user
+    User ||--o{ Acknowledgement : user
+    Case ||--o{ Acknowledgement : case
 ```
+
+## CARE records
+
+The cases 0004 migration adds optional activity evidence and a protected
+dependency reference. Existing activities have blank evidence. A task's
+commitment boolean defaults to false, independent of its hard deadline.
+The care migrations create SchedulingPolicy (primary key is version, latest
+published row wins), Preference (one insights setting per user) and
+Acknowledgement (unique per user, case and recommendation key). Migration
+0002 installs the first policy. Derived recommendations are computed on demand.
+See [CARE](care.md) for clocks and operational assumptions.
 
 ## Workflow records
 

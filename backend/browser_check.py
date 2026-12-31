@@ -2,15 +2,17 @@
 import os
 import secrets
 import subprocess
+from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.core.management import call_command
 from django.test import LiveServerTestCase, override_settings
+from django.utils import timezone
 
 from cases.models import Case, StaffProfile
-from cases.services import create_case
+from cases.services import create_case, assign_owner
 
 
 @override_settings(CSRF_TRUSTED_ORIGINS=["http://127.0.0.1:5193"])
@@ -30,7 +32,14 @@ class BrowserCheck(LiveServerTestCase):
                                ("Rowan", "administrator")):
             user = get_user_model().objects.create_user(username, password=password, first_name=username)
             user.groups.add(Group.objects.get(name=role))
-            StaffProfile.objects.create(user=user, display_title=role)
+            profile = StaffProfile.objects.create(user=user, display_title=role)
+            if role == "administrator":
+                assign_owner(sample, staff=profile, assigned_by=user, reason="Coverage")
+                now = timezone.now()
+                sample.tasks.create(staff=profile, title="Example inspection", task_type="other",
+                                    due_at=now-timedelta(hours=2), commitment=True,
+                                    actionable_at=now-timedelta(days=1), estimated_minutes=15,
+                                    hard_deadline=now+timedelta(days=1))
         subprocess.run(
             ["node", "browser-check.mjs"], cwd=settings.BASE_DIR.parent / "frontend",
             check=True, timeout=150,

@@ -157,6 +157,7 @@ export function NewTask({ record, catalog, user, done, dependencies }: TaskProps
         await api('tasks/', {
           ...v,
           case: record.id,
+          commitment: !!v.commitment,
           staff: v.staff || user.staff,
           dependency: v.dependency || null,
           actionable_at: v.actionable_at ? instant(v.actionable_at) : undefined,
@@ -214,6 +215,10 @@ export function NewTask({ record, catalog, user, done, dependencies }: TaskProps
           Hard deadline (optional)
           <input type="datetime-local" name="hard_deadline" />
         </label>
+        <label className="check">
+          <input type="checkbox" name="commitment" />
+          Follow-up is an explicit staff commitment
+        </label>
       </div>
       <label>
         Instructions (optional)
@@ -249,6 +254,7 @@ export function TaskRow({
       {t.instructions && <p>{t.instructions}</p>}
       <p>
         Due {stamp(t.due_at)}
+        {t.commitment && <strong> · Staff commitment</strong>}
         {t.hard_deadline && <strong> · Hard deadline {stamp(t.hard_deadline)}</strong>}
       </p>
       <small>

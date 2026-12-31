@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "api",
     "cases",
+    "care",
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -114,6 +115,8 @@ TIME_ZONE = 'UTC'
 USE_I18N = True
 
 USE_TZ = True
+
+CARE_INSIGHTS = os.getenv("CARE_INSIGHTS", "1") != "0"
 
 
 # Static files (CSS, JavaScript, Images)

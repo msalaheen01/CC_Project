@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Local constituent services",
-    "version": "4.0"
+    "version": "4.1"
   },
   "servers": [
     {
@@ -518,6 +518,20 @@
             "type": "string",
             "format": "date-time",
             "readOnly": true
+          },
+          "evidence": {
+            "enum": [
+              "",
+              "confirmed",
+              "proxy",
+              "response",
+              "outreach"
+            ],
+            "type": "string"
+          },
+          "dependency": {
+            "type": "integer",
+            "nullable": true
           }
         },
         "required": [
@@ -1091,6 +1105,9 @@
               ]
             },
             "readOnly": true
+          },
+          "commitment": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -1320,6 +1337,93 @@
         },
         "required": [
           "resolution_notes"
+        ]
+      },
+      "PolicySerializer": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "high_days": {
+            "type": "integer",
+            "maximum": 3650,
+            "minimum": 1
+          },
+          "medium_days": {
+            "type": "integer",
+            "maximum": 3650,
+            "minimum": 1
+          },
+          "low_days": {
+            "type": "integer",
+            "maximum": 3650,
+            "minimum": 1
+          },
+          "constituent_days": {
+            "type": "integer",
+            "maximum": 3650,
+            "minimum": 1
+          },
+          "response_days": {
+            "type": "integer",
+            "maximum": 3650,
+            "minimum": 1
+          },
+          "followup_days": {
+            "type": "integer",
+            "maximum": 3650,
+            "minimum": 1
+          },
+          "aging_percent": {
+            "type": "integer",
+            "maximum": 100,
+            "minimum": 0
+          },
+          "review_minutes": {
+            "type": "integer",
+            "maximum": 3650,
+            "minimum": 1
+          },
+          "update_minutes": {
+            "type": "integer",
+            "maximum": 3650,
+            "minimum": 1
+          },
+          "followup_minutes": {
+            "type": "integer",
+            "maximum": 3650,
+            "minimum": 1
+          }
+        }
+      },
+      "Display": {
+        "type": "object",
+        "properties": {
+          "insights": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "insights"
+        ]
+      },
+      "Acknowledge": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "key"
         ]
       },
       "Credentials": {
@@ -4771,6 +4875,434 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Transition"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/care/daily/": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "evaluated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "insights": {
+                      "type": "boolean"
+                    },
+                    "allowed": {
+                      "type": "boolean"
+                    },
+                    "totals": {
+                      "type": "object",
+                      "nullable": true
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "case": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "action": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string"
+                          },
+                          "algorithm": {
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": "string"
+                          },
+                          "policy": {
+                            "type": "integer"
+                          },
+                          "tier": {
+                            "type": "integer"
+                          },
+                          "clock": {
+                            "type": "object"
+                          },
+                          "ratio": {
+                            "type": "number"
+                          },
+                          "risk": {
+                            "type": "object"
+                          },
+                          "coverage": {
+                            "type": "boolean"
+                          },
+                          "blocked": {
+                            "type": "string"
+                          },
+                          "acknowledged": {
+                            "type": "boolean"
+                          },
+                          "minutes": {
+                            "type": "integer"
+                          },
+                          "bucket": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "403": {
+            "description": "Session, CSRF or role denied"
+          },
+          "404": {
+            "description": "Missing or outside scope"
+          }
+        },
+        "parameters": [
+          {
+            "name": "staff",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/care/cases/{id}/": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "evaluated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "insights": {
+                      "type": "boolean"
+                    },
+                    "allowed": {
+                      "type": "boolean"
+                    },
+                    "totals": {
+                      "type": "object",
+                      "nullable": true
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "case": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "action": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string"
+                          },
+                          "algorithm": {
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": "string"
+                          },
+                          "policy": {
+                            "type": "integer"
+                          },
+                          "tier": {
+                            "type": "integer"
+                          },
+                          "clock": {
+                            "type": "object"
+                          },
+                          "ratio": {
+                            "type": "number"
+                          },
+                          "risk": {
+                            "type": "object"
+                          },
+                          "coverage": {
+                            "type": "boolean"
+                          },
+                          "blocked": {
+                            "type": "string"
+                          },
+                          "acknowledged": {
+                            "type": "boolean"
+                          },
+                          "minutes": {
+                            "type": "integer"
+                          },
+                          "bucket": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "clocks": {
+                      "type": "object",
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "403": {
+            "description": "Session, CSRF or role denied"
+          },
+          "404": {
+            "description": "Missing or outside scope"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/care/workload/": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "staff": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "403": {
+            "description": "Session, CSRF or role denied"
+          },
+          "404": {
+            "description": "Missing or outside scope"
+          }
+        }
+      }
+    },
+    "/care/policy/": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicySerializer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "403": {
+            "description": "Session, CSRF or role denied"
+          },
+          "404": {
+            "description": "Missing or outside scope"
+          }
+        }
+      },
+      "post": {
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicySerializer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "403": {
+            "description": "Session, CSRF or role denied"
+          },
+          "404": {
+            "description": "Missing or outside scope"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicySerializer"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/care/preferences/": {
+      "patch": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Display"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "403": {
+            "description": "Session, CSRF or role denied"
+          },
+          "404": {
+            "description": "Missing or outside scope"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Display"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/care/cases/{id}/acknowledge/": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "acknowledged": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "403": {
+            "description": "Session, CSRF or role denied"
+          },
+          "404": {
+            "description": "Missing or outside scope"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Acknowledge"
               }
             }
           }

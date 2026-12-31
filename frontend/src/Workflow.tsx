@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { CaseInsights } from './Care'
 import { api, all } from './api'
 import { label, lookup, options, refs, stamp } from './helpers'
 import { Empty, Form, Load } from './ui'
@@ -25,6 +26,7 @@ export function Workflow({ record, user, catalog }: Context & { record: Case }) 
   }
   return (
     <section className="panel pad workflow">
+      <CaseInsights key={'care-' + version} id={record.id} />
       {section !== 'flags' && (
         <Load<Flag[]> key={'flags-' + version} url={path('flags')} load={all<Flag>}>
           {(rows) =>

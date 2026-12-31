@@ -147,11 +147,19 @@ class Case(Record):
 
 class Activity(Record):
     case = CaseKey()
+    dependency = RecordKey(queryset=m.CaseDependency.objects.none(), required=False, allow_null=True)
+
+    def get_fields(self):
+        fields = super().get_fields()
+        if "request" in self.context:
+            fields["dependency"].queryset = m.CaseDependency.objects.filter(
+                case__in=visible_cases(self.context["request"]))
+        return fields
 
     class Meta:
         model = m.CaseActivity
         fields = ("id", "case", "activity_type", "actor_user", "direction", "summary", "detail",
-                  "contact_result", "occurred_at", "recorded_at")
+                  "contact_result", "occurred_at", "recorded_at", "evidence", "dependency")
         read_only_fields = ("actor_user",)
 
     def validate_activity_type(self, value):

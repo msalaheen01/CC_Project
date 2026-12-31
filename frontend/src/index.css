@@ -708,3 +708,30 @@ footer button {
 aside {
   overflow-y: auto;
 }
+
+.care .entry {
+  display: grid;
+  gap: 7px;
+  padding-block: 16px;
+}
+.care .entry .bar {
+  padding: 0;
+}
+.care .entry p {
+  margin: 0;
+}
+.insight {
+  background: #f2f7f8;
+  padding: 12px;
+  border-left: 3px solid var(--teal);
+  font-size: 13px;
+}
+.care h3 {
+  font-size: 16px;
+  margin: 4px 0 10px;
+}
+.workflow > .care {
+  background: #f6fafb;
+  gap: 8px;
+  padding: 16px;
+}

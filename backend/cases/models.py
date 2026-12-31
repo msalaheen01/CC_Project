@@ -284,7 +284,17 @@ class ContactResult(models.TextChoices):
     NOT_REACHED = "not_reached", "Not reached"
 
 
+class Evidence(models.TextChoices):
+    NONE = "", "Unclassified"
+    CONFIRMED = "confirmed", "Constituent received update"
+    PROXY = "proxy", "Substantive update sent, delivery unverified"
+    RESPONSE = "response", "Substantive agency response"
+    OUTREACH = "outreach", "Agency contacted"
+
+
 class CaseActivity(models.Model):
+    evidence = models.CharField(max_length=12, choices=Evidence, blank=True)
+    dependency = models.ForeignKey("CaseDependency", models.PROTECT, null=True, blank=True)
     case = models.ForeignKey(Case, models.PROTECT, related_name="activities")
     activity_type = models.CharField(max_length=32, choices=ActivityType)
     actor_user = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, null=True, blank=True)
@@ -294,6 +304,31 @@ class CaseActivity(models.Model):
     contact_result = models.CharField(max_length=16, choices=ContactResult, blank=True)
     occurred_at = models.DateTimeField(default=timezone.now)
     recorded_at = models.DateTimeField(auto_now_add=True)
+
+    def clean(self):
+        agency = self.evidence in ("response", "outreach")
+        if agency != bool(self.dependency_id):
+            raise ValidationError("Only agency evidence requires a dependency.")
+        if not self.evidence:
+            return
+        if self.contact_result == "not_reached" or self.activity_type in ("attempted_contact", "internal_note"):
+            raise ValidationError("Notes and failed attempts cannot establish communication.")
+        if agency and not CaseDependency.objects.filter(
+            case_id=self.case_id, pk=self.dependency_id, party="agency", resolved_at=None,
+            created_at__lte=self.occurred_at,
+        ).exists():
+            raise ValidationError("Select an outstanding agency dependency on this case.")
+        direction = "inbound" if self.evidence == "response" else "outbound"
+        types = {
+            "response": ("agency_update", "received_correspondence"),
+            "outreach": ("staff_action", "sent_correspondence", "agency_update"),
+            "confirmed": ("constituent_update", "sent_correspondence"),
+            "proxy": ("constituent_update", "sent_correspondence"),
+        }
+        if self.direction != direction or self.activity_type not in types.get(self.evidence, ()):
+            raise ValidationError("Communication evidence must match the activity type and direction.")
+        if self.evidence == "confirmed" and self.contact_result != "reached":
+            raise ValidationError("Confirmed delivery requires a reached contact.")
 
     class Meta:
         verbose_name_plural = "case activities"
@@ -355,6 +390,7 @@ ACTIVE_TASKS = (TaskStatus.PENDING, TaskStatus.STARTED)
 
 
 class CaseTask(models.Model):
+    commitment = models.BooleanField(default=False)
     case = models.ForeignKey(Case, models.PROTECT, related_name="tasks")
     staff = models.ForeignKey(StaffProfile, models.PROTECT, related_name="tasks")
     dependency = models.ForeignKey(CaseDependency, models.PROTECT, blank=True, null=True)

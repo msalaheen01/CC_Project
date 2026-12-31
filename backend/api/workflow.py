@@ -167,7 +167,7 @@ class TaskSerializer(WorkflowSerializer):
         fields = ("id", "case", "case_number", "staff", "title", "instructions", "task_type",
                   "status", "created_at", "actionable_at", "due_at", "hard_deadline",
                   "estimated_minutes", "completed_at", "completed_by", "cancellation_reason",
-                  "dependency", "dependency_id", "overdue", "deferrals")
+                  "dependency", "dependency_id", "overdue", "deferrals", "commitment")
         read_only_fields = ("status", "created_at", "completed_at", "completed_by", "cancellation_reason")
 
     def validate(self, attrs):

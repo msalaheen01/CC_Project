@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Daily } from './Care'
 import type { Case, Context, Page, Person, Catalog } from './types'
 import { Load, Empty, Heading, Pager, Search } from './ui'
 import { date, label, lookup, name, options, refs } from './helpers'
@@ -83,6 +84,7 @@ export function Directory({ user, catalog, dashboard }: Context & { dashboard: b
           + New case
         </a>
       </Heading>
+      {dashboard && <Daily user={user} />}
       {dashboard && !user.staff ? (
         <Empty>
           Your account has no staff profile. Ask an administrator to link one for assignment counts.{' '}

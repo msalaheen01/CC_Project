@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import include, path
 from rest_framework.routers import SimpleRouter
 
 from . import resources as r
@@ -16,4 +16,4 @@ for prefix, view in (
 ):
     router.register(prefix, view, basename=prefix)
 
-urlpatterns = [path("session/", Session.as_view()), *router.urls]
+urlpatterns = [path("care/", include("care.urls")), path("session/", Session.as_view()), *router.urls]

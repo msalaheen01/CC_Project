@@ -207,3 +207,45 @@ returns 400 until each outstanding task has been completed or cancelled.
 Dependency parties are agency, constituent, staff and third_party.
 Flags use cm_referral or cm_monitoring. Resolving a dependency leaves its
 tasks intact. A case review task does not substitute for POST to reviews/.
+
+## CARE
+
+Session authentication, role checks and the CSRF rules above also cover CARE.
+Queues are recalculated on request using one server timestamp. Responses are
+unpaginated. No GET changes work records.
+
+| Method and path under /api/ | Scope and result |
+| --- | --- |
+| GET care/daily/ | Current profile's ranked items, totals, local day boundary and display settings. A missing profile returns null totals. Supervisors and administrators may specify ?staff=4. |
+| GET care/cases/{id}/ | Accessible case clocks and recommended actions, empty for closed cases. Out-of-scope case IDs return 404. |
+| GET care/workload/ | Supervisor or administrator only. Per-profile totals and recommendations requiring coverage, including work without a profile. |
+| POST care/cases/{id}/acknowledge/ | Submit the exact item key as `{"key":"<current key>"}`. Idempotent for the same user and recommendation. A changed or unavailable key returns 400. |
+| PATCH care/preferences/ | Persist `{"insights":false}` for the signed-in user. Returns effective insights and allowed. |
+| GET care/policy/ | Administrator only. Current settings, version ID and publication timestamp. |
+| POST care/policy/ | Administrator only. Publish a new version with overrides such as `{"low_days":12,"aging_percent":25}`. Returns 201. |
+
+A daily item contains case and optional task identifiers, an action, operational
+title, primary reason, factors, estimated minutes, due instant, risk by deadline
+kind, coverage and acknowledgement state. Bucket is selected, overflow or
+blocked. With diagnostics available, version, policy, concept, tier and clock
+explain the decision. Clock source can be null. Baseline is the fallback
+instant, not evidence of communication. See [CARE](care.md).
+
+Task POST now accepts `"commitment":true` for an explicit staff promise tied
+to due_at. Existing tasks default to false. Defer actual tasks through the
+existing defer endpoint. Derived recommendations have no synthetic task ID.
+
+Activity POST accepts optional evidence and dependency. For an outstanding
+agency dependency on the same case, record an inbound response as follows.
+
+```json
+{"case":7,"activity_type":"agency_update","direction":"inbound","dependency":9,"evidence":"response","summary":"Inspection report received"}
+```
+
+For outreach, use outbound staff_action, agency_update or sent_correspondence
+with evidence outreach and the dependency ID. For responses, inbound
+received_correspondence is also valid. For constituent updates, use outbound
+constituent_update or sent_correspondence, no dependency, and evidence
+confirmed with contact_result reached, or proxy for unverified delivery.
+A failed attempt cannot be used as evidence. Unclassified activities remain
+valid and do not change these clocks.
