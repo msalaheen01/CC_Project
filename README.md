@@ -131,6 +131,13 @@ Conflicting shifts are excluded from capacity until corrected.
 .\backend\.venv\Scripts\python.exe backend\manage.py check_shifts
 ```
 
+## Phase 4G research
+
+The [neglect-prevention study](docs/study-v3/README.md) includes the
+[owner summary](docs/study-v3/owner-report.md), paired results and verification
+commands. The separate 3.1 research engine does not change the live queue or
+the Simulation 3.0 lab.
+
 ## CARE Evaluation Lab
 
 Run `migrate` on existing checkouts, start both servers and sign in as an
