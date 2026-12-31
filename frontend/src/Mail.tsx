@@ -276,6 +276,7 @@ function Association({ t, refresh }: { t: Detail; refresh: () => void }) {
 function Reader({ t, refresh }: { t: Detail; refresh: () => void }) {
   const [draft, set] = useState<null | boolean>(null)
   const [error, fail] = useState('')
+  if (t.state === 'restricted') return <p>Case access unavailable. Conversation restricted.</p>
   return (
     <>
       <h2>{t.subject}</h2>
@@ -357,7 +358,7 @@ export default function Mail({ id, agencies }: { id?: string; agencies: Ref[] })
                 .toLowerCase()
                 .includes(query.toLowerCase()),
           )
-          .sort((a, b) => latest(b).id - latest(a).id)
+          .sort((a, b) => (latest(b)?.id ?? 0) - (latest(a)?.id ?? 0))
         return (
           <>
             <Heading title="Simulated Outlook">
@@ -406,7 +407,7 @@ export default function Mail({ id, agencies }: { id?: string; agencies: Ref[] })
                       href={'#mail/' + t.id}
                     >
                       <small>
-                        {stamp(latest(t).sent_at)} · {t.messages.length}
+                        {t.messages.length > 0 && stamp(latest(t).sent_at)} · {t.messages.length}
                       </small>
                       {unread(t) && '● '}
                       {t.subject}

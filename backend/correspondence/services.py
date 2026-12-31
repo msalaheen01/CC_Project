@@ -70,7 +70,7 @@ def deliver(request, staff, pk, *, client_id, inbound, body, cc, inquiry=False,
     local, external = address(staff), thread.correspondent
     if following and pk and not thread.messages.filter(outreach__pk=following, outreach__ended_at=None).exists():
         raise ValidationError("Choose a request in this conversation.")
-    if inquiry and thread.case_id and not accessible(request, thread):
+    if not inbound and thread.case_id and not accessible(request, thread):
         raise ValidationError("Case access required.")
     message = Message.objects.create(
         thread=thread, client_id=client_id, body=body, cc=cc, inbound=inbound,
@@ -94,6 +94,28 @@ def deliver(request, staff, pk, *, client_id, inbound, body, cc, inquiry=False,
     return thread
 
 
+def correct_inquiry(thread, target):
+    """Only move an untouched dependency created by this exact outreach."""
+    messages = thread.messages.all()
+    if not messages.filter(outreach__isnull=False).exists():
+        return
+    error = ValidationError("Cannot move shared or reviewed outreach. Both cases need prior agency links.")
+    if thread.paused or messages.count() != 1 or target.status == "closed":
+        raise error
+    msg = messages.get()
+    window = msg.outreach
+    dep = thread.case.dependencies.select_for_update().get(pk=window.dependency_id)
+    if (dep.created_at != msg.sent_at or dep.resolved_at or window.ended_at or
+            window.reviews.exists() or dep.windows.count() != 1 or dep.casetask_set.exists() or
+            msg.activity.dependency_id != dep.pk or dep.caseactivity_set.exclude(pk=msg.activity_id).exists()):
+        raise error
+    for case in (thread.case, target):
+        if not case.agency_links.filter(agency=thread.agency, ended_at=None, added_at__lte=msg.sent_at).exists():
+            raise error
+    dep.case = target
+    dep.save(update_fields=["case"])
+
+
 @transaction.atomic
 def confirm(request, staff, pk, *, case, revision, reason, exclude, existing=None):
     thread = lock_thread(staff, pk)
@@ -102,14 +124,15 @@ def confirm(request, staff, pk, *, case, revision, reason, exclude, existing=Non
     allowed = visible_cases(request).select_for_update()
     previous = thread.case_id
     if previous:
-        if previous != case and thread.messages.filter(outreach__isnull=False).exists():
-            raise ValidationError("Tracked outreach cannot be moved between cases.")
-        get_object_or_404(allowed, pk=previous)
+        thread.case = get_object_or_404(allowed, pk=previous)
         if not reason:
             raise ValidationError("Explain the correction or review.")
         if case == previous and not thread.paused:
             raise ValidationError("Already linked.")
-    thread.case = get_object_or_404(allowed, pk=case)
+    target = get_object_or_404(allowed, pk=case)
+    if previous and previous != case:
+        correct_inquiry(thread, target)
+    thread.case = target
     if not previous:
         # Preserve latest-only logging for general mail. Marked inquiries are explicit evidence.
         latest = thread.messages.last()

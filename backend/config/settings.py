@@ -84,6 +84,9 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
+        # Reserve the single SQLite writer before idempotency reads, avoiding
+        # competing deferred transactions both trying to upgrade their lock.
+        'OPTIONS': {'transaction_mode': 'IMMEDIATE'},
     }
 }
 

@@ -63,8 +63,11 @@ in Django Admin.
 Administrators create accounts in Staff. Supervisors can inspect schedules
 and counts. Click either count to see assigned cases or unfinished tasks.
 Deactivation preserves work and displays a reassignment warning. Transfer
-the case first if the new task assignee needs access. Then use Reassign task
-on each outstanding item. Account and case transfers never move tasks implicitly.
+the case first if the new task assignee needs access. Active tasks assigned
+to the outgoing owner follow the case. Separately delegated tasks stay with
+their assignees. Review these individually and use Reassign task as needed.
+Closure requires finishing or cancelling active tasks and explicitly
+confirming any agency obligations that will remain outstanding.
 Enter individual shifts in browser local time. Leave days off empty or edit
 capacity to zero for absences. Calendar deadlines remain unchanged.
 

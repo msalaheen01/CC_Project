@@ -27,10 +27,18 @@ def create_case(case, *, created_by):
 
 
 @transaction.atomic
-def change_status(case, *, to_status, changed_by, reason, outcome="", outcome_evidence_note=""):
+def change_status(case, *, to_status, changed_by, reason, outcome="", outcome_evidence_note="",
+                  retain_obligations=False):
     current = Case.objects.select_for_update().get(pk=case.pk)
     if to_status == Status.CLOSED and current.tasks.filter(status__in=ACTIVE_TASKS).exists():
         raise ValidationError("Complete or cancel each outstanding task before closing the case.")
+    if to_status == Status.CLOSED:
+        pending = current.dependencies.filter(party="agency", resolved_at=None)
+        if pending.exists():
+            if not retain_obligations:
+                raise ValidationError("Review outstanding agency obligations and confirm they will remain open.")
+            ids = ", ".join(str(i) for i in pending.order_by("pk").values_list("pk", flat=True))
+            outcome_evidence_note = f"{outcome_evidence_note}\nAgency obligations retained: {ids}".strip()
     event = CaseStatusEvent(
         case=current, from_status=current.status, to_status=to_status,
         changed_by=changed_by, reason=(reason or "").strip(), outcome=outcome,
@@ -47,14 +55,16 @@ def assign_owner(case, *, staff, assigned_by, reason):
     current = Case.objects.select_for_update().get(pk=case.pk)
     now = timezone.now()
     previous = current.ownerships.filter(ended_at=None).first()
+    if previous and previous.staff_id == staff.pk and reason.strip():
+        return previous
     current.ownerships.filter(ended_at=None).update(ended_at=now)
-    # Only owner-bound document work follows the case. Preserve separately delegated tasks.
-    documents = current.tasks.filter(status__in=ACTIVE_TASKS, responsereview__isnull=False)
+    # Keep active work executable after the previous owner loses access.
+    work = current.tasks.filter(status__in=ACTIVE_TASKS)
     if previous:
-        documents = documents.filter(staff_id=previous.staff_id)
+        work = work.filter(staff_id=previous.staff_id)
     else:
-        documents = documents.filter(staff__user_id=current.created_by_id)
-    documents.update(staff=staff)
+        work = work.filter(staff__user_id=current.created_by_id)
+    work.update(staff=staff)
     shifts, _ = partition(staff.shifts.all())
     next_shift = next((s for s in shifts if s.available_minutes and s.ends_at > now), None)
     return _record(CaseOwnership(

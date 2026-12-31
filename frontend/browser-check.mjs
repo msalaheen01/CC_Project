@@ -252,6 +252,7 @@ try {
   await btn('Confirm close').click()
   assert.equal(await field('Closure outcome').evaluate((el) => el.validity.valueMissing), true)
   await field('Closure outcome').selectOption('resolved')
+  await page.getByRole('checkbox', { name: /Keep these agency obligations/ }).check()
   await btn('Confirm close').click()
   await see('Closed · Resolved')
   await btn('Reopen case').click()

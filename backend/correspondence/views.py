@@ -51,6 +51,9 @@ def mailbox(request):
 
 def describe(request, t, detail=False):
     available = accessible(request, t)
+    if not available:
+        return dict(id=t.pk, subject="Restricted conversation", state="restricted",
+                    linked=None, agency="", correspondent="", messages=[], references=[])
     messages = list(t.messages.all())
     result = dict(
         id=t.pk, subject=t.subject, agency=t.agency.name, correspondent=t.correspondent,
@@ -100,6 +103,8 @@ class Mail(APIView):
         data.is_valid(raise_exception=True)
         if action == "read":
             thread = get_object_or_404(Thread, mailbox=staff, pk=pk)
+            if not accessible(request, thread):
+                raise s.ValidationError("Case access required.")
             thread.messages.filter(inbound=True).update(**data.validated_data)
         elif action == "link":
             thread = confirm(request, staff, pk, **data.validated_data)

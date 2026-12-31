@@ -232,6 +232,7 @@ class Transition(Strict, s.Serializer):
 
 
 class Close(Transition):
+    retain_obligations = s.BooleanField(default=False)
     outcome = s.ChoiceField(choices=m.Outcome.choices)
     outcome_evidence_note = s.CharField(required=False, allow_blank=True)
 

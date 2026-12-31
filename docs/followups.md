@@ -85,9 +85,10 @@ CHECK-1 (overdue ramp investigation for part-time Laurel) and CHECK-2
 The command skips an existing demo batch. Demo schedules are finite.
 Add shifts under Staff to demonstrate future coverage if those shifts expire.
 
-Confirm the case carefully. Once tracked evidence exists, moving the thread
-to a different case is blocked to avoid moving obligations or task history
-silently. Phase 5A correction remains available on ordinary threads. Held
+Confirm the case carefully. [Phase 5D](phase-5d/README.md) allows moving
+one untouched inquiry when both accessible cases already had the agency
+link before outreach. Shared and reviewed work remains protected.
+Phase 5A correction remains available on ordinary threads. Held
 messages require conflict review before tracking. Previously unclassified
 mail is not automatically backfilled. For several requests in one reply,
 staff must choose the relevant request and review others separately.

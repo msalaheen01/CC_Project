@@ -162,6 +162,14 @@ class Cases(Editable):
     def close(self, request, pk=None):
         return self.transition(request, m.Status.CLOSED)
 
+    @action(detail=True)
+    def outstanding(self, request, pk=None):
+        case = self.get_object()
+        return Response(dict(
+            tasks=list(case.tasks.filter(status__in=m.ACTIVE_TASKS).values_list("title", flat=True)),
+            agencies=list(case.dependencies.filter(party="agency", resolved_at=None)
+                          .values_list("description", flat=True))))
+
     @action(detail=True, methods=["post"])
     def reopen(self, request, pk=None):
         return self.transition(request, m.Status.OPEN)

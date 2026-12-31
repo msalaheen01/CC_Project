@@ -217,6 +217,21 @@ Saved results remain in SQLite. The local research command is separate.
 
 ## Verify
 
+See the [Phase 5D audit](docs/phase-5d/README.md) and
+[isolated owner walkthrough](docs/phase-5d/walkthrough.md). After the
+standard checks below, run the synthetic integration and Edge audit from
+the root. It uses a disposable database and regenerates five fictional
+screenshots. Use the second command separately for an interactive session.
+
+```powershell
+.\backend\.venv\Scripts\python.exe backend\phase5d.py
+.\backend\.venv\Scripts\python.exe backend\phase5d.py manual
+```
+
+SQLite uses IMMEDIATE transactions so concurrent deliveries reserve the
+writer before checking message IDs. Restart existing Django processes to
+pick up settings changes. No new packages or migration are needed for 5D.
+
 With both servers running, each request should return status ok.
 
 ```powershell

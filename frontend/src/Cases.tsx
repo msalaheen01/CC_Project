@@ -410,6 +410,16 @@ export function Workspace({ id, user, catalog }: Context & { id: string }) {
                   <>
                     {action === 'close' && (
                       <>
+                        <Load<{ tasks: string[]; agencies: string[] }> url={url + 'outstanding/'}>
+                          {({ tasks, agencies }) => <>
+                            {tasks.length > 0 && <p role="alert">Complete or cancel open tasks first · {tasks.join(', ')}</p>}
+                            {agencies.length > 0 && <label>
+                              <input type="checkbox" required name="retain_obligations" value="true" />
+                              Keep these agency obligations open after closure · {agencies.join(', ')}
+                              <small>Tracked reminders stay in Follow-ups. Closed cases leave CARE.</small>
+                            </label>}
+                          </>}
+                        </Load>
                         <label>
                           Closure outcome
                           <select required name="outcome">

@@ -87,7 +87,7 @@ interpretation, external communication or change to CARE 1.1 is involved.
   A later manual transfer supersedes the handback. No parallel access
   or automatic escalation is granted.
 - Handoff details are editable snapshots. Review live tasks and Follow-ups
-  for later changes. The existing owner-bound document tasks follow the
+  for later changes. Active tasks held by the outgoing owner follow the
   transfer. Other independently assigned tasks keep their assignees.
   Supervisors may need to reassign them. Existing deadlines stay intact.
 - The navigation badge counts unread posts and unacknowledged assignments.
@@ -97,10 +97,9 @@ interpretation, external communication or change to CARE 1.1 is involved.
   escalation interval for missed acknowledgment are pending decisions.
 - A staff profile is needed to participate. Managers without a profile can
   review assignment coverage and configure channels.
-- **Phase 5B pending refinement.** A tracked email conversation cannot
-  currently be moved to another case. Correcting that association requires
-  a decision on preserving evidence, task history and active obligations.
-  Phase 5C leaves that restriction in place.
+- **Pending refinement.** Shared or reviewed outreach cannot be moved
+  between cases. [Phase 5D](phase-5d/README.md) permits correction only
+  for an isolated inquiry with verified prior agency links.
 
 
 ## Verification
