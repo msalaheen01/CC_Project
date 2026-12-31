@@ -24,11 +24,12 @@ def spreadsheet(result):
     metrics = list(result["summary"]["CARE"])
     writer = csv.writer(out)
     writer.writerow(["synthetic", "version", "scenario", "seed", "policy", "policy_version",
-                     "config", *metrics])
+                     "config", "limitations", *metrics, *["delta_"+k for k in metrics]])
     for run in result["runs"]:
         for name, data in run["results"].items():
             writer.writerow(["Synthetic", result["version"], config["scenario"], run["events"]["seed"],
-                             name, result["versions"][name], json.dumps(config),
-                             *(data["metrics"][k] for k in metrics)])
+                             name, result["versions"][name], json.dumps(config), result["limitations"],
+                             *(data["metrics"][k] for k in metrics),
+                             *(data.get("change", {}).get(k) for k in metrics)])
     return out.getvalue()
 

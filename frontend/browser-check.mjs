@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import { createServer } from 'vite'
 import assert from 'node:assert/strict'
@@ -265,8 +266,12 @@ try {
   await field('Duration (days)').fill('14')
   await field('Repeated runs').fill('2')
   await field('First seed').fill('731')
+  for (const p of ['v2A', 'v2B', 'v2C']) await field('CARE ' + p).check()
   await btn('Run simulation').click()
   await field('Comparison').waitFor()
+  await field('Allocation worker').selectOption('1')
+  await page.getByRole('img', { name: 'Staff minutes' }).waitFor()
+  await field('Comparison').selectOption('v2C')
   await capture('lab')
   await field('Comparison').selectOption('EDF')
   const table = page.getByRole('table', { name: 'Policy results' })
@@ -286,6 +291,7 @@ try {
   await field('Inspection seed').selectOption('1')
   for (const [control, extension] of [
     [btn('Export SVG').first(), '.svg'],
+    [btn('Export capacity SVG'), '.svg'],
     [link('JSON · full data'), '.json'],
     [link('CSV · all runs'), '.csv'],
     [btn('Export summary'), '.txt'],
@@ -293,6 +299,14 @@ try {
     const [file] = await Promise.all([page.waitForEvent('download'), control.click()])
     assert.ok(file.suggestedFilename().endsWith(extension))
     assert.equal(await file.failure(), null)
+    const content = await readFile(await file.path(), 'utf8')
+    for (const token of ['v2C', 'review_share', 'development', 'minutes_review', 'Synthetic'])
+      assert.ok(content.includes(token), extension + ' missing ' + token)
+    assert.ok(
+      content.includes(
+        extension === '.csv' ? 'delta_age' : extension === '.json' ? '"change"' : 'changeFromV1',
+      ),
+    )
   }
   await page.reload()
   await field('Saved experiments').selectOption({ index: 1 })

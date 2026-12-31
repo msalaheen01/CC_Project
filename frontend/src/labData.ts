@@ -47,6 +47,8 @@ export interface Run {
   results: Record<
     string,
     {
+      allocation?: Allocation[]
+      change?: Values
       metrics: Values
       priorities: Record<string, Values>
       timeline: Values[]
@@ -69,11 +71,21 @@ export interface LabResult {
 }
 export const colors: Record<string, string> = {
   CARE: '#006e65',
+  v2A: '#b22652',
+  v2B: '#406717',
+  v2C: '#006392',
   FIFO: '#345cc0',
   Static: '#ad4f09',
   EDF: '#82409b',
 }
-export const policyName = (p: string) => (p === 'Static' ? 'Static Priority' : p)
+export const policyName = (p: string) =>
+  p === 'Static'
+    ? 'Static Priority'
+    : p === 'CARE'
+      ? 'CARE v1'
+      : p.startsWith('v2')
+        ? 'CARE ' + p
+        : p
 export const metrics: Record<string, string> = {
   missed_pct: 'Hard deadlines missed (%) ↓',
   missed: 'Hard deadlines missed ↓',
@@ -129,4 +141,22 @@ export function download(name: string, text: string, type = 'text/plain') {
   a.download = name
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+export interface Allocation {
+  worker: number
+  day: number
+  available: number
+  hard: number
+  commitment: number
+  review: number
+  update: number
+  followup: number
+  other: number
+  unused: number
+  skipped: Record<string, string>
+  excluded: Record<string, number>
+  warnings: (string | number)[]
+  escalations: number[]
+  exceptions: { task: number; action: string; case: number; reason: string }[]
 }

@@ -8,8 +8,11 @@ START = datetime(2030, 1, 7, 9, tzinfo=timezone.utc)
 DAY = timedelta(days=1)
 PRIORITIES = ("high", "medium", "low")
 POLICIES = ("CARE", "FIFO", "Static", "EDF")
+VARIANTS = ("v2A", "v2B", "v2C")
 # label, default, minimum, interactive maximum
 FIELDS = {
+    "review_share": ("Experimental review (%)", 20, 0, 100),
+    "update_share": ("Experimental update (%)", 10, 0, 100),
     "initial": ("Starting cases", 30, 1, 160),
     "staff": ("Staff count", 3, 1, 12),
     "part_time": ("Part-time staff (%)", 33, 0, 100),
@@ -40,11 +43,11 @@ SCENARIOS = {
 
 def defaults(scenario):
     return dict({k: v[1] for k, v in FIELDS.items()}, **SCENARIOS[scenario][2],
-                scenario=scenario, policies=list(POLICIES))
+                designation="development", scenario=scenario, policies=list(POLICIES))
 
 
 def validate(raw, cli=False):
-    if not isinstance(raw, dict) or set(raw) - set(FIELDS) - {"scenario", "policies"}:
+    if not isinstance(raw, dict) or set(raw) - set(FIELDS) - {"scenario", "policies", "designation"}:
         raise s.ValidationError("Unknown configuration fields.")
     scenario = s.ChoiceField(choices=tuple(SCENARIOS)).run_validation(raw.get("scenario", "normal"))
     config = {**defaults(scenario), **raw}
@@ -54,10 +57,13 @@ def validate(raw, cli=False):
         config[k] = s.IntegerField(min_value=minimum, max_value=maximum).run_validation(config[k])
     if sum(config[k] for k in PRIORITIES) != 100:
         raise s.ValidationError("Priority percentages must total 100.")
-    names = s.ListField(child=s.ChoiceField(choices=POLICIES), max_length=4).run_validation(config["policies"])
+    config["designation"] = s.ChoiceField(choices=("development", "held-out", "diagnostic", "sensitivity")).run_validation(config["designation"])
+    if config["review_share"] + config["update_share"] > 100:
+        raise s.ValidationError("Combined experimental reserves cannot exceed 100%.")
+    names = s.ListField(child=s.ChoiceField(choices=POLICIES + VARIANTS), max_length=7).run_validation(config["policies"])
     if "CARE" not in names or len(set(names)) < 2:
         raise s.ValidationError("Choose CARE and at least one comparator.")
-    config["policies"] = [p for p in POLICIES if p in names]
+    config["policies"] = [p for p in POLICIES + VARIANTS if p in names]
     cases = config["initial"] + config["days"]*config["incoming"]*(2 if scenario == "surge" else 1)
     jobs = cases * config["intensity"]
     cost = config["days"]*config["runs"]*len(config["policies"])*(cases + jobs + jobs**2/600)

@@ -24,7 +24,7 @@ function Lab({ index }: { index: Index }) {
           { id: data.id, config: data.config, created_at: new Date().toISOString() },
           ...saved,
         ])
-      set(data.config)
+      set({ ...index.presets[data.config.scenario].config, ...data.config })
       pick(String(data.id))
       show(data)
       expand(false)
@@ -81,6 +81,21 @@ function Lab({ index }: { index: Index }) {
               </label>
               <small>
                 {index.presets[config.scenario].description} Priority shares must total 100%.
+              </small>
+              <label>
+                Experiment designation
+                <select
+                  value={String(config.designation)}
+                  onChange={(e) => change({ designation: e.target.value })}
+                >
+                  {['development', 'held-out', 'diagnostic', 'sensitivity'].map((v) => (
+                    <option key={v}>{v}</option>
+                  ))}
+                </select>
+              </label>
+              <small>
+                Labels describe intended use. Track unused seeds separately. A protects reviews, B
+                updates, C both. Production stays on v1.
               </small>
               <div className="labFields">
                 {Object.entries(index.fields).map(([k, [text, , min, max]]) => (

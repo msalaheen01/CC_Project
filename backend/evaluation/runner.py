@@ -1,17 +1,17 @@
 from statistics import mean, pstdev
 from types import SimpleNamespace as Row
 
-from . import adapters, metrics
+from . import adapters, metrics, diagnostics
 from .scenarios import generate, PRIORITIES, DAY, START, SCENARIOS
 from .state import Case
 
-VERSION = "1.0"
+VERSION = "2.0"
 
 
 def simulate(events, name, config, policy):
     workers = [dict(available=0, used=0, actions=0) for _ in events["shifts"]]
     groups = [[] for _ in workers]
-    cases, timeline = [], []
+    cases, timeline, allocation = [], [], []
     for day in range(config["days"]):
         now = START + DAY*day
         for spec in events["cases"]:
@@ -23,7 +23,8 @@ def simulate(events, name, config, policy):
             c.begin(day)
         available = used = shortage = urgent = elapsed = 0
         for i, worker in enumerate(workers):
-            rows, budget, ns = adapters.schedule(groups[i], name, events["shifts"][i], day, policy)
+            rows, budget, ns, stats = adapters.schedule(groups[i], name, events["shifts"][i], day, policy)
+            allocation.append(diagnostics.record(rows, budget, stats, day, i))
             worker["available"] += budget
             available += budget
             elapsed += ns
@@ -44,8 +45,10 @@ def simulate(events, name, config, policy):
             c.finish_day(day, policy)
         timeline.append(metrics.snapshot(cases, day+1, available, used, shortage, urgent, elapsed))
     days = config["days"]
-    return dict(metrics=metrics.summarize(cases, days, timeline, workers), timeline=timeline,
-                staff=workers, cases=[metrics.inspect(c, days) for c in cases],
+    totals = metrics.summarize(cases, days, timeline, workers)
+    totals.update(diagnostics.totals(allocation))
+    return dict(metrics=totals, timeline=timeline,
+                allocation=allocation, staff=workers, cases=[metrics.inspect(c, days) for c in cases],
                 priorities={k:metrics.review_stats([c for c in cases if c.priority == k], days)
                             for k in PRIORITIES})
 
@@ -61,12 +64,18 @@ def aggregate(rows):
 
 def experiment(config):
     params = adapters.parameters()
-    policy = Row(pk=1, **params)
+    policy = Row(pk=1, review_share=config.get("review_share", 20),
+                 update_share=config.get("update_share", 10), **params)
     runs = []
     for seed in range(config["seed"], config["seed"]+config["runs"]):
         events = generate(config, seed)
         results = {name:simulate(events, name, config, policy) for name in config["policies"]}
         runs.append(dict(events=events, results=results))
+    for run in runs:
+        base = run["results"]["CARE"]["metrics"]
+        for data in run["results"].values():
+            data["change"] = {k:v-base[k] if v is not None and base[k] is not None else None
+                              for k,v in data["metrics"].items()}
     summary = {p:aggregate([run["results"][p]["metrics"] for run in runs]) for p in config["policies"]}
     return dict(synthetic=True, version=VERSION, start=START.date().isoformat(), config=config,
                 scenario=SCENARIOS[config["scenario"]][1], versions=adapters.VERSIONS,

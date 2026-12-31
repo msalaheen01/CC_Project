@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { AllocationPanel } from './AllocationPanel'
 import { LabChart } from './LabChart'
 import {
   average,
@@ -157,6 +158,20 @@ export function LabResults({ data }: { data: LabResult }) {
   )
   const fairness = (p: string, k: string, priority: string) =>
     average(runs.map((r) => r.results[p].priorities[priority][k]))
+  const metadata = JSON.stringify({
+    config: data.config,
+    versions: data.versions,
+    limitations: data.limitations,
+    runs: runs.map((r) => ({
+      seed: r.events.seed,
+      policies: Object.fromEntries(
+        policies.map((p) => [
+          p,
+          { metrics: r.results[p].metrics, changeFromV1: r.results[p].change },
+        ]),
+      ),
+    })),
+  })
   const summary = () =>
     download(
       'synthetic-summary.txt',
@@ -166,7 +181,7 @@ export function LabResults({ data }: { data: LabResult }) {
         data.scenario,
         JSON.stringify(data.config),
         JSON.stringify(data.versions),
-        'CARE minus comparator, relative to comparator. Arrows indicate preferred direction.',
+        'Comparator minus CARE v1, relative to CARE v1. Arrows indicate preferred direction.',
         ...keyMetrics.map(
           (k) =>
             metrics[k] +
@@ -177,11 +192,12 @@ export function LabResults({ data }: { data: LabResult }) {
                   policyName(p) +
                   ' ' +
                   fmt(val(p, k)) +
-                  (p === 'CARE' ? '' : ' / difference ' + contrast(val('CARE', k), val(p, k))),
+                  (p === 'CARE' ? '' : ' / difference ' + contrast(val(p, k), val('CARE', k))),
               )
               .join(' | '),
         ),
         data.limitations,
+        metadata,
       ].join('\n'),
     )
   return (
@@ -218,7 +234,7 @@ export function LabResults({ data }: { data: LabResult }) {
                 .filter((p) => p !== 'CARE')
                 .map((p) => (
                   <option key={p} value={p}>
-                    CARE vs {policyName(p)}
+                    CARE v1 vs {policyName(p)}
                   </option>
                 ))}
             </select>
@@ -245,8 +261,8 @@ export function LabResults({ data }: { data: LabResult }) {
           <button onClick={summary}>Export summary</button>
         </div>
         <small>
-          ↑ Higher preferred · ↓ Lower preferred · Dot indicates context only. Differences are CARE
-          minus comparator, relative to the comparator.{' '}
+          ↑ Higher preferred · ↓ Lower preferred · Dot indicates context only. Differences are
+          comparator minus CARE v1, relative to CARE v1.{' '}
           {runs.length > 1 ? 'Mean ± population SD.' : ''} A dash indicates no applicable
           denominator.
         </small>
@@ -275,7 +291,7 @@ export function LabResults({ data }: { data: LabResult }) {
                           {data.summary[p][k].n} of {runs.length} seeds applicable
                         </small>
                       )}
-                      {p !== 'CARE' && <small>Δ {contrast(val('CARE', k), val(p, k))}</small>}
+                      {p !== 'CARE' && <small>Δ {contrast(val(p, k), val('CARE', k))}</small>}
                     </td>
                   ))}
                 </tr>
@@ -340,6 +356,7 @@ export function LabResults({ data }: { data: LabResult }) {
               key={k}
               title={trends[k]}
               caption={caption}
+              metadata={metadata}
               day={day}
               series={series((p) => timeline[p].map((t) => t[k]))}
             />
@@ -354,6 +371,7 @@ export function LabResults({ data }: { data: LabResult }) {
               key={k}
               title={metrics[k].slice(0, -2)}
               caption={caption}
+              metadata={metadata}
               labels={['Full horizon']}
               series={series((p) => [val(p, k)])}
             />
@@ -362,6 +380,7 @@ export function LabResults({ data }: { data: LabResult }) {
             title="Cases reviewed (%) by priority"
             labels={priorities.map(label)}
             caption={caption}
+            metadata={metadata}
             series={series((p) =>
               priorities.map((priority) => fairness(p, 'reviewed_pct', priority)),
             )}
@@ -434,6 +453,9 @@ export function LabResults({ data }: { data: LabResult }) {
           </div>
         </details>
       </section>
+      {runs[0].results.CARE.allocation && (
+        <AllocationPanel run={runs[0]} day={day} policies={policies} metadata={metadata} />
+      )}
       <CaseTrace runs={data.runs} policies={policies} start={data.start} />
     </>
   )

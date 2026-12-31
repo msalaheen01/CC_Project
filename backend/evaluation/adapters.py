@@ -6,9 +6,11 @@ from types import SimpleNamespace as Row
 
 from care import capacity, clocks, recommendations as rec
 from care.models import SchedulingPolicy
-from .scenarios import DAY, START, POLICIES
+from . import variants
+from .scenarios import DAY, START, POLICIES, VARIANTS
 
 VERSIONS = {name: rec.VERSION if name == "CARE" else "1.0" for name in POLICIES}
+VERSIONS.update({v: v[1:]+'.0' for v in VARIANTS})
 
 
 def parameters():
@@ -35,7 +37,7 @@ def order(row, name):
 def dispatch(rows, name, available, reserve):
     if name == "CARE":
         rows.sort(key=rec.rank)
-        capacity.allocate(rows, available, reserve)
+        return capacity.allocate(rows, available, reserve)
     else:
         rows.sort(key=lambda r: order(r, name))
         for row in rows:
@@ -71,7 +73,8 @@ def schedule(cases, name, calendar, day, policy):
                 r["deadline"] = r["due"]
         rows.extend(generated)
     start = perf_counter_ns()
-    dispatch(rows, name, available, policy.aging_percent)
+    stats = (variants.allocate(rows, available, name, policy, now) if name in VARIANTS
+             else dispatch(rows, name, available, policy.aging_percent))
     elapsed = perf_counter_ns()-start
-    return rows, available, elapsed
+    return rows, available, elapsed, stats or {}
 

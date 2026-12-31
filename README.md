@@ -126,7 +126,24 @@ See [CARE calculations, assumptions and tests](docs/care.md).
 Run `migrate` on existing checkouts, start both servers and sign in as an
 administrator. Select Evaluation Lab to run a synthetic experiment or reload
 a saved result. The Lab has no dependency on seeded office records.
-See the [research guide and baseline results](docs/care-evaluation.md).
+See the [research guide and baseline results](docs/care-evaluation.md),
+[v1 audit](docs/care-v1-diagnostics.md), [experimental design](docs/care-v2-design.md)
+and [paired study](docs/care-v2-evaluation.md). Production stays on CARE v1.
+
+Select CARE v2A, v2B or v2C in Experiment setup. Review and update shares
+apply only to experiments. Use Result scope and timeline controls to inspect
+a seed and day, then select an allocation worker. The study designation is
+a label. Keep held-out seeds separate yourself. Saved v1 experiments retain
+their original data and lack allocation traces. New differences use policy
+minus CARE v1. SVG metadata contains the configuration and numerical summaries.
+
+To replay the original archives and reproduce the full synthetic study
+without writing to the database, use a fresh output folder from the repo root.
+
+```powershell
+.\backend\.venv\Scripts\python.exe backend\manage.py shell -c "from evaluation.audit import audit; audit()"
+.\backend\.venv\Scripts\python.exe backend\manage.py shell -c "from pathlib import Path; from evaluation.study import study, report; folder=Path('study-replay'); study(folder); report(folder)"
+```
 
 The Lab is enabled by default, independent of scheduling insights. To disable
 it persistently on this checkout, run the following and restart Django.

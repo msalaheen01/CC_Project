@@ -4,11 +4,12 @@ import { colors, policyName, fmt, download } from './labData'
 interface Props {
   title: string
   series: Record<string, (number | null)[]>
+  metadata: string
   caption: string
   day?: number
   labels?: string[]
 }
-export function LabChart({ title, series, caption, day, labels }: Props) {
+export function LabChart({ title, series, caption, metadata, day, labels }: Props) {
   const ref = useRef<SVGSVGElement>(null)
   const keys = Object.keys(series)
   const n = series[keys[0]].length
@@ -35,6 +36,7 @@ export function LabChart({ title, series, caption, day, labels }: Props) {
         fontSize="12"
         fill="#253f53"
       >
+        <metadata>{metadata}</metadata>
         <rect width="540" height="260" fill="white" />
         <text x="12" y="22" fontSize="16" fontWeight="bold">
           {title}
@@ -43,7 +45,13 @@ export function LabChart({ title, series, caption, day, labels }: Props) {
           Synthetic · {caption}
         </text>
         {keys.map((p, i) => (
-          <text key={p} x={14 + i * 126} y="64" fontWeight="bold" fill={colors[p]}>
+          <text
+            key={p}
+            x={14 + (i % 4) * 126}
+            y={58 + Math.floor(i / 4) * 15}
+            fontWeight="bold"
+            fill={colors[p]}
+          >
             ● {policyName(p)}
           </text>
         ))}
@@ -87,7 +95,13 @@ export function LabChart({ title, series, caption, day, labels }: Props) {
                     >
                       {tip}
                     </rect>
-                    <text x={center} y={y(v ?? 0) - 4} fontSize="11" textAnchor="middle">
+                    <text
+                      visibility={w < 34 ? 'hidden' : 'visible'}
+                      x={center}
+                      y={y(v ?? 0) - 4}
+                      fontSize="11"
+                      textAnchor="middle"
+                    >
                       {fmt(v)}
                       {tip}
                     </text>
