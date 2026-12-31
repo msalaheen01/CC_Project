@@ -7,7 +7,8 @@ the snapshot when changing endpoints. It is static and does not enforce permissi
 
 ## Sessions
 
-1. GET `/api/session/` returns `{"role":null,"csrfToken":"<token>"}` before login.
+1. GET `/api/session/` returns `{"role":null,"name":"","staff":null,"csrfToken":"<token>"}` before login.
+   On login, name is the account display name and staff is the linked profile ID or null.
    Keep cookies and send the token in the `X-CSRFToken` header for all writes.
 2. POST `/api/session/` with username and password. Save the replacement token
    returned after sign-in. Django rotates it on login. A successful response
@@ -47,7 +48,7 @@ There is no generic PUT or record deletion.
 | constituents/ | POST, PATCH | search by first, last or preferred name, email or phone |
 | contacts/ | POST, PATCH | constituent |
 | addresses/ | POST, PATCH | constituent |
-| cases/ | POST, PATCH | search by number or title, status, priority, category, agency, staff |
+| cases/ | POST, PATCH | search by number or title, status, priority, category, agency, staff, constituent, ordering |
 | activities/ | POST only | case |
 | case-agencies/ | POST only | case |
 | ownerships/ | read only | case |
@@ -75,7 +76,15 @@ Search matches substrings in stored values, including phone punctuation.
 | End link | POST case-agencies/{id}/end/ | `{}` using the link ID |
 | Record activity | POST activities/ | `{"case":7,"activity_type":"attempted_contact","direction":"outbound","contact_result":"not_reached","summary":"No answer"}` |
 
-New cases are unassigned. PATCH can change title, category, description,
+Sort cases with `ordering=title`, `case_number`, `opened_at` or `updated_at`.
+Prefix with a minus sign for descending order. The default is `-opened_at`.
+
+New cases are unassigned by default. POST can include
+`"links":[{"agency":3,"relationship_type":"lead"}]` and, for supervisors
+and administrators, `"assignment":{"staff":4,"reason":"District coverage"}`.
+These fields are creation-only. A validation failure rolls back the case,
+its initial event, links and assignment together.
+PATCH can change title, category, description,
 priority and issue_location. Parent links cannot be moved by PATCH.
 Status events are authoritative. The API rejects manually entered status_change
 activities and sets the actor from the session. Closure outcomes are resolved,

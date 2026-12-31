@@ -99,7 +99,7 @@ class Cases(Editable):
     serializer_class = s.Case
     filter_backends = [SearchFilter]
     search_fields = ["case_number", "title"]
-    filters = {"category": "category_id"}
+    filters = {"category": "category_id", "constituent": "primary_constituent_id"}
 
     def get_queryset(self):
         return visible_cases(self.request).prefetch_related(
@@ -122,7 +122,10 @@ class Cases(Editable):
         if "staff" in params:
             qs = qs.filter(ownerships__staff_id=identifier(params["staff"]),
                            ownerships__ended_at=None)
-        return qs
+        ordering = params.get("ordering", "-opened_at")
+        if ordering.removeprefix("-") not in ("opened_at", "case_number", "title", "updated_at"):
+            raise ValidationError({"ordering": "Unsupported sort field."})
+        return qs.order_by(ordering, "-pk")
 
     @action(detail=True, methods=["post"])
     def assign(self, request, pk=None):
@@ -131,8 +134,6 @@ class Cases(Editable):
         case = self.get_object()
         data = s.Assignment(data=request.data)
         data.is_valid(raise_exception=True)
-        if not role(data.validated_data["staff"].user):
-            raise ValidationError({"staff": "An API role is required."})
         ownership = assign_owner(case, assigned_by=request.user, **data.validated_data)
         return Response(s.Ownership(ownership).data, status=201)
 

@@ -1,8 +1,9 @@
 from rest_framework import serializers as s
+from rest_framework.exceptions import PermissionDenied
 
 from cases import models as m
-from cases.services import create_case
-from .access import visible_people, visible_cases
+from cases.services import create_case, assign_owner
+from .access import visible_people, visible_cases, role
 
 
 class Strict:
@@ -86,7 +87,24 @@ class Address(Record):
                   "postal_code", "is_primary", "valid_from", "valid_until")
 
 
+class Assignment(Strict, s.Serializer):
+    staff = RecordKey(queryset=m.StaffProfile.objects.filter(user__is_active=True))
+    reason = s.CharField()
+
+    def validate_staff(self, staff):
+        if not role(staff.user):
+            raise s.ValidationError("An API role is required.")
+        return staff
+
+
+class InitialLink(Strict, s.Serializer):
+    agency = RecordKey(queryset=m.Agency.objects.filter(is_active=True))
+    relationship_type = s.ChoiceField(choices=m.Relationship.choices)
+
+
 class Case(Record):
+    assignment = Assignment(write_only=True, required=False)
+    links = InitialLink(many=True, write_only=True, required=False)
     primary_constituent = PersonKey()
     category = RecordKey(queryset=m.CaseCategory.objects.filter(is_active=True))
     agencies = s.SerializerMethodField()
@@ -102,11 +120,29 @@ class Case(Record):
         model = m.Case
         fields = ("id", "case_number", "primary_constituent", "category", "title", "description",
                   "issue_location", "priority", "status", "opened_at", "closed_at", "updated_at",
-                  "agencies", "owner")
+                  "agencies", "owner", "assignment", "links")
         read_only_fields = ("status", "opened_at", "closed_at")
 
+    def validate(self, attrs):
+        if self.instance and ("assignment" in attrs or "links" in attrs):
+            raise s.ValidationError("Use the assignment and agency endpoints for existing cases.")
+        if "assignment" in attrs and self.context["request"].role == "liaison":
+            raise PermissionDenied()
+        return attrs
+
     def create(self, validated_data):
-        return create_case(m.Case(**validated_data), created_by=self.context["request"].user)
+        # Resource.dispatch wraps the entire intake in one transaction.
+        user = self.context["request"].user
+        links = validated_data.pop("links", [])
+        assignment = validated_data.pop("assignment", None)
+        case = create_case(m.Case(**validated_data), created_by=user)
+        for link in links:
+            association = m.CaseAgency(case=case, **link)
+            association.full_clean()
+            association.save()
+        if assignment:
+            assign_owner(case, assigned_by=user, **assignment)
+        return case
 
 
 class Activity(Record):
@@ -169,10 +205,6 @@ class Transition(Strict, s.Serializer):
 class Close(Transition):
     outcome = s.ChoiceField(choices=m.Outcome.choices)
     outcome_evidence_note = s.CharField(required=False, allow_blank=True)
-
-
-class Assignment(Transition):
-    staff = RecordKey(queryset=m.StaffProfile.objects.filter(user__is_active=True))
 
 
 class Link(Record):

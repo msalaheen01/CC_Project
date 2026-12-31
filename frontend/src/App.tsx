@@ -1,32 +1,268 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
+import { api, all } from './api'
+import { Form, Load, ErrorBox } from './ui'
+import { go, msg, label } from './helpers'
+import type { Session, Ref, Catalog, Context } from './types'
+import { Directory, People } from './Directory'
+import { Profile, Register } from './People'
+import { Intake, Workspace } from './Cases'
+
+const icons = {
+  Dashboard: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+  Cases: 'M2 7V5h8l2 3h10v12H2z M2 11h20',
+  Constituents:
+    'M15 21v-2a6 6 0 0 0-12 0v2 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M16 4q6 3 0 7 M17 14q5 1 5 7',
+}
+function Brand() {
+  return (
+    <div className="brand">
+      <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+        <path
+          fill="currentColor"
+          d="M2 13 20 3l18 10v3H2zM5 19h5v13H5zm12 0h6v13h-6zm13 0h5v13h-5zM2 35h36v3H2z"
+        />
+      </svg>
+      <span>
+        Constituent
+        <br />
+        Services
+      </span>
+    </div>
+  )
+}
+
+function Login({ signIn, notice }: { signIn: (s: Session) => void; notice: string }) {
+  return (
+    <main className="login">
+      <section>
+        <Brand />
+        <div>
+          <div className="eyebrow">Office workspace</div>
+          <h1>
+            Constituent
+            <br />
+            case management
+          </h1>
+        </div>
+        <svg className="sky" viewBox="0 0 660 330" aria-hidden="true">
+          <circle cx="450" cy="107" r="75" fill="#f2bf76" />
+          <path
+            fill="#25616c"
+            d="M0 230V98h48v60h35V64h15V46h35v18h10v148h30V119h50v56h40V92h38v92h30v-48h64v40h31v-30h20v-18h20v18h20v78h29V85h12V68h22v17h14v104h54v-35h53v176H0Z"
+          />
+          <path
+            fill="#103846"
+            d="M0 330V167h56v31h46v34h39v-38h39v-45h24v-12h14v12h17v70h45v-49h45v87h78v-27h80v-45h66v32h111v113Z"
+          />
+          <g stroke="#91c9bd" fill="none" strokeWidth="3">
+            <path d="M0 271Q130 265 249 104Q397 340 571 104Q615 186 660 193M0 279 660 249M0 287 660 257" />
+            {[249, 571].map((x) => (
+              <path key={x} strokeWidth="8" d={'M' + x + ' 330V90'} />
+            ))}
+            {Array.from({ length: 11 }, (_, i) => (
+              <path
+                key={i}
+                d={
+                  'M' +
+                  (270 + i * 27) +
+                  ' ' +
+                  (132 + 88 * Math.sin(((i + 0.4) * Math.PI) / 11)) +
+                  'V' +
+                  (267 - i * 1.25)
+                }
+              />
+            ))}
+          </g>
+        </svg>
+      </section>
+      <article>
+        <div>
+          <div className="eyebrow">Staff access</div>
+          <h1>Sign in</h1>
+          <p>Use your office account to continue.</p>
+          {notice && <ErrorBox text={notice} />}
+          <Form
+            submit="Sign in"
+            save={async (fields) => {
+              try {
+                signIn(await api<Session>('session/', fields))
+              } catch (e) {
+                await api('session/')
+                throw e
+              }
+            }}
+          >
+            <label>
+              Username
+              <input name="username" autoComplete="username" required />
+            </label>
+            <label>
+              Password
+              <input name="password" autoComplete="current-password" type="password" required />
+            </label>
+          </Form>
+          <small>Local workspace · Fictional data only</small>
+        </div>
+      </article>
+    </main>
+  )
+}
+async function catalog(): Promise<Catalog> {
+  const [agencies, categories, staff] = await Promise.all(
+    ['agencies/', 'categories/', 'staff/'].map((path) => all<Ref>(path)),
+  )
+  return { agencies, categories, staff }
+}
+function Page({ path, ctx }: { path: string; ctx: Context }) {
+  const [area, id] = path.split('/')
+  if (area === 'cases' && id === 'new') return <Intake {...ctx} />
+  if (area === 'constituents' && id === 'new') return <Register />
+  if (id && /^\d+$/.test(id)) {
+    if (area === 'cases') return <Workspace {...ctx} id={id} />
+    if (area === 'constituents') return <Profile {...ctx} id={id} />
+  }
+  if (area === 'constituents') return <People />
+  return <Directory {...ctx} dashboard={area !== 'cases'} />
+}
 
 export default function App() {
-  const [message, setMessage] = useState('Checking connection...')
-
+  const [user, setUser] = useState<Session>()
+  const [notice, setNotice] = useState('')
+  const [path, setPath] = useState(location.hash.slice(1))
+  const applySession = useEffectEvent((s: Session) => {
+    if (user?.role && !s.role) setNotice('Your session ended. Sign in again.')
+    else if (s.role) setNotice('')
+    setUser(s)
+  })
   useEffect(() => {
-    const controller = new AbortController()
-    async function check() {
-      try {
-        const response = await fetch('/api/health/', { signal: controller.signal })
-        if (!response.ok || (await response.json()).status !== 'ok') {
-          throw new Error('Health check failed')
-        }
-        setMessage('Connected to Django and SQLite')
-      } catch {
-        if (!controller.signal.aborted) {
-          setMessage('Connection failed. Check the Django server and reload.')
-        }
-      }
+    let active = true
+    const route = () => {
+      setPath(location.hash.slice(1))
+      window.scrollTo(0, 0)
     }
-    void check()
-    return () => controller.abort()
+    const check = (s: Session) => {
+      if (!active) return
+      applySession(s)
+    }
+    const event = (e: Event) => check((e as CustomEvent<Session>).detail)
+    const sync = () =>
+      api<Session>('session/')
+        .then(check)
+        .catch((e) => {
+          if (active) setNotice(msg(e))
+        })
+    void sync()
+    window.addEventListener('hashchange', route)
+    window.addEventListener('session-check', event)
+    window.addEventListener('focus', sync)
+    return () => {
+      active = false
+      window.removeEventListener('hashchange', route)
+      window.removeEventListener('session-check', event)
+      window.removeEventListener('focus', sync)
+    }
   }, [])
-
+  if (!user)
+    return (
+      <main className="boot">
+        {notice ? (
+          <>
+            <ErrorBox text={notice} />
+            <button onClick={() => location.reload()}>Retry</button>
+          </>
+        ) : (
+          'Connecting to the office…'
+        )}
+      </main>
+    )
+  if (!user.role)
+    return (
+      <Login
+        notice={notice}
+        signIn={(s) => {
+          setNotice('')
+          setUser(s)
+        }}
+      />
+    )
+  const area = path.split('/')[0] || 'dashboard'
+  const logout = async () => {
+    try {
+      await api('session/', undefined, 'DELETE')
+      setNotice('')
+      go('dashboard')
+      setUser(undefined)
+      setUser(await api<Session>('session/'))
+    } catch (e) {
+      setNotice(msg(e))
+    }
+  }
   return (
-    <main>
-      <small>CLAUDE CORPS / 2027</small>
-      <h1>Constituent Services</h1>
-      <p role="status">{message}</p>
-    </main>
+    <div className="shell">
+      <aside>
+        <Brand />
+        <nav aria-label="Main">
+          {(Object.keys(icons) as (keyof typeof icons)[]).map((title) => (
+            <a
+              key={title}
+              aria-current={
+                path !== 'cases/team' && area === title.toLowerCase() ? 'page' : undefined
+              }
+              href={'#' + title.toLowerCase()}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="19"
+                height="19"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                fill="none"
+              >
+                <path d={icons[title]} />
+              </svg>
+              {title}
+            </a>
+          ))}
+          {user.role !== 'liaison' && (
+            <a href="#cases/team" aria-current={path === 'cases/team' ? 'page' : undefined}>
+              Team assignments
+            </a>
+          )}
+        </nav>
+        <small>
+          Local workspace
+          <br />
+          Fictional data only
+        </small>
+      </aside>
+      <div className="body">
+        <header>
+          <strong>
+            {label(area)}
+            {path.includes('/')
+              ? '  /  ' +
+                (path.endsWith('new') ? 'New' : path.endsWith('team') ? 'Assignments' : 'Record')
+              : ''}
+          </strong>
+          <details>
+            <summary>
+              <b>{user.name.slice(0, 1).toUpperCase()}</b>
+              <span>
+                {user.name}
+                <small>{label(user.role)}</small>
+              </span>
+              ⌄
+            </summary>
+            <button onClick={logout}>Sign out</button>
+          </details>
+        </header>
+        <main key={[user.name, user.role, user.staff].join(':')}>
+          {notice && <ErrorBox text={notice} />}
+          <Load url="catalog" load={catalog}>
+            {(data) => <Page key={path} path={path} ctx={{ user, catalog: data }} />}
+          </Load>
+        </main>
+      </div>
+    </div>
   )
 }

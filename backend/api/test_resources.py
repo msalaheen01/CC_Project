@@ -184,3 +184,22 @@ class ResourceTests(APITestCase):
         page = self.client.get("/api/cases/").data
         self.assertEqual(len(page["results"]), 25)
         self.assertEqual(self.client.get(page["next"]).data["results"][0]["id"], self.case.pk)
+
+    def test_intake_permissions_and_rollback(self):
+        agency = m.Agency.objects.create(name="Example Parks", abbreviation="EP")
+        link = {"agency": agency.pk, "relationship_type": "lead"}
+        body = dict(primary_constituent=self.person.pk, category=self.category.pk,
+                    title="A tree", description="Fallen branch", assignment=self.assignment)
+        self.post("/api/cases/", body, 403)
+        self.client.force_login(self.manager)
+        self.post("/api/cases/", dict(body, links=[link, link]), 400)
+        self.assertEqual(m.Case.objects.count(), 1)
+        result = self.post("/api/cases/", dict(body, links=[link]))
+        self.assertEqual(result["owner"], self.b_staff.pk)
+        self.assertEqual(result["agencies"], [agency.pk])
+        self.assertEqual(self.client.patch(self.url, {"assignment": self.assignment}, format="json").status_code, 400)
+        self.assertEqual(self.client.get("/api/cases/?ordering=title").data["results"][0]["id"], result["id"])
+        self.assertEqual(self.client.get("/api/cases/?ordering=invalid").status_code, 400)
+        self.assertEqual(self.client.get("/api/cases/?constituent=99999").data["count"], 0)
+        self.client.force_login(self.b)
+        self.assertEqual(self.client.get("/api/session/").data["staff"], self.b_staff.pk)

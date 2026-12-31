@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Local constituent services",
-    "version": "2.0"
+    "version": "3.0"
   },
   "servers": [
     {
@@ -334,6 +334,46 @@
             "type": "integer",
             "readOnly": true,
             "nullable": true
+          },
+          "assignment": {
+            "type": "object",
+            "properties": {
+              "staff": {
+                "type": "integer"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "staff",
+              "reason"
+            ],
+            "writeOnly": true
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "agency": {
+                  "type": "integer"
+                },
+                "relationship_type": {
+                  "enum": [
+                    "lead",
+                    "supporting",
+                    "referred_to"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "agency",
+                "relationship_type"
+              ]
+            },
+            "writeOnly": true
           }
         },
         "required": [
@@ -770,16 +810,16 @@
       "Assignment": {
         "type": "object",
         "properties": {
-          "reason": {
-            "type": "string"
-          },
           "staff": {
             "type": "integer"
+          },
+          "reason": {
+            "type": "string"
           }
         },
         "required": [
-          "reason",
-          "staff"
+          "staff",
+          "reason"
         ]
       },
       "Credentials": {
@@ -1442,6 +1482,14 @@
             }
           },
           {
+            "name": "constituent",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
             "name": "search",
             "in": "query",
             "required": false,
@@ -1479,6 +1527,22 @@
             "required": false,
             "schema": {
               "type": "integer"
+            }
+          },
+          {
+            "name": "constituent",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "ordering",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           }
         ]
@@ -2896,6 +2960,13 @@
                     },
                     "csrfToken": {
                       "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "staff": {
+                      "type": "integer",
+                      "nullable": true
                     }
                   }
                 }
@@ -2929,6 +3000,13 @@
                     },
                     "csrfToken": {
                       "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "staff": {
+                      "type": "integer",
+                      "nullable": true
                     }
                   }
                 }

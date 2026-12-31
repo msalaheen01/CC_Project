@@ -1,0 +1,433 @@
+import { useState } from 'react'
+import type { Activity, Case, Context, Event, Ownership, Page, Person, Ref } from './types'
+import { Form, Load, Empty, Heading, Pager, Search } from './ui'
+import { go, name, label, options, refs, lookup, stamp } from './helpers'
+import { api, all } from './api'
+import { PersonForm } from './People'
+
+function Picker({ choose }: { choose: (p: Person) => void }) {
+  const [search, setSearch] = useState(''),
+    [page, setPage] = useState(1),
+    [register, set] = useState(false)
+  if (register) return <PersonForm done={choose} cancel={() => set(false)} />
+  return (
+    <>
+      <div className="bar">
+        <Search
+          placeholder="Name, email or phone"
+          value={search}
+          onSearch={(q) => {
+            setSearch(q)
+            setPage(1)
+          }}
+        />
+        <button onClick={() => set(true)}>Register new constituent</button>
+      </div>
+      <Load<Page<Person>>
+        url={'constituents/?search=' + encodeURIComponent(search) + '&page=' + page}
+      >
+        {(data) => (
+          <>
+            <div className="picker">
+              {data.results.map((p) => (
+                <button key={p.id} onClick={() => choose(p)}>
+                  {name(p)} · #{p.id}
+                </button>
+              ))}
+            </div>
+            {!data.count && <Empty>No matching constituents.</Empty>}
+            {(data.previous || data.next) && <Pager data={data} page={page} set={setPage} />}
+          </>
+        )}
+      </Load>
+    </>
+  )
+}
+
+function StaffSelect({ staff, current }: { staff: Ref[]; current?: number | null }) {
+  const [selected, set] = useState('')
+  return (
+    <>
+      <label>
+        Assign to
+        <select
+          name="staff"
+          required={current !== undefined}
+          value={selected}
+          onChange={(e) => set(e.target.value)}
+        >
+          <option value="">
+            {current === undefined ? 'Leave unassigned' : 'Select staff member'}
+          </option>
+          {refs(staff.filter((r) => r.id !== current))}
+        </select>
+      </label>
+      {selected && (
+        <label>
+          Assignment reason
+          <input name="reason" required />
+        </label>
+      )}
+    </>
+  )
+}
+
+export function Intake({ catalog, user }: Context) {
+  const [selected, choose] = useState(location.hash.split('/')[2] || '')
+  const [links, setLinks] = useState<Record<string, string>>({})
+  return (
+    <>
+      <Heading title="New case" />
+      <section className="panel pad">
+        <h2>Constituent</h2>
+        {selected ? (
+          <Load<Person> url={'constituents/' + selected + '/'}>
+            {(p) => (
+              <div className="row">
+                <strong>
+                  {name(p)} · #{p.id}
+                </strong>
+                <button onClick={() => choose('')}>Change</button>
+              </div>
+            )}
+          </Load>
+        ) : (
+          <Picker choose={(p) => choose(String(p.id))} />
+        )}
+      </section>
+      <Form
+        submit="Create case"
+        cancel={() => go('cases')}
+        save={async (fields) => {
+          if (!selected) throw Error('Choose or register a constituent first.')
+          const { staff, reason, ...values } = fields
+          const created = await api<Case>('cases/', {
+            ...values,
+            primary_constituent: selected,
+            links: Object.entries(links)
+              .filter(([, v]) => v)
+              .map(([agency, relationship_type]) => ({ agency, relationship_type })),
+            assignment: staff ? { staff, reason } : undefined,
+          })
+          go('cases/' + created.id)
+        }}
+      >
+        <section className="panel pad">
+          <h2>Issue details</h2>
+          <label>
+            Case title
+            <input name="title" required maxLength={200} />
+          </label>
+          <div className="grid">
+            <label>
+              Category
+              <select name="category" required>
+                <option value="">Select category</option>
+                {refs(catalog.categories.filter((c) => c.is_active))}
+              </select>
+            </label>
+            <label>
+              Priority
+              <select name="priority" defaultValue="medium">
+                {options(['low', 'medium', 'high'])}
+              </select>
+            </label>
+          </div>
+          <label>
+            Description
+            <textarea name="description" rows={5} required />
+          </label>
+          <label>
+            Issue location (optional)
+            <input name="issue_location" />
+          </label>
+        </section>
+        <section className="panel pad">
+          <h2>Agency involvement</h2>
+          {catalog.agencies
+            .filter((a) => a.is_active)
+            .map((a) => (
+              <label className="agency" key={a.id}>
+                {a.name}
+                <select
+                  value={links[a.id] || ''}
+                  onChange={(e) => setLinks({ ...links, [a.id]: e.target.value })}
+                >
+                  <option value="">Not involved</option>
+                  {options(['lead', 'supporting', 'referred_to'])}
+                </select>
+              </label>
+            ))}
+          {!catalog.agencies.some((a) => a.is_active) && <p>No active agencies.</p>}
+        </section>
+        {user.role !== 'liaison' && (
+          <section className="panel pad">
+            <h2>Ownership</h2>
+            <StaffSelect staff={catalog.staff} />
+          </section>
+        )}
+      </Form>
+    </>
+  )
+}
+
+function History({ id, staff }: { id: string; staff: Ref[] }) {
+  const url = 'cases/' + id + '/history/?type='
+  return (
+    <div className="grid">
+      <section className="panel pad">
+        <h2>Status history</h2>
+        <Load<Event[]> url={url + 'status'} load={all<Event>}>
+          {(rows) =>
+            rows.map((r) => (
+              <div className="entry" key={r.id}>
+                <small>{stamp(r.changed_at)}</small>
+                <strong>
+                  {label(r.to_status)}
+                  {r.outcome ? ' · ' + label(r.outcome) : ''}
+                </strong>
+                <p>{r.reason}</p>
+                {r.outcome_evidence_note && <p>Evidence: {r.outcome_evidence_note}</p>}
+              </div>
+            ))
+          }
+        </Load>
+      </section>
+      <section className="panel pad">
+        <h2>Ownership history</h2>
+        <Load<Ownership[]> url={url + 'ownership'} load={all<Ownership>}>
+          {(rows) =>
+            rows.length ? (
+              rows.map((r) => (
+                <div className="entry" key={r.id}>
+                  <small>
+                    {stamp(r.started_at)} – {r.ended_at ? stamp(r.ended_at) : 'Present'}
+                  </small>
+                  <strong>{lookup(staff, r.staff)}</strong>
+                  <p>{r.reason}</p>
+                </div>
+              ))
+            ) : (
+              <Empty>No assignments yet.</Empty>
+            )
+          }
+        </Load>
+      </section>
+    </div>
+  )
+}
+
+function Timeline({ id }: { id: string }) {
+  const [page, set] = useState(1)
+  return (
+    <Load<Page<Activity>> url={'cases/' + id + '/history/?type=activities&page=' + page}>
+      {(data) =>
+        data.count ? (
+          <>
+            <ol className="timeline">
+              {data.results.map((r) => (
+                <li key={r.id}>
+                  <time>{stamp(r.occurred_at)}</time>
+                  <div>
+                    <small>
+                      {[r.activity_type, r.direction, r.contact_result]
+                        .filter(Boolean)
+                        .map(label)
+                        .join(' · ')}
+                    </small>
+                    <strong>{r.summary}</strong>
+                    {r.detail && <p>{r.detail}</p>}
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <Pager data={data} page={page} set={set} />
+          </>
+        ) : (
+          <Empty>No activity recorded yet.</Empty>
+        )
+      }
+    </Load>
+  )
+}
+
+function ActivityForm({ id, done, cancel }: { id: string; done: () => void; cancel: () => void }) {
+  return (
+    <Form
+      submit="Save activity"
+      cancel={cancel}
+      save={async (fields) => {
+        await api('activities/', { ...fields, case: id })
+        done()
+      }}
+    >
+      <div className="grid">
+        <label>
+          Activity type
+          <select name="activity_type">
+            {options([
+              'internal_note',
+              'staff_action',
+              'agency_update',
+              'constituent_update',
+              'attempted_contact',
+              'received_correspondence',
+              'sent_correspondence',
+              'other',
+            ])}
+          </select>
+        </label>
+        <label>
+          Direction<select name="direction">{options(['internal', 'inbound', 'outbound'])}</select>
+        </label>
+      </div>
+      <label>
+        Contact result
+        <select name="contact_result">
+          <option value="">Not applicable</option>
+          {options(['reached', 'not_reached'])}
+        </select>
+      </label>
+      <label>
+        Summary
+        <input name="summary" maxLength={255} required />
+      </label>
+      <label>
+        Details (optional)
+        <textarea name="detail" />
+      </label>
+    </Form>
+  )
+}
+
+export function Workspace({ id, user, catalog }: Context & { id: string }) {
+  const [action, set] = useState(''),
+    [version, update] = useState(0),
+    [notice, notify] = useState('')
+  const url = 'cases/' + id + '/'
+  const cancel = () => set('')
+  const done = () => {
+    notify(
+      action === 'activity'
+        ? 'Activity recorded.'
+        : action === 'assign'
+          ? 'Ownership updated.'
+          : 'Case status updated.',
+    )
+    cancel()
+    update(version + 1)
+  }
+  return (
+    <Load<Case> key={version} url={url}>
+      {(c) => (
+        <>
+          <div className="actions">
+            <span className="number">{c.case_number}</span>
+            <span className={'badge ' + c.status}>{label(c.status)}</span>
+            <strong className={c.priority}>{label(c.priority)} priority</strong>
+          </div>
+          <Heading title={c.title}>
+            {user.role !== 'liaison' && (
+              <button onClick={() => set('assign')}>{c.owner ? 'Reassign' : 'Assign'}</button>
+            )}
+            {c.status === 'new' && <button onClick={() => set('open')}>Open case</button>}
+            {c.status === 'closed' ? (
+              <button onClick={() => set('reopen')}>Reopen case</button>
+            ) : (
+              <button onClick={() => set('close')}>Close case</button>
+            )}
+          </Heading>
+          {notice && !action && (
+            <p className="success" role="status">
+              {notice}
+            </p>
+          )}
+          {action && action !== 'activity' && (
+            <section className="panel pad" key={action}>
+              <h2>{label(action)} case</h2>
+              <Form
+                submit={'Confirm ' + action}
+                cancel={cancel}
+                save={async (fields) => {
+                  await api(url + action + '/', fields)
+                  done()
+                }}
+              >
+                {action === 'assign' ? (
+                  <StaffSelect staff={catalog.staff} current={c.owner} />
+                ) : (
+                  <>
+                    {action === 'close' && (
+                      <>
+                        <label>
+                          Closure outcome
+                          <select required name="outcome">
+                            <option value="">Select outcome</option>
+                            {options([
+                              'resolved',
+                              'partially_resolved',
+                              'referred',
+                              'unresolved',
+                              'withdrawn',
+                            ])}
+                          </select>
+                        </label>
+                        <label>
+                          Evidence note (optional)
+                          <textarea name="outcome_evidence_note" />
+                        </label>
+                      </>
+                    )}
+                    <label>
+                      Reason
+                      <textarea required name="reason" />
+                    </label>
+                  </>
+                )}
+              </Form>
+            </section>
+          )}
+          <section className="panel pad">
+            <div className="facts">
+              <div>
+                <small>Constituent</small>
+                <Load<Person> url={'constituents/' + c.primary_constituent + '/'}>
+                  {(p) => <a href={'#constituents/' + p.id}>{name(p)}</a>}
+                </Load>
+              </div>
+              <div>
+                <small>Assigned to</small>
+                {lookup(catalog.staff, c.owner)}
+              </div>
+              <div>
+                <small>Category</small>
+                {lookup(catalog.categories, c.category)}
+              </div>
+              <div>
+                <small>Agencies</small>
+                {c.agencies.map((a) => lookup(catalog.agencies, a)).join(', ') || 'None'}
+              </div>
+            </div>
+            <h2>Original issue</h2>
+            <p>{c.description}</p>
+            <small>
+              Opened {stamp(c.opened_at)}
+              {c.issue_location ? ' · ' + c.issue_location : ''}
+            </small>
+          </section>
+          <section className="panel pad">
+            <div className="bar">
+              <h2>Activity timeline</h2>
+              <button className="primary" onClick={() => set('activity')}>
+                + Add activity
+              </button>
+            </div>
+            {action === 'activity' && <ActivityForm id={id} done={done} cancel={cancel} />}
+            <Timeline id={id} />
+          </section>
+          <History id={id} staff={catalog.staff} />
+        </>
+      )}
+    </Load>
+  )
+}

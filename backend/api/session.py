@@ -22,7 +22,13 @@ class Session(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request):
-        return Response({"role": role(request.user), "csrfToken": get_token(request)})
+        user = request.user
+        access = role(user)
+        return Response({
+            "role": access, "csrfToken": get_token(request),
+            "name": (user.get_full_name() or user.get_username()) if access else "",
+            "staff": getattr(getattr(user, "staffprofile", None), "pk", None) if access else None,
+        })
 
     def post(self, request):
         credentials = Credentials(data=request.data)

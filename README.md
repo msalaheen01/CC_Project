@@ -1,7 +1,7 @@
 # Constituent Services
 
-Claude Corps 2027 portfolio project. Phase 2 adds a session-authenticated
-REST API to the local case database. The React page still checks connectivity only.
+Claude Corps 2027 portfolio project. Phase 3 provides a React staff workspace
+backed by the session-authenticated Django REST API and local SQLite.
 Use fictional data exclusively. Never connect this project to government systems.
 
 ## Local installation
@@ -75,16 +75,19 @@ In a second terminal at the same root, start Vite.
 npm.cmd --prefix frontend run dev
 ```
 
-Open http://127.0.0.1:5173/ and look for “Connected to Django and SQLite”.
-Use Ctrl+C in each terminal to stop. If the page reports failure, check
-both endpoints below and reload once both servers are running.
+Open http://127.0.0.1:5173/ and sign in with your local account.
+Select Cases to find DEMO-001. The dashboard shows only current assignments
+to your own staff profile. See the [workspace guide](docs/workspace.md).
+Use Ctrl+C in each terminal to stop. If sign-in fails, check both endpoints
+below and reload once both servers are running.
 
 ## Architecture
 
-React and TypeScript in `frontend/src/App.tsx` fetch `/api/health/` on mount.
+React and TypeScript in `frontend/src/App.tsx` bootstrap `/api/session/` on mount.
+The shared client in `frontend/src/api.ts` sends the CSRF token on writes.
 The development proxy in `frontend/vite.config.ts` forwards /api requests
 to Django on port 8000. The browser uses one origin, avoiding extra CORS setup.
-`backend/config/urls.py` routes the request to the Django REST Framework view
+`backend/config/urls.py` routes the separate health check to the Django REST Framework view
 in `backend/api/views.py`. It executes SELECT 1 against local SQLite
 (`backend/db.sqlite3`) before returning `{"status":"ok"}`. This checks connectivity
 only. Use migrate --check to verify schema migrations separately.
@@ -114,4 +117,13 @@ Run these checks from the root independently of the servers.
 .\backend\.venv\Scripts\python.exe backend\manage.py test api cases
 npm.cmd --prefix frontend run lint
 npm.cmd --prefix frontend run build
+```
+
+For the optional browser suite, install dependencies with the existing
+`npm.cmd --prefix frontend ci` command and use an installed Microsoft Edge.
+The suite uses playwright-core and starts its own Vite on port 5193 and Django
+on a temporary port. It creates a temporary SQLite test database.
+
+```powershell
+.\backend\.venv\Scripts\python.exe backend\manage.py test browser_check --settings=config.browser_settings
 ```
