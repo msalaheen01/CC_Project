@@ -1,6 +1,7 @@
 # Constituent Services
 
-Claude Corps 2027 portfolio project. The current release checks connectivity only.
+Claude Corps 2027 portfolio project. Phase 1 adds a local case database and
+Django Admin. The React page still checks connectivity only.
 Use fictional data exclusively. Never connect this project to government systems.
 
 ## Local installation
@@ -17,6 +18,34 @@ npm.cmd --prefix frontend ci
 
 Using the environment's Python and npm.cmd directly avoids activation scripts
 and requires no PowerShell execution policy changes.
+
+## Case database
+
+After installation, run these from the repository root. SQLite lives in
+`backend/db.sqlite3` and stays out of Git. Use fictional identities only.
+
+```powershell
+.\backend\.venv\Scripts\python.exe backend\manage.py migrate
+.\backend\.venv\Scripts\python.exe backend\manage.py seed_cases
+.\backend\.venv\Scripts\python.exe backend\manage.py createsuperuser
+```
+
+Create your local Admin account once. Skip the optional email or use an
+example.org address. The demo staff accounts cannot sign in. Seeding skips
+the entire batch if either DEMO-001 or DEMO-002 exists. On a fresh database
+it creates a reopened case with history and a new unassigned case.
+
+Start Django below, open http://127.0.0.1:8000/admin/ and search Cases for
+DEMO-001. Search the same number in Case status events to inspect its closure.
+To add a case, first create or select a constituent and a category.
+See [schema and service examples](docs/schema.md) for transfers and status changes.
+
+After editing the models, generate and review the migration before applying it.
+
+```powershell
+.\backend\.venv\Scripts\python.exe backend\manage.py makemigrations cases
+.\backend\.venv\Scripts\python.exe backend\manage.py migrate
+```
 
 ## Start development
 
@@ -67,7 +96,8 @@ Run these checks from the root independently of the servers.
 ```powershell
 .\backend\.venv\Scripts\python.exe backend\manage.py check
 .\backend\.venv\Scripts\python.exe backend\manage.py migrate --check
-.\backend\.venv\Scripts\python.exe backend\manage.py test api
+.\backend\.venv\Scripts\python.exe backend\manage.py makemigrations --check
+.\backend\.venv\Scripts\python.exe backend\manage.py test api cases
 npm.cmd --prefix frontend run lint
 npm.cmd --prefix frontend run build
 ```
