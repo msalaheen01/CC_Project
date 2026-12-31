@@ -26,7 +26,8 @@ class BrowserCheck(LiveServerTestCase):
                 primary_constituent=sample.primary_constituent, category=sample.category,
             ), created_by=sample.created_by)
         password = secrets.token_urlsafe(24)
-        for username, role in (("Robin", "liaison"), ("Sage", "supervisor"), ("Quinn", "liaison")):
+        for username, role in (("Robin", "liaison"), ("Sage", "supervisor"), ("Quinn", "liaison"),
+                               ("Rowan", "administrator")):
             user = get_user_model().objects.create_user(username, password=password, first_name=username)
             user.groups.add(Group.objects.get(name=role))
             StaffProfile.objects.create(user=user, display_title=role)

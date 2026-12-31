@@ -110,3 +110,14 @@ class ActivityAdmin(AppendOnlyAdmin):
     list_display = ("case", "activity_type", "direction", "contact_result", "summary", "occurred_at")
     search_fields = ("case__case_number", "summary")
     list_filter = ("activity_type", "direction", "contact_result")
+
+
+for model, columns in (
+    (models.CaseTask, ("case", "title", "staff", "status", "due_at")),
+    (models.CaseDependency, ("case", "party", "description", "resolved_at")),
+    (models.CaseReview, ("case", "reviewer", "reviewed_at")),
+    (models.TaskDeferral, ("task", "previous_due", "revised_due", "staff")),
+    (models.CaseFlag, ("case", "flag_type", "applied_at", "removed_at")),
+    (models.WorkShift, ("staff", "starts_at", "ends_at", "available_minutes")),
+):
+    admin.site.register(model, HistoryAdmin, list_display=columns)

@@ -677,3 +677,34 @@ footer button {
     flex-direction: column;
   }
 }
+
+.workflow button[aria-pressed='true'] {
+  background: #dbf4eb;
+  color: #00564f;
+  border-color: var(--teal);
+}
+.workflow .entry {
+  display: grid;
+  gap: 8px;
+}
+.workflow .entry .bar {
+  padding: 0;
+}
+.workflow h3 {
+  font-size: 16px;
+  margin: 4px 0 14px;
+}
+.workflow form {
+  padding: 16px;
+  background: #f5f8fa;
+  border-radius: 8px;
+}
+.workflow form label {
+  overflow-wrap: anywhere;
+}
+.workflow article form {
+  margin-top: 8px;
+}
+aside {
+  overflow-y: auto;
+}

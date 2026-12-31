@@ -33,8 +33,9 @@ API registrations with no cases. A transfer revokes access through that case.
 A person shared with another visible case remains accessible, including shared
 contacts and addresses. Other cases for that person stay hidden. Existing
 unlinked people without creator data require supervisor or administrator access.
-All roles can read reference data and active staff profiles. Manage accounts,
-groups and profiles in Django Admin. Only active accounts with a role and
+All roles can read reference data and active staff profiles. Use the team
+endpoint for ordinary accounts and Django Admin for privileged Django accounts.
+Only active accounts with a role and
 StaffProfile can receive assignments. The disabled seed accounts cannot.
 
 ## Routes
@@ -146,3 +147,63 @@ Expect Open, Closed and New in descending order. Repeat the history GET after
 logout to verify 403. For direct testing change the port to 8000 and start
 with a new session. For a transfer check, assign the case to a different
 liaison as supervisor, then verify the former owner receives 404 for that case.
+
+## Phase 4A workflow API
+
+All paths below are under `/api/`. Collections support paginated GET, detail
+GET by ID and POST for creation. Team and shifts also accept detail PATCH.
+No new resource supports DELETE. Actions use POST, return 200 and accept
+only the documented changes. Use the existing session and CSRF headers.
+
+| Collection | Creation fields | Query parameters |
+| --- | --- | --- |
+| team/ | username, password, first_name, last_name, display_title, role, optional timezone and is_active | search by name or title |
+| shifts/ | staff, starts_at, ends_at, available_minutes | staff |
+| tasks/ | case, staff, title, task_type, due_at, estimated_minutes, optional instructions, actionable_at, hard_deadline and dependency | case, staff, status, task_type, due, overdue, search |
+| dependencies/ | case, party, description, agency for agency responses | case |
+| reviews/ | case, assessment, next_action | case |
+| flags/ | case, flag_type, reason | case |
+
+Supervisors and administrators can view team and shift data. Only administrators
+can write them. The team response includes assigned_cases, outstanding_tasks,
+role and is_active. Username is visible to administrators only. Passwords are
+write-only and validated by Django. PATCH cannot change credentials, your own
+role or activation, or Django Admin accounts. Shift ownership cannot change.
+Use ISO timestamps with offsets. Capacity is minutes of casework in that shift.
+
+Case workflow records follow case visibility. A liaison can only assign tasks
+to themselves and act on their own tasks. Managers can reassign to active staff
+who can access the case. Completion, deferral, review and flag changes require
+a linked staff profile. The server supplies actor identities and timestamps.
+
+Example POST to `tasks/` using fictional IDs
+
+```json
+{
+  "case":7, "staff":4, "task_type":"agency_follow_up", "title":"Check repair report",
+  "estimated_minutes":20, "actionable_at":"2035-01-02T13:00:00Z",
+  "due_at":"2035-01-03T18:00:00Z", "hard_deadline":"2035-01-05T20:00:00Z"
+}
+```
+
+Task responses include case_number, dependency_id, overdue and deferrals.
+Status accepts pending, in_progress, completed, cancelled or the combined
+filter active. Use `?due=2035-01-03&overdue=true` for overdue tasks due on a
+specific UTC date. Search matches task title, instructions, case number or
+case title. See [OpenAPI](openapi.json) for enumerated task types.
+
+| Action | Example body |
+| --- | --- |
+| tasks/{id}/start/ or complete/ | `{}` |
+| tasks/{id}/cancel/ | `{"reason":"Duplicate request"}` |
+| tasks/{id}/defer/ | `{"revised_due":"2035-01-04T18:00:00Z","reason":"Inspection moved"}` |
+| tasks/{id}/reassign/ | `{"staff":8}` |
+| dependencies/{id}/resolve/ | `{"resolution_notes":"Report received"}` |
+| flags/{id}/remove/ | `{"reason":"Monitoring ended"}` |
+
+Start and completion require the earliest actionable instant to have passed.
+Only pending tasks can start. Terminal tasks are immutable. Case closure
+returns 400 until each outstanding task has been completed or cancelled.
+Dependency parties are agency, constituent, staff and third_party.
+Flags use cm_referral or cm_monitoring. Resolving a dependency leaves its
+tasks intact. A case review task does not substitute for POST to reviews/.

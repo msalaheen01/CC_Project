@@ -51,7 +51,25 @@ so refresh after reference data or staff changes. Profile details and
 ownership and status histories load all pages. Consider incremental loading
 for unusually long histories. Timestamps use the browser's local time zone.
 Accounts without a staff profile can browse accessible records but have no
-personal assignment totals. User and reference administration remain in Admin.
+personal assignment totals. Reference data and Django Admin accounts remain
+in Django Admin.
+
+## Staff and workflows
+
+Administrators create accounts in Staff. Supervisors can inspect schedules
+and counts. Click either count to see assigned cases or unfinished tasks.
+Deactivation preserves work and displays a reassignment warning. Transfer
+the case first if the new task assignee needs access. Then use Reassign task
+on each outstanding item. Account and case transfers never move tasks implicitly.
+Enter individual shifts in browser local time. Leave days off empty or edit
+capacity to zero for absences. Calendar deadlines remain unchanged.
+
+Open Tasks to filter by status, type, assignee, numeric case ID, UTC due date
+or overdue state. Select a task title to open its case. In the workspace,
+record expected responses under Dependencies. Link a task when creating it.
+Complete or cancel each pending or in-progress task before closing a case.
+Only Reviews records a meaningful review. CM flags remain separate from
+priority. Their application and removal histories stay visible in CM flags.
 
 ## Verification
 
@@ -73,5 +91,7 @@ Verified in headless Edge at desktop size with liaison and supervisor roles:
   that the document did not overflow horizontally.
 
 Backend tests cover additional permission rules, sorting and rollback.
-Administrator-specific browser behavior, other browsers, full mobile workflows,
+Edge also covered administrator account creation, role editing, deactivation,
+shift creation and absence adjustment, tasks, deferral, cancellation, completion,
+dependencies, reviews and flag removal. Other browsers, full mobile workflows,
 screen-reader behavior and concurrent multi-user load have not been verified.

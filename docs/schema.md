@@ -1,4 +1,4 @@
-﻿# Phase 1 case database
+# Case and workflow database
 
 The diagram includes the Phase 2 nullable constituent creator from
 `cases.0002_constituent_created_by` and Django's existing User.
@@ -28,7 +28,47 @@ erDiagram
     User ||--o{ CaseStatusEvent : changed_by
     Case ||--o{ CaseActivity : case
     User |o--o{ CaseActivity : actor_user
+    Case ||--o{ CaseTask : case
+    StaffProfile ||--o{ CaseTask : staff
+    StaffProfile |o--o{ CaseTask : completed_by
+    Case ||--o{ CaseDependency : case
+    Agency |o--o{ CaseDependency : agency
+    CaseDependency |o--o{ CaseTask : dependency
+    Case ||--o{ CaseReview : case
+    StaffProfile ||--o{ CaseReview : reviewer
+    CaseTask ||--o{ TaskDeferral : task
+    StaffProfile ||--o{ TaskDeferral : staff
+    Case ||--o{ CaseFlag : case
+    StaffProfile ||--o{ CaseFlag : applied_by
+    StaffProfile |o--o{ CaseFlag : removed_by
+    StaffProfile ||--o{ WorkShift : staff
 ```
+
+## Workflow records
+
+Migration `cases.0003_workflow` adds six protected tables. These are
+inspection-only in Django Admin. Use `cases/workflow.py` for changes.
+
+- CaseTask stores instructions, type, assignee, estimated minutes, creation
+  and actionable instants, follow-up due time and optional hard deadline.
+  Checks enforce date order, positive estimates and disposition fields.
+  Pending and in-progress tasks are overdue when now exceeds due_at.
+  Indexes cover due time, case/status and staff/status/due time.
+- CaseDependency represents one expected response. Agency dependencies
+  require a linked agency. Resolution stores notes and time. New task
+  references must belong to the same case and be unresolved.
+- CaseReview stores a staff assessment and next action with an indexed
+  timestamp. Only explicit reviews count. Views, activities, dependencies,
+  task completion and deferrals do not create reviews or imply inactivity.
+- TaskDeferral preserves old and new follow-up times, actor, reason and
+  timestamp. The revised date must be later and cannot pass a hard deadline.
+- CaseFlag stores independent referral and monitoring histories. Application
+  and removal each have an actor, reason and time. A partial unique index
+  permits only one active flag per type per case.
+- WorkShift stores staff, start, end and casework minutes. Adjacent intervals
+  are permitted. The database enforces a positive interval. Model validation
+  and the transactional service check capacity and overlap for the same
+  person. Missing shifts and zero minutes both provide no capacity.
 
 ## Registration and reference data
 

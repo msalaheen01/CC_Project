@@ -2,7 +2,7 @@
 from django.db import transaction
 from django.utils import timezone
 
-from .models import Case, CaseOwnership, CaseStatusEvent, Status
+from .models import ACTIVE_TASKS, Case, CaseOwnership, CaseStatusEvent, Status
 
 
 def _record(instance):
@@ -28,6 +28,8 @@ def create_case(case, *, created_by):
 @transaction.atomic
 def change_status(case, *, to_status, changed_by, reason, outcome="", outcome_evidence_note=""):
     current = Case.objects.select_for_update().get(pk=case.pk)
+    if to_status == Status.CLOSED and current.tasks.filter(status__in=ACTIVE_TASKS).exists():
+        raise ValidationError("Complete or cancel each outstanding task before closing the case.")
     event = CaseStatusEvent(
         case=current, from_status=current.status, to_status=to_status,
         changed_by=changed_by, reason=(reason or "").strip(), outcome=outcome,

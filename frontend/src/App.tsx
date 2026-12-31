@@ -6,10 +6,13 @@ import type { Session, Ref, Catalog, Context } from './types'
 import { Directory, People } from './Directory'
 import { Profile, Register } from './People'
 import { Intake, Workspace } from './Cases'
+import { Team } from './Team'
+import { TaskDirectory } from './Tasks'
 
 const icons = {
   Dashboard: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   Cases: 'M2 7V5h8l2 3h10v12H2z M2 11h20',
+  Tasks: 'M4 3h16v18H4z M7 9l2 2 4-5 M7 16h10',
   Constituents:
     'M15 21v-2a6 6 0 0 0-12 0v2 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M16 4q6 3 0 7 M17 14q5 1 5 7',
 }
@@ -115,6 +118,7 @@ async function catalog(): Promise<Catalog> {
 }
 function Page({ path, ctx }: { path: string; ctx: Context }) {
   const [area, id] = path.split('/')
+  if (area === 'tasks') return <TaskDirectory {...ctx} />
   if (area === 'cases' && id === 'new') return <Intake {...ctx} />
   if (area === 'constituents' && id === 'new') return <Register />
   if (id && /^\d+$/.test(id)) {
@@ -129,6 +133,7 @@ export default function App() {
   const [user, setUser] = useState<Session>()
   const [notice, setNotice] = useState('')
   const [path, setPath] = useState(location.hash.slice(1))
+  const [revision, refresh] = useState(0)
   const applySession = useEffectEvent((s: Session) => {
     if (user?.role && !s.role) setNotice('Your session ended. Sign in again.')
     else if (s.role) setNotice('')
@@ -206,7 +211,7 @@ export default function App() {
             <a
               key={title}
               aria-current={
-                path !== 'cases/team' && area === title.toLowerCase() ? 'page' : undefined
+                !path.startsWith('cases/team') && area === title.toLowerCase() ? 'page' : undefined
               }
               href={'#' + title.toLowerCase()}
             >
@@ -224,8 +229,13 @@ export default function App() {
             </a>
           ))}
           {user.role !== 'liaison' && (
-            <a href="#cases/team" aria-current={path === 'cases/team' ? 'page' : undefined}>
+            <a href="#cases/team" aria-current={path.startsWith('cases/team') ? 'page' : undefined}>
               Team assignments
+            </a>
+          )}
+          {user.role !== 'liaison' && (
+            <a href="#staff" aria-current={area === 'staff' ? 'page' : undefined}>
+              Staff
             </a>
           )}
         </nav>
@@ -258,9 +268,13 @@ export default function App() {
         </header>
         <main key={[user.name, user.role, user.staff].join(':')}>
           {notice && <ErrorBox text={notice} />}
-          <Load url="catalog" load={catalog}>
-            {(data) => <Page key={path} path={path} ctx={{ user, catalog: data }} />}
-          </Load>
+          {area === 'staff' && user.role !== 'liaison' ? (
+            <Team key={revision} user={user} changed={() => refresh((n) => n + 1)} />
+          ) : (
+            <Load url="catalog" load={catalog}>
+              {(data) => <Page key={path} path={path} ctx={{ user, catalog: data }} />}
+            </Load>
+          )}
         </main>
       </div>
     </div>

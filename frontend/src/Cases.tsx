@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Workflow } from './Workflow'
 import type { Activity, Case, Context, Event, Ownership, Page, Person, Ref } from './types'
 import { Form, Load, Empty, Heading, Pager, Search } from './ui'
 import { go, name, label, options, refs, lookup, stamp } from './helpers'
@@ -415,6 +416,7 @@ export function Workspace({ id, user, catalog }: Context & { id: string }) {
               {c.issue_location ? ' · ' + c.issue_location : ''}
             </small>
           </section>
+          <Workflow record={c} catalog={catalog} user={user}/>
           <section className="panel pad">
             <div className="bar">
               <h2>Activity timeline</h2>

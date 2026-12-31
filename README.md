@@ -1,6 +1,6 @@
 # Constituent Services
 
-Claude Corps 2027 portfolio project. Phase 3 provides a React staff workspace
+Claude Corps 2027 portfolio project. Phase 4A provides a React staff workspace
 backed by the session-authenticated Django REST API and local SQLite.
 Use fictional data exclusively. Never connect this project to government systems.
 
@@ -27,6 +27,7 @@ After installation, run these from the repository root. SQLite lives in
 ```powershell
 .\backend\.venv\Scripts\python.exe backend\manage.py migrate
 .\backend\.venv\Scripts\python.exe backend\manage.py seed_cases
+.\backend\.venv\Scripts\python.exe backend\manage.py seed_workflows
 .\backend\.venv\Scripts\python.exe backend\manage.py createsuperuser
 ```
 
@@ -34,6 +35,12 @@ Create your local Admin account once. Skip the optional email or use an
 example.org address. The demo staff accounts cannot sign in. Seeding skips
 the entire batch if either DEMO-001 or DEMO-002 exists. On a fresh database
 it creates a reopened case with history and a new unassigned case.
+
+Run `migrate` on existing checkouts. The separate optional `seed_workflows`
+batch creates FLOW-1 through FLOW-4 and two fictional liaisons with unusable
+passwords. It includes full and partial shifts, overdue and deferred tasks,
+deadlines, dependencies and CM monitoring. Dates are relative to the first
+run. The command skips the batch if any of the four case numbers exists.
 
 Start Django below, open http://127.0.0.1:8000/admin/ and search Cases for
 DEMO-001. Search the same number in Case status events to inspect its closure.
@@ -52,8 +59,9 @@ After editing the models, generate and review the migration before applying it.
 Run `migrate` on existing checkouts too. It creates the liaison, supervisor
 and administrator groups and records the creator of new API constituents.
 Existing constituents have no creator. A Django superuser can inspect the
-seeded cases. For role testing, create active fictional users in Django Admin,
-assign each a group and add Staff profiles for prospective owners.
+seeded cases. Link your superuser to a StaffProfile in Django Admin for
+staff-attributed actions. Use Staff in the React workspace to create fictional
+accounts with a profile and role, manage activation and edit work shifts.
 Keep ordinary API users out of Django Admin.
 
 Use [the API guide](docs/api.md) for sign-in, role boundaries, endpoints,

@@ -303,3 +303,176 @@ class CaseActivity(models.Model):
             models.CheckConstraint(condition=Q(contact_result__in=["", *ContactResult.values]),
                                    name="contact_result_valid"),
         ]
+
+
+class Party(models.TextChoices):
+    AGENCY = "agency", "Agency"
+    CONSTITUENT = "constituent", "Constituent"
+    STAFF = "staff", "Staff member"
+    THIRD = "third_party", "Third party"
+
+
+class CaseDependency(models.Model):
+    case = models.ForeignKey(Case, models.PROTECT, related_name="dependencies")
+    party = models.CharField(max_length=16, choices=Party)
+    agency = models.ForeignKey(Agency, models.PROTECT, null=True, blank=True)
+    description = models.TextField()
+    created_at = models.DateTimeField(default=timezone.now)
+    resolved_at = models.DateTimeField(blank=True, null=True)
+    resolution_notes = models.TextField(blank=True)
+
+    class Meta:
+        constraints = [
+            enum_check("party", Party), chronological("created_at", "resolved_at"),
+            models.CheckConstraint(
+                condition=Q(party="agency", agency__isnull=False)
+                | (~Q(party="agency") & Q(agency=None)), name="dependency_agency_party"),
+            models.CheckConstraint(
+                condition=Q(resolved_at=None, resolution_notes="")
+                | (Q(resolved_at__isnull=False) & ~Q(resolution_notes="")),
+                name="dependency_resolution_notes"),
+        ]
+
+
+class TaskType(models.TextChoices):
+    AGENCY = "agency_follow_up", "Agency follow-up"
+    UPDATE = "constituent_update", "Constituent update"
+    DOCUMENT = "document_request", "Document request"
+    REVIEW = "case_review", "Case review"
+    APPOINTMENT = "appointment", "Appointment"
+    ESCALATION = "escalation", "Escalation"
+    OTHER = "other", "Other"
+
+
+class TaskStatus(models.TextChoices):
+    PENDING = "pending", "Pending"
+    STARTED = "in_progress", "In progress"
+    COMPLETED = "completed", "Completed"
+    CANCELLED = "cancelled", "Cancelled"
+
+
+ACTIVE_TASKS = (TaskStatus.PENDING, TaskStatus.STARTED)
+
+
+class CaseTask(models.Model):
+    case = models.ForeignKey(Case, models.PROTECT, related_name="tasks")
+    staff = models.ForeignKey(StaffProfile, models.PROTECT, related_name="tasks")
+    dependency = models.ForeignKey(CaseDependency, models.PROTECT, blank=True, null=True)
+    title = models.CharField(max_length=200)
+    instructions = models.TextField(blank=True)
+    task_type = models.CharField(max_length=24, choices=TaskType)
+    status = models.CharField(max_length=16, choices=TaskStatus, default=TaskStatus.PENDING)
+    created_at = models.DateTimeField(default=timezone.now)
+    actionable_at = models.DateTimeField(default=timezone.now)
+    due_at = models.DateTimeField()
+    hard_deadline = models.DateTimeField(null=True, blank=True)
+    estimated_minutes = models.PositiveIntegerField()
+    completed_at = models.DateTimeField(null=True, blank=True)
+    completed_by = models.ForeignKey(StaffProfile, models.PROTECT, null=True, blank=True,
+                                     related_name="completed_tasks")
+    cancellation_reason = models.TextField(blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["staff", "status", "due_at"]),
+                   models.Index(fields=["case", "status"]), models.Index(fields=["due_at"])]
+        constraints = [
+            enum_check("task_type", TaskType), enum_check("status", TaskStatus),
+            models.CheckConstraint(condition=Q(due_at__gte=F("actionable_at")), name="task_due_order"),
+            models.CheckConstraint(condition=Q(hard_deadline__gte=F("due_at")), name="task_deadline_order"),
+            chronological("created_at", "completed_at"),
+            models.CheckConstraint(condition=Q(estimated_minutes__gt=0), name="positive_estimate"),
+            models.CheckConstraint(
+                condition=Q(status="completed", completed_at__isnull=False,
+                            completed_by__isnull=False, cancellation_reason="")
+                | Q(status__in=ACTIVE_TASKS, completed_at=None, completed_by=None, cancellation_reason="")
+                | (Q(status="cancelled", completed_at=None, completed_by=None)
+                   & ~Q(cancellation_reason="")), name="task_disposition"),
+        ]
+
+    def clean(self):
+        if self.dependency_id and not CaseDependency.objects.filter(
+            pk=self.dependency_id, case_id=self.case_id
+        ).exists():
+            raise ValidationError({"dependency": "Select a dependency on this case."})
+
+    @property
+    def overdue(self):
+        return self.status in ACTIVE_TASKS and self.due_at < timezone.now()
+
+
+class CaseReview(models.Model):
+    case = models.ForeignKey(Case, models.PROTECT, related_name="reviews")
+    reviewer = models.ForeignKey(StaffProfile, models.PROTECT)
+    reviewed_at = models.DateTimeField(default=timezone.now)
+    assessment = models.TextField()
+    next_action = models.TextField()
+
+    class Meta:
+        indexes = [models.Index(fields=["case", "-reviewed_at"])]
+        constraints = [models.CheckConstraint(condition=~Q(assessment="") & ~Q(next_action=""),
+                                              name="review_content")]
+
+
+class TaskDeferral(models.Model):
+    task = models.ForeignKey(CaseTask, models.PROTECT, related_name="deferrals")
+    previous_due = models.DateTimeField()
+    revised_due = models.DateTimeField()
+    staff = models.ForeignKey(StaffProfile, models.PROTECT)
+    deferred_at = models.DateTimeField(default=timezone.now)
+    reason = models.TextField()
+
+    class Meta:
+        constraints = [models.CheckConstraint(
+            condition=Q(revised_due__gt=F("previous_due")) & ~Q(reason=""),
+            name="later_due_with_reason")]
+
+
+class FlagType(models.TextChoices):
+    REFERRAL = "cm_referral", "CM referral"
+    MONITORING = "cm_monitoring", "CM monitoring"
+
+
+class CaseFlag(models.Model):
+    case = models.ForeignKey(Case, models.PROTECT, related_name="flags")
+    flag_type = models.CharField(max_length=16, choices=FlagType)
+    applied_by = models.ForeignKey(StaffProfile, models.PROTECT, related_name="flags_applied")
+    applied_at = models.DateTimeField(default=timezone.now)
+    reason = models.TextField()
+    removed_by = models.ForeignKey(StaffProfile, models.PROTECT, null=True, blank=True,
+                                   related_name="flags_removed")
+    removed_at = models.DateTimeField(null=True, blank=True)
+    removal_reason = models.TextField(blank=True)
+
+    class Meta:
+        constraints = [
+            enum_check("flag_type", FlagType), chronological("applied_at", "removed_at"),
+            models.UniqueConstraint(fields=["case", "flag_type"], condition=Q(removed_at=None),
+                                    name="one_active_flag"),
+            models.CheckConstraint(condition=~Q(reason="") & (
+                Q(removed_at=None, removed_by=None, removal_reason="")
+                | (Q(removed_at__isnull=False, removed_by__isnull=False) & ~Q(removal_reason=""))
+            ), name="flag_audit"),
+        ]
+
+
+class WorkShift(models.Model):
+    staff = models.ForeignKey(StaffProfile, models.PROTECT, related_name="shifts")
+    starts_at = models.DateTimeField()
+    ends_at = models.DateTimeField()
+    available_minutes = models.PositiveIntegerField()
+
+    class Meta:
+        indexes = [models.Index(fields=["staff", "starts_at"])]
+        constraints = [models.CheckConstraint(condition=Q(ends_at__gt=F("starts_at")),
+                                              name="positive_shift")]
+
+    def clean(self):
+        if not self.starts_at or not self.ends_at:
+            return
+        if self.available_minutes is not None and self.available_minutes * 60 > (
+            self.ends_at - self.starts_at
+        ).total_seconds():
+            raise ValidationError({"available_minutes": "Capacity exceeds the shift duration."})
+        if WorkShift.objects.filter(staff_id=self.staff_id, starts_at__lt=self.ends_at,
+                                    ends_at__gt=self.starts_at).exclude(pk=self.pk).exists():
+            raise ValidationError("This shift overlaps another shift.")

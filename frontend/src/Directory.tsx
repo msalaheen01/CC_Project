@@ -57,8 +57,9 @@ export function CaseTable({ query, catalog }: { query: string; catalog: Catalog 
 }
 
 export function Directory({ user, catalog, dashboard }: Context & { dashboard: boolean }) {
-  const [filters, set] = useState<Record<string, string>>({})
-  const team = location.hash === '#cases/team' && user.role !== 'liaison'
+  const team = location.hash.startsWith('#cases/team') && user.role !== 'liaison'
+  const initial = team ? location.hash.split('/')[2] : ''
+  const [filters, set] = useState<Record<string, string>>(initial ? { staff: initial } : {})
   const query = new URLSearchParams()
   Object.entries(filters).forEach(([k, v]) => {
     if (v) query.set(k, v)
@@ -156,6 +157,9 @@ export function Directory({ user, catalog, dashboard }: Context & { dashboard: b
                   Assigned staff
                   <select {...select('staff')}>
                     <option value="">All staff</option>
+                    {initial && !catalog.staff.some((r) => String(r.id) === initial) && (
+                      <option value={initial}>Inactive #{initial}</option>
+                    )}
                     {refs(catalog.staff)}
                   </select>
                 </label>
