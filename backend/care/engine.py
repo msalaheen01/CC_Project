@@ -3,6 +3,7 @@ from collections import defaultdict
 
 from django.db.models import Prefetch
 from cases.models import ACTIVE_TASKS, CaseTask, StaffProfile, WorkShift
+from cases.shifts import partition
 from . import clocks, capacity, recommendations as rec
 
 
@@ -25,7 +26,7 @@ def evaluate(scope, policy, now, staff_ids=None):
         "user__groups").order_by("pk")}
     creators = {s.user_id: s.pk for s in people.values()}
     schedules = defaultdict(list)
-    for shift in WorkShift.objects.filter(ends_at__gt=now).order_by("starts_at", "pk"):
+    for shift in WorkShift.objects.all().order_by("starts_at", "pk"):
         schedules[shift.staff_id].append(shift)
     groups = defaultdict(list)
     times = {}
@@ -43,19 +44,21 @@ def evaluate(scope, policy, now, staff_ids=None):
         roles = {g.name for g in user.groups.all()} if user else set()
         manager = bool(user and (user.is_superuser or roles & {"administrator", "supervisor"}))
         active = bool(user and user.is_active and (manager or "liaison" in roles))
-        shifts = schedules[sid] if active else []
+        valid, invalid = partition(schedules[sid])
+        shifts = [s for s in valid if s.ends_at > now] if active else []
         end = capacity.day_end(now, person.timezone if person else "UTC")
         available = capacity.minutes(shifts, now, end)
         tasks = [t for case, _ in groups[sid] for t in case.open_tasks if t.staff_id == sid]
         risks = capacity.feasibility(tasks, shifts, now)
         rows = []
         for case, owned in groups[sid]:
-            items = rec.generate(case, sid, owned, case.open_tasks, times[case.pk], policy, now, risks)
+            items = rec.generate(case, sid, owned, case.open_tasks, times[case.pk], policy, now, risks, available)
             rec.eligibility(items, case, active and (owned or manager))
             rows.extend(items)
         rows.sort(key=rec.rank)
         totals = capacity.allocate(rows, available, policy.aging_percent)
         totals.update(
+            excluded_shifts=sum(s.ends_at > now for s in invalid),
             overdue_commitments=sum(t.commitment and t.due_at < now for t in tasks),
             reviews_due=sum(owned and times[c.pk]["review"]["ratio"] >= 1 for c, owned in groups[sid]),
             updates_due=sum(owned and times[c.pk]["constituent"]["ratio"] >= 1 for c, owned in groups[sid]),

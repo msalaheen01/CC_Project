@@ -4,8 +4,7 @@ from math import ceil
 from time import perf_counter_ns
 from types import SimpleNamespace as Row
 
-from care import capacity, clocks, recommendations as rec
-from care.models import SchedulingPolicy
+from .legacy_v1 import capacity, clocks, recommendations as rec
 from . import variants
 from .scenarios import DAY, START, POLICIES, VARIANTS
 
@@ -14,9 +13,10 @@ VERSIONS.update({v: v[1:]+'.0' for v in VARIANTS})
 
 
 def parameters():
-    # Unpersisted defaults only. Never read the office's current settings.
-    return {f.name: f.get_default() for f in SchedulingPolicy._meta.fields
-            if f.name.endswith(("_days", "_minutes", "_percent"))}
+    # Frozen e0a986d defaults. Future production model changes must not affect replay.
+    return dict(high_days=3, medium_days=7, low_days=14, constituent_days=7,
+                response_days=7, followup_days=7, aging_percent=20,
+                review_minutes=10, update_minutes=5, followup_minutes=10)
 
 
 def planned_shifts(calendar, day):

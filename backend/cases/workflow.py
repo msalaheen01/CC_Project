@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from . import models as m
@@ -54,7 +54,13 @@ def save_shift(shift=None, **values):
     else:
         shift = m.WorkShift(**values)
     m.StaffProfile.objects.select_for_update().get(pk=shift.staff_id)
-    return _record(shift)
+    try:
+        with transaction.atomic():
+            return _record(shift)
+    except IntegrityError as exc:
+        if str(exc) in {"Overlapping work shifts", "Invalid work shift capacity"}:
+            raise ValidationError("Invalid or overlapping shift. Refresh the schedule.") from exc
+        raise
 
 
 @transaction.atomic

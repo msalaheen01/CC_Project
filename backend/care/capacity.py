@@ -2,15 +2,22 @@ from datetime import datetime, time, timedelta
 from math import floor
 from zoneinfo import ZoneInfo
 
+from cases.shifts import partition
+
 
 def minutes(shifts, start, end):
+    valid, _ = partition(shifts)
+    return floor(_capacity(valid, start, end) + 1e-8)
+
+
+def _capacity(shifts, start, end):
     """Prorate explicit capacity over the intersecting part of each shift."""
     total = 0
     for shift in shifts:
         overlap = min(shift.ends_at, end) - max(shift.starts_at, start)
         if overlap > timedelta():
             total += shift.available_minutes * (overlap / (shift.ends_at - shift.starts_at))
-    return floor(total + 1e-8)
+    return total
 
 
 def day_end(now, zone):
@@ -20,25 +27,70 @@ def day_end(now, zone):
 
 
 def feasibility(tasks, shifts, now):
-    """Cumulative demand on shared windows, including later release dates."""
-    deadlines = [t for t in tasks if t.hard_deadline or t.commitment]
+    """Minimum demand-window slack, not a constructive nonpreemptive schedule."""
+    valid, _ = partition(shifts)
+    releases = {t.pk: max(now, t.actionable_at) for t in tasks}
+    # One execution satisfies both dates on a dual-dated task. Use the earlier
+    # binding date. Keep already missed obligations visible outside live demand.
+    binding = {}
     checks = {}
-    for task in tasks:
-        checks[task.pk] = {}
-        for kind, due in (("hard", task.hard_deadline), ("commitment" if task.commitment else "followup", task.due_at)):
+    for t in tasks:
+        dates = [d for d in (t.hard_deadline, t.due_at if t.commitment else None)
+                 if d is not None and d >= now]
+        if dates:
+            binding[t.pk] = min(dates)
+        checks[t.pk] = {}
+        for kind, due in (("hard", t.hard_deadline),
+                          ("commitment" if t.commitment else "followup", t.due_at)):
             if due is None:
                 continue
-            start = max(now, task.actionable_at)
-            contenders = [t for t in deadlines if t.pk != task.pk and
-                          (t.hard_deadline and t.hard_deadline <= due or
-                           kind != "hard" and t.commitment and t.due_at <= due)]
-            available = minutes(shifts, start, due)
-            # Bound slack both within the release window and across the whole backlog.
-            slack = min(minutes(shifts, left, due) - task.estimated_minutes -
-                        sum(t.estimated_minutes for t in contenders if max(now, t.actionable_at) >= left)
-                        for left in {now, start})
-            checks[task.pk][kind] = dict(due=due, available=available, slack=slack,
-                                          overdue=due < now, risk=slack <= 0)
+            available = floor(_capacity(valid, releases[t.pk], due) + 1e-8)
+            slack = available - t.estimated_minutes
+            checks[t.pk][kind] = dict(due=due, available=available, individual_slack=slack,
+                                      overdue=due < now, slack=slack,
+                                      window_start=releases[t.pk] if due >= now else None,
+                                      window_end=due if due >= now else None)
+
+    # At each release, accumulate demand in ascending deadline order. A reverse
+    # minimum covers every enclosing right endpoint, including later deadlines.
+    ends = sorted({c["due"] for group in checks.values() for c in group.values()
+                   if c["due"] >= now})
+    supply = {p: _capacity(valid, now, p) for p in set(ends) | set(releases.values())}
+    for left in sorted(set(releases.values())):
+        demand = dict.fromkeys(ends, 0)
+        for t in tasks:
+            if releases[t.pk] >= left and t.pk in binding:
+                demand[binding[t.pk]] += t.estimated_minutes
+        slack = {}
+        total = 0
+        for right in ends:
+            total += demand[right]
+            slack[right] = floor(supply[right] - supply[left] + 1e-8) - total
+        minimum = {}
+        best = None
+        for right in reversed(ends):
+            if best is None or slack[right] <= best[0]:
+                best = (slack[right], right)
+            minimum[right] = best
+        for t in tasks:
+            if releases[t.pk] < left:
+                continue
+            for check in checks[t.pk].values():
+                due = check["due"]
+                if due < left:
+                    continue
+                if t.pk in binding and binding[t.pk] <= due:
+                    margin, right = minimum[due]
+                else:
+                    # Ordinary follow-ups test insertion at their own target only.
+                    margin, right = slack[due] - t.estimated_minutes, due
+                if margin < check["slack"]:
+                    check.update(slack=margin, window_start=left, window_end=right)
+
+    for group in checks.values():
+        for check in group.values():
+            check.update(individually_feasible=check["individual_slack"] >= 0,
+                         workload_deficit=check["slack"] < 0, risk=check["slack"] <= 0)
     return checks
 
 

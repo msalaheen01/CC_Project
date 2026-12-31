@@ -56,7 +56,7 @@ class SimulationTests(SimpleTestCase):
 
     def test_metrics_include_unfinished_and_never_reviewed(self):
         config = validate(dict(SMALL, absence=100, initial=1, incoming=0, days=14))
-        with patch("care.recommendations.rank", wraps=adapters.rec.rank) as rank:
+        with patch("evaluation.legacy_v1.recommendations.rank", wraps=adapters.rec.rank) as rank:
             result = experiment(config)
             self.assertTrue(rank.called)
         for run in result["runs"]:

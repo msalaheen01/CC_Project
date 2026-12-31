@@ -6,7 +6,7 @@ from unittest.mock import patch
 from django.test import SimpleTestCase
 from rest_framework.exceptions import ValidationError
 
-from care import clocks, recommendations
+from .legacy_v1 import clocks, recommendations
 from . import adapters, variants
 from .audit import ROOT
 from .runner import experiment

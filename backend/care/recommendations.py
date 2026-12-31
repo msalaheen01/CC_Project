@@ -1,6 +1,6 @@
 """Generate obligations, then annotate and order them without persisting tasks."""
 
-VERSION = "1.0"
+VERSION = "1.1"
 NAMES = {"case_review": "review", "constituent_update": "update", "agency_follow_up": "followup"}
 PRIORITY = {"high": 0, "medium": 1, "low": 2}
 
@@ -38,7 +38,7 @@ def task_action(case, task, policy, now, risk, clocks):
     protected = hard and hard["risk"]
     mandatory = promise and (promise["due"] <= now or promise["risk"])
     review_due = action == "review" and clocks["review"]["ratio"] >= 1
-    if task.actionable_at > now and not (hard or mandatory or review_due):
+    if task.actionable_at > now and not (hard or mandatory):
         return None
     due = task.hard_deadline if protected else task.due_at
     days = (now - due).total_seconds()/86400
@@ -70,19 +70,40 @@ def task_action(case, task, policy, now, risk, clocks):
     return row
 
 
-def generate(case, staff_id, owned, tasks, clocks, policy, now, risks):
+def promote_service(row, clock, reason):
+    """Preserve stronger deadline tiers while making a due service visible now."""
+    if clock["ratio"] >= 1 and row["tier"] >= 3:
+        row.update(tier=3, reason=reason, concept="Age of Information", clock=clock,
+                   ratio=clock["ratio"], due=clock["due"])
+
+
+def generate(case, staff_id, owned, tasks, clocks, policy, now, risks, available=None):
     review = clocks["review"]
     update = clocks["constituent"]
     existing = set()
     rows = []
     for task in tasks:
-        action = NAMES.get(task.task_type)
-        if action:
-            existing.add((action, task.dependency_id if action == "followup" else None))
-        if task.staff_id == staff_id:
-            row = task_action(case, task, policy, now, risks[task.pk], clocks)
-            if row:
-                rows.append(row)
+        if task.staff_id != staff_id:
+            continue
+        row = task_action(case, task, policy, now, risks[task.pk], clocks)
+        if not row:
+            continue
+        rows.append(row)
+        action = row["action"]
+        if row["blocked"] or action == "task":
+            continue
+        # A longer job that cannot fit must not hide a shorter service action.
+        duration = getattr(policy, action + "_minutes")
+        if available is not None and duration <= available < row["minutes"]:
+            continue
+        dep = task.dependency_id if action == "followup" else None
+        existing.add((action, dep))
+        if action == "update":
+            promote_service(row, update, "CONSTITUENT_INFORMATION_AGE")
+        elif action == "followup":
+            for agency in clocks["agencies"]:
+                if dep == agency["dependency"] or (dep is None and len(clocks["agencies"]) == 1):
+                    promote_service(row, agency["followup"], "AGENCY_FOLLOWUP_DUE")
     if owned and review["ratio"] >= .8 and ("review", None) not in existing:
         rows.append(explain(case, policy, staff_id, "review", "Review case", "PRIORITY_AGING",
                             "Priority Aging", 2 if review["ratio"] >= 1 else 3,

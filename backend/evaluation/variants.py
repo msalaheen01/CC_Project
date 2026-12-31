@@ -1,5 +1,5 @@
 """Synthetic-only allocation experiments. Never invoked by production CARE."""
-from care.recommendations import rank
+from .legacy_v1.recommendations import rank
 
 
 def allocate(rows, available, name, policy, now):

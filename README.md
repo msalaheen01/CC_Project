@@ -119,7 +119,17 @@ administrators can publish a new scheduling policy from the dashboard.
 Show scheduling insights is on by default. To hide technical details across
 the app, run `$env:CARE_INSIGHTS = '0'` in the Django PowerShell window before
 starting Django. Set it to `'1'` and restart to restore individual preferences.
-See [CARE calculations, assumptions and tests](docs/care.md).
+Production uses [CARE 1.1](docs/audit/phase-4f-a-remediation.md).
+The [original CARE 1.0 design](docs/care.md) describes the historical lab policy.
+On existing databases, check for invalid shifts before and after installing the
+SQLite guards. Correct reported shifts through Staff and rerun the check.
+Conflicting shifts are excluded from capacity until corrected.
+
+```powershell
+.\backend\.venv\Scripts\python.exe backend\manage.py check_shifts
+.\backend\.venv\Scripts\python.exe backend\manage.py migrate
+.\backend\.venv\Scripts\python.exe backend\manage.py check_shifts
+```
 
 ## CARE Evaluation Lab
 
@@ -128,7 +138,7 @@ administrator. Select Evaluation Lab to run a synthetic experiment or reload
 a saved result. The Lab has no dependency on seeded office records.
 See the [research guide and baseline results](docs/care-evaluation.md),
 [v1 audit](docs/care-v1-diagnostics.md), [experimental design](docs/care-v2-design.md)
-and [paired study](docs/care-v2-evaluation.md). Production stays on CARE v1.
+and [paired study](docs/care-v2-evaluation.md). The lab's CARE v1 comparator stays frozen at 1.0.
 
 Select CARE v2A, v2B or v2C in Experiment setup. Review and update shares
 apply only to experiments. Use Result scope and timeline controls to inspect

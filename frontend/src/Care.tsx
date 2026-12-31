@@ -17,6 +17,7 @@ interface Clock {
 interface Risk {
   due: string
   slack: number
+  individual_slack: number
   available: number
   risk: boolean
   overdue: boolean
@@ -48,6 +49,7 @@ interface Item {
   acknowledged: boolean
 }
 interface Totals {
+  excluded_shifts: number
   available: number
   remaining: number
   selected: number
@@ -154,23 +156,28 @@ function Recommendation({
           Tier {r.tier}
           <Age
             title={
-              r.task && r.concept !== 'Priority Aging'
+              r.task && !['Priority Aging', 'Age of Information'].includes(r.concept)
                 ? 'Days relative to due date, ratio starts at 1 when due'
                 : 'Age'
             }
             clock={r.clock}
           />
           {r.response && <Age title="Agency response" clock={r.response} />}
-          {r.outreach && r.task && <Age title="Last agency outreach" clock={r.outreach} />}
-          {r.service_clock && r.task && r.concept !== 'Priority Aging' && (
-            <Age
-              title={r.action === 'review' ? 'Review age' : 'Constituent update age'}
-              clock={r.service_clock}
-            />
+          {r.outreach && r.task && r.reason !== 'AGENCY_FOLLOWUP_DUE' && (
+            <Age title="Last agency outreach" clock={r.outreach} />
           )}
+          {r.service_clock &&
+            r.task &&
+            !['Priority Aging', 'Age of Information'].includes(r.concept) && (
+              <Age
+                title={r.action === 'review' ? 'Review age' : 'Constituent update age'}
+                clock={r.service_clock}
+              />
+            )}
           {Object.entries(r.risk).map(([k, v]) => (
             <small key={k}>
-              {label(k)} · {v.available} working minutes before due · {v.slack} min estimated slack
+              {label(k)} · {v.available} working minutes before due · {v.individual_slack} min
+              individual slack · {v.slack} min workload slack
             </small>
           ))}
           <small>{[r.reason, ...r.factors].map((k) => label(k.toLowerCase())).join(' · ')}</small>
@@ -322,6 +329,11 @@ export function Daily({ user }: { user: Session }) {
                   {s.totals.available} min available · {s.totals.workload} min work ·{' '}
                   {s.totals.overflow} min overflow · {s.totals.coverage} coverage alerts
                 </small>
+                {s.totals.excluded_shifts > 0 && (
+                  <strong role="alert">
+                    Invalid shifts excluded: {s.totals.excluded_shifts}. Check the staff schedule.
+                  </strong>
+                )}
                 {s.urgent.map((r) => (
                   <p key={r.key}>
                     <a href={'#cases/' + r.case}>
@@ -385,6 +397,12 @@ export function Daily({ user }: { user: Session }) {
                     ))}
                   </div>
                   <small>
+                    {d.totals.excluded_shifts > 0 && (
+                      <strong role="alert">
+                        Invalid shifts excluded: {d.totals.excluded_shifts}. Ask a manager to check
+                        your schedule.{' '}
+                      </strong>
+                    )}
                     Selected {d.totals.selected} min · {d.totals.coverage} coverage alerts ·
                     Estimates only.{' '}
                     {d.allowed && (override ?? d.insights)
