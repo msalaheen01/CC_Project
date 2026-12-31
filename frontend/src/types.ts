@@ -62,6 +62,7 @@ export interface Case {
   agencies: number[]
 }
 export interface Activity {
+  mail: number | null
   id: number
   summary: string
   detail: string

@@ -20,6 +20,7 @@ for prefix, view in (
 urlpatterns = [
     path("lab/", Experiments.as_view()),
     path("lab/<int:pk>/", Artifact.as_view()),
+    path("mail/", include("correspondence.urls")),
     path("care/", include("care.urls")),
     path("session/", Session.as_view()),
     *router.urls,

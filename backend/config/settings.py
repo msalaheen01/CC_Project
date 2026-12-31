@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "api",
     "cases",
+    "correspondence",
     "care",
     "evaluation",
     'django.contrib.admin',

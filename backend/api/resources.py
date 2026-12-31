@@ -175,8 +175,10 @@ class Cases(Editable):
         if kind not in streams:
             raise ValidationError({"type": list(streams)})
         rows, serializer, sort = streams[kind]
+        if kind == "activities":
+            rows = rows.select_related("message__thread__mailbox")
         page = self.paginate_queryset(rows.order_by(sort, "-pk"))
-        return self.get_paginated_response(serializer(page, many=True).data)
+        return self.get_paginated_response(serializer(page, many=True, context={"request": request}).data)
 
 
 class CaseDetail(Resource):

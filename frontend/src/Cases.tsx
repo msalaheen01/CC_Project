@@ -239,6 +239,7 @@ function Timeline({ id }: { id: string }) {
                     </small>
                     <strong>{r.summary}</strong>
                     {r.detail && <p>{r.detail}</p>}
+                    {r.mail && <a href={'#mail/' + r.mail}>View conversation</a>}
                   </div>
                 </li>
               ))}

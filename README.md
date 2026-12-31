@@ -42,6 +42,11 @@ passwords. It includes full and partial shifts, overdue and deferred tasks,
 deadlines, dependencies and CM monitoring. Dates are relative to the first
 run. The command skips the batch if any of the four case numbers exists.
 
+For optional [simulated Outlook mail](docs/correspondence.md), run
+`.\backend\.venv\Scripts\python.exe backend\manage.py seed_correspondence`
+after seed_workflows. This adds fictional messages to flow_linden only.
+See the guide for local login setup and [verification](docs/phase-5a-verification.md).
+
 Start Django below, open http://127.0.0.1:8000/admin/ and search Cases for
 DEMO-001. Search the same number in Case status events to inspect its closure.
 To add a case, first create or select a constituent and a category.
@@ -203,7 +208,7 @@ Run these checks from the root independently of the servers.
 .\backend\.venv\Scripts\python.exe backend\manage.py check
 .\backend\.venv\Scripts\python.exe backend\manage.py migrate --check
 .\backend\.venv\Scripts\python.exe backend\manage.py makemigrations --check
-.\backend\.venv\Scripts\python.exe backend\manage.py test api cases care evaluation
+.\backend\.venv\Scripts\python.exe backend\manage.py test api cases care evaluation neglect correspondence
 npm.cmd --prefix frontend run lint
 npm.cmd --prefix frontend run build
 ```

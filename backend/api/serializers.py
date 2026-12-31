@@ -146,6 +146,15 @@ class Case(Record):
 
 
 class Activity(Record):
+    mail = s.SerializerMethodField()
+
+    def get_mail(self, obj):
+        message = getattr(obj, "message", None)
+        request = self.context.get("request")
+        if message and request and message.thread.mailbox.user_id == request.user.pk:
+            return message.thread_id
+        return None
+
     case = CaseKey()
     dependency = RecordKey(queryset=m.CaseDependency.objects.none(), required=False, allow_null=True)
 
@@ -159,7 +168,7 @@ class Activity(Record):
     class Meta:
         model = m.CaseActivity
         fields = ("id", "case", "activity_type", "actor_user", "direction", "summary", "detail",
-                  "contact_result", "occurred_at", "recorded_at", "evidence", "dependency")
+                  "contact_result", "occurred_at", "recorded_at", "evidence", "dependency", "mail")
         read_only_fields = ("actor_user",)
 
     def validate_activity_type(self, value):

@@ -1,0 +1,95 @@
+.mailbox {
+  display: grid;
+  grid-template-columns: minmax(265px, 30%) minmax(0, 1fr);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.folders {
+  border-right: 1px solid var(--line);
+  max-height: 76vh;
+  overflow: auto;
+  padding: 16px;
+}
+.folders .actions,
+.reader .actions {
+  margin: 0 0 14px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.folders select {
+  margin: 10px 0 16px;
+}
+.folders a {
+  display: block;
+  padding: 14px;
+  border-top: 1px solid var(--line);
+  border-left: 4px solid transparent;
+  color: var(--ink);
+}
+.folders a:hover,
+.folders a[aria-current],
+.folders button[aria-pressed='true'] {
+  background: #edf7f6;
+  border-left-color: var(--teal);
+  text-decoration: none;
+}
+.folders span {
+  font-size: 13px;
+  color: #8b5102;
+}
+.folders .linked {
+  color: var(--teal);
+}
+.reader {
+  padding: 24px;
+  min-width: 0;
+}
+.reader h2 + small {
+  margin: 4px 0 16px;
+}
+.reader form {
+  margin: 16px 0;
+}
+.association {
+  background: #edf7f6;
+  border-left: 4px solid var(--teal);
+  padding: 16px;
+  margin: 16px 0;
+}
+.association button,
+.association details {
+  margin-top: 10px;
+}
+.association.warning {
+  background: #fff3df;
+  border-color: #ad6100;
+}
+.choices {
+  max-height: 170px;
+  overflow: auto;
+}
+.choices label {
+  padding: 8px;
+  background: white;
+  margin-bottom: 4px;
+}
+.choices input {
+  flex-shrink: 0;
+}
+.letter {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 850px) {
+  .mailbox {
+    display: block;
+  }
+  .folders {
+    max-height: 300px;
+  }
+  .reader {
+    padding: 14px;
+  }
+}
