@@ -206,6 +206,9 @@ class CaseAgency(models.Model):
 
 
 class CaseOwnership(models.Model):
+    acknowledged_at = models.DateTimeField(null=True, blank=True)
+    off_hours = models.BooleanField(null=True, blank=True)
+    expected_shift = models.DateTimeField(null=True, blank=True)
     case = models.ForeignKey(Case, models.PROTECT, related_name="ownerships")
     staff = models.ForeignKey(StaffProfile, models.PROTECT, related_name="ownerships")
     assigned_by = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT)

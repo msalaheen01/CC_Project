@@ -19,6 +19,7 @@ export interface Shift {
   available_minutes: number
 }
 export interface Dependency {
+  followup: number | null
   id: number
   party: string
   agency: number | null

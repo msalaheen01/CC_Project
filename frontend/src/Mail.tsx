@@ -6,6 +6,7 @@ import type { Ref } from './types'
 import './mail.css'
 
 interface Letter {
+  inquiry: boolean
   id: number
   sender: string
   recipient: string
@@ -25,6 +26,8 @@ interface Choice {
   score: number
 }
 interface Thread {
+  windows?: { id: number; label: string }[]
+  dependencies?: { id: number; dependencies__id: number; dependencies__description: string }[]
   id: number
   subject: string
   agency: string
@@ -59,6 +62,17 @@ const status = {
 const unread = (t: Thread) => t.messages.some((m) => m.unread)
 const latest = (t: Thread) => t.messages[t.messages.length - 1]
 
+function Existing({ thread, caseId }: { thread: Thread; caseId?: number }) {
+  const deps = thread.dependencies?.filter((d) => d.id === caseId)
+  if (!deps?.length) return null
+  return <label>Agency dependency
+    <select name="existing">
+      <option value="">New request</option>
+      {deps.map((d) => <option key={d.dependencies__id} value={d.dependencies__id}>{d.dependencies__description}</option>)}
+    </select>
+  </label>
+}
+
 function Draft({
   agencies,
   thread,
@@ -73,6 +87,7 @@ function Draft({
   cancel: () => void
 }) {
   const [key] = useState(() => crypto.randomUUID())
+  const [purpose, choose] = useState('')
   return (
     <Form
       submit={inbound ? 'Receive locally' : 'Send locally'}
@@ -80,6 +95,9 @@ function Draft({
       save={async (fields) => {
         const data = await api<{ id: number }>(thread ? base(thread.id) + 'reply/' : 'mail/', {
           ...fields,
+          existing: fields.existing || undefined,
+          inquiry: purpose !== '',
+          following: Number(purpose) || undefined,
           inbound,
           client_id: key,
           cc: fields.cc
@@ -91,6 +109,17 @@ function Draft({
       }}
     >
       <h2>{inbound ? 'Simulate incoming mail' : thread ? 'Reply' : 'New message'}</h2>
+      {!inbound && <>
+        <label>Message purpose
+          <select value={purpose} onChange={(e) => choose(e.target.value)}>
+            <option value="">General correspondence</option>
+            <option value="new">New agency inquiry</option>
+            {thread?.windows?.map((w) => <option key={w.id} value={w.id}>Follow up #{w.id} · {w.label}</option>)}
+          </select>
+        </label>
+        {purpose && <small>Due five business days from sending. Logging a new inquiry adds the agency as supporting if missing.</small>}
+        {thread && purpose === 'new' && <Existing thread={thread} caseId={thread.linked?.id} />}
+      </>}
       {thread ? (
         <small>
           {inbound ? 'From' : 'To'} {thread.correspondent} · {thread.subject}
@@ -138,6 +167,7 @@ function Draft({
 }
 
 function Association({ t, refresh }: { t: Detail; refresh: () => void }) {
+  const [selected, select] = useState(0)
   const [correct, setCorrect] = useState(false)
   const [query, search] = useState('')
   const held = t.state === 'review'
@@ -168,7 +198,8 @@ function Association({ t, refresh }: { t: Detail; refresh: () => void }) {
       ) : (
         <>
           <strong>Unmatched · Confirm a case</strong>
-          <small>Only the latest message will be copied. Future replies log automatically.</small>
+          <small>The latest message and any marked inquiries will be copied. Future replies log automatically.</small>
+          {t.messages.some((m) => m.inquiry) && <small>Confirming adds {t.agency} as a supporting agency if missing.</small>}
         </>
       )}
       {(!t.linked || correct || held) && (
@@ -176,7 +207,7 @@ function Association({ t, refresh }: { t: Detail; refresh: () => void }) {
           submit={held ? 'Resolve and resume' : correct ? 'Move logged messages' : 'Confirm link'}
           cancel={correct ? () => setCorrect(false) : undefined}
           save={async (f) => {
-            await api(base(t.id) + 'link/', { ...f, revision: t.revision })
+            await api(base(t.id) + 'link/', { ...f, existing: f.existing || undefined, revision: t.revision })
             refresh()
           }}
         >
@@ -193,7 +224,7 @@ function Association({ t, refresh }: { t: Detail; refresh: () => void }) {
             {matches.length ? (
               matches.map((c) => (
                 <label key={c.id} className="check">
-                  <input type="radio" name="case" value={c.id} required />
+                  <input type="radio" name="case" value={c.id} required onChange={() => select(c.id)} />
                   <span>
                     {c.title}
                     <small>{c.reasons.join(' · ') || 'Manual selection'}</small>
@@ -204,6 +235,7 @@ function Association({ t, refresh }: { t: Detail; refresh: () => void }) {
               <small>No accessible cases found.</small>
             )}
           </div>
+          {!t.linked && latest(t).inquiry && <Existing thread={t} caseId={selected} />}
           {t.linked && (
             <>
               <small>Changing case moves all previously logged messages together.</small>
@@ -279,6 +311,7 @@ function Reader({ t, refresh }: { t: Detail; refresh: () => void }) {
         />
       )}
       <Association t={t} refresh={refresh} />
+      {t.windows?.map((w) => <p key={w.id}><a href={'#follow-ups/' + w.id}>Review responses and follow up #{w.id}</a> · {w.label}</p>)}
       {[...t.messages].reverse().map((m) => (
         <div className="letter" key={m.id}>
           <small>

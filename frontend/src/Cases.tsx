@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Workflow } from './Workflow'
+import { CaseMessages } from './Messages'
 import type { Dependency } from './workflowTypes'
 import type { Activity, Case, Context, Event, Ownership, Page, Person, Ref } from './types'
 import { Form, Load, Empty, Heading, Pager, Search } from './ui'
@@ -466,6 +467,7 @@ export function Workspace({ id, user, catalog }: Context & { id: string }) {
             </small>
           </section>
           <Workflow record={c} catalog={catalog} user={user} />
+          {user.staff && <CaseMessages id={id} staff={catalog.staff} />}
           <section className="panel pad">
             <div className="bar">
               <h2>Activity timeline</h2>

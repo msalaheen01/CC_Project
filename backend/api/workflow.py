@@ -111,12 +111,17 @@ class WorkflowSerializer(Strict, s.ModelSerializer):
 
 
 class DependencySerializer(WorkflowSerializer):
+    followup = s.SerializerMethodField()
+
+    def get_followup(self, dependency):
+        return dependency.windows.filter(ended_at=None).values_list("pk", flat=True).first()
+
     agency = RecordKey(queryset=m.Agency.objects.all(), required=False, allow_null=True)
 
     class Meta:
         model = m.CaseDependency
         fields = ("id", "case", "party", "agency", "description", "created_at",
-                  "resolved_at", "resolution_notes")
+                  "resolved_at", "resolution_notes", "followup")
         read_only_fields = ("created_at", "resolved_at", "resolution_notes")
 
 
@@ -224,7 +229,10 @@ class Dependencies(CaseRecords):
 
     @action(detail=True, methods=["post"])
     def resolve(self, request, pk=None):
-        dep = w.resolve_dependency(self.get_object(), inputs(request, Resolution)["resolution_notes"])
+        item = self.get_object()
+        if item.windows.filter(ended_at=None).exists():
+            raise ValidationError("Use Follow-ups to record evidence or cancel this inquiry.")
+        dep = w.resolve_dependency(item, inputs(request, Resolution)["resolution_notes"])
         return Response(self.get_serializer(dep).data)
 
 

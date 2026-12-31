@@ -47,6 +47,28 @@ For optional [simulated Outlook mail](docs/correspondence.md), run
 after seed_workflows. This adds fictional messages to flow_linden only.
 See the guide for local login setup and [verification](docs/phase-5a-verification.md).
 
+For [Phase 5B follow-ups](docs/followups.md), apply migrations and optionally add
+two fictional cases after seed_workflows.
+
+```powershell
+.\backend\.venv\Scripts\python.exe backend\manage.py migrate
+.\backend\.venv\Scripts\python.exe backend\manage.py seed_followups
+```
+
+Open **Follow-ups** in the sidebar. Select **New agency inquiry** in Mail
+and confirm the case link to start a five-business-day reminder.
+
+For [Phase 5C internal messages and handoffs](docs/messages.md), apply migrations
+and optionally add the fictional TEAM-1 exercise after seed_workflows.
+
+```powershell
+.\backend\.venv\Scripts\python.exe backend\manage.py migrate
+.\backend\.venv\Scripts\python.exe backend\manage.py seed_messages
+```
+
+Open **Messages** with a linked staff profile. Supervisors can review coverage
+and manage channels. No external accounts or services are used.
+
 Start Django below, open http://127.0.0.1:8000/admin/ and search Cases for
 DEMO-001. Search the same number in Case status events to inspect its closure.
 To add a case, first create or select a constituent and a category.

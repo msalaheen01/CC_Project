@@ -4,6 +4,7 @@ from rest_framework.routers import SimpleRouter
 from . import resources as r
 from . import workflow as w
 from .session import Session
+from .messaging import Messages
 from evaluation.views import Experiments, Artifact
 
 router = SimpleRouter()
@@ -18,6 +19,9 @@ for prefix, view in (
     router.register(prefix, view, basename=prefix)
 
 urlpatterns = [
+    path("messages/", Messages.as_view()),
+    path("messages/<str:op>/", Messages.as_view()),
+    path("messages/<int:pk>/<str:op>/", Messages.as_view()),
     path("lab/", Experiments.as_view()),
     path("lab/<int:pk>/", Artifact.as_view()),
     path("mail/", include("correspondence.urls")),

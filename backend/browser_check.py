@@ -33,6 +33,11 @@ class BrowserCheck(LiveServerTestCase):
             user = get_user_model().objects.create_user(username, password=password, first_name=username)
             user.groups.add(Group.objects.get(name=role))
             profile = StaffProfile.objects.create(user=user, display_title=role)
+            if username == "Robin":
+                for days, minutes in ((8, 0), (9, 120)):
+                    start = (timezone.now() + timedelta(days=days)).replace(hour=14, minute=0)
+                    profile.shifts.create(starts_at=start, ends_at=start+timedelta(hours=2),
+                                          available_minutes=minutes)
             if role == "administrator":
                 assign_owner(sample, staff=profile, assigned_by=user, reason="Coverage")
                 now = timezone.now()

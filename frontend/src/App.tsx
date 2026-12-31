@@ -1,5 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import Mail from './Mail'
+import Messages, { MessageCount } from './Messages'
+import Followups from './Followups'
 import Evaluation from './Evaluation'
 import { api, all } from './api'
 import { Form, Load, ErrorBox } from './ui'
@@ -15,6 +17,8 @@ const icons = {
   Dashboard: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   Cases: 'M2 7V5h8l2 3h10v12H2z M2 11h20',
   Mail: 'M2 5h20v14H2z M2 5l10 8 10-8',
+  Messages: 'M3 4h18v13H9l-6 4z M7 9h10 M7 13h6',
+  'Follow-ups': 'M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9 M12 7v5l4 2',
   Tasks: 'M4 3h16v18H4z M7 9l2 2 4-5 M7 16h10',
   Constituents:
     'M15 21v-2a6 6 0 0 0-12 0v2 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M16 4q6 3 0 7 M17 14q5 1 5 7',
@@ -121,6 +125,8 @@ async function catalog(): Promise<Catalog> {
 }
 function Page({ path, ctx }: { path: string; ctx: Context }) {
   const [area, id] = path.split('/')
+  if (area === 'messages') return <Messages ctx={ctx} id={id} />
+  if (area === 'follow-ups') return <Followups id={id} />
   if (area === 'mail')
     return ctx.user.staff ? (
       <Mail id={id} agencies={ctx.catalog.agencies} />
@@ -239,6 +245,7 @@ export default function App() {
                   <path d={icons[title]} />
                 </svg>
                 {title}
+                {title === 'Messages' && user.staff && <MessageCount key={user.staff} path={path} />}
               </a>
             ))}
           {user.role !== 'liaison' && (

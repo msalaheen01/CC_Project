@@ -15,6 +15,8 @@ class Thread(models.Model):
 
 
 class Message(models.Model):
+    inquiry = models.BooleanField(default=False)
+    following = models.ForeignKey("Outreach", models.PROTECT, null=True, related_name="attempts")
     thread = models.ForeignKey(Thread, models.PROTECT, related_name="messages")
     client_id = models.UUIDField(unique=True)
     inbound = models.BooleanField()
@@ -43,3 +45,37 @@ class Association(models.Model):
     changed_at = models.DateTimeField(auto_now_add=True)
     message_ids = models.JSONField()
     excluded_ids = models.JSONField(default=list)
+
+
+class Outreach(models.Model):
+    """One dated response window per logged inquiry, on an existing case dependency."""
+    message = models.OneToOneField(Message, models.PROTECT)
+    dependency = models.ForeignKey("cases.CaseDependency", models.PROTECT, related_name="windows")
+    due = models.DateField()
+    ended_at = models.DateTimeField(null=True)
+    outcome = models.CharField(max_length=16, blank=True)
+    ended_by = models.ForeignKey(StaffProfile, models.PROTECT, null=True)
+    reason = models.TextField(blank=True)
+    evidence = models.ForeignKey(Message, models.PROTECT, null=True, related_name="satisfied")
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["dependency"], condition=models.Q(ended_at=None),
+                                                name="one_open_response_window")]
+
+
+class ResponseReview(models.Model):
+    window = models.ForeignKey(Outreach, models.PROTECT, related_name="reviews")
+    message = models.ForeignKey(Message, models.PROTECT, related_name="reviews")
+    kind = models.CharField(max_length=20)
+    reviewer = models.ForeignKey(StaffProfile, models.PROTECT)
+    reviewed_at = models.DateTimeField(default=timezone.now)
+    decision = models.CharField(max_length=16, blank=True)
+    decided_by = models.ForeignKey(StaffProfile, models.PROTECT, related_name="+", null=True)
+    decided_at = models.DateTimeField(null=True)
+    action = models.CharField(max_length=200, blank=True)
+    planned = models.DateField(null=True)
+    task = models.ForeignKey("cases.CaseTask", models.PROTECT, null=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["message"], condition=~models.Q(kind="uncertain"),
+                                                name="one_final_mail_review")]

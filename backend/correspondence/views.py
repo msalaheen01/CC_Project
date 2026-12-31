@@ -5,6 +5,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from api.serializers import Strict
+from api.access import visible_cases
 from cases.models import Agency, StaffProfile
 from .matching import identity, suggestions, references
 from .models import Thread
@@ -17,6 +18,9 @@ def fictional(value):
 
 
 class Draft(Strict, s.Serializer):
+    inquiry = s.BooleanField(default=False)
+    following = s.IntegerField(min_value=1, required=False)
+    existing = s.IntegerField(min_value=1, required=False)
     client_id = s.UUIDField()
     inbound = s.BooleanField()
     body = s.CharField(max_length=20000, trim_whitespace=False)
@@ -30,6 +34,7 @@ class Compose(Draft):
 
 
 class Link(Strict, s.Serializer):
+    existing = s.IntegerField(min_value=1, required=False)
     case = s.IntegerField(min_value=1)
     revision = s.IntegerField()
     reason = s.CharField(max_length=1000, allow_blank=True, default="")
@@ -54,11 +59,16 @@ def describe(request, t, detail=False):
               "linked" if t.case_id else "unmatched",
         references=references(t.subject),
         messages=[dict(id=m.pk, sender=m.sender, recipient=m.recipient, cc=m.cc,
-                       inbound=m.inbound, unread=m.unread, body=m.body, sent_at=m.sent_at,
+                       inbound=m.inbound, inquiry=m.inquiry, unread=m.unread, body=m.body, sent_at=m.sent_at,
                        references=m.references, logged=available and bool(m.activity_id),
                        pending=available and m.pending) for m in messages],
     )
     if detail and available:
+        result["windows"] = [dict(id=m.outreach.pk, label=m.excerpt[:80]) for m in messages
+                             if hasattr(m, "outreach") and not m.outreach.ended_at]
+        result["dependencies"] = list(visible_cases(request).filter(
+            dependencies__agency=t.agency, dependencies__resolved_at=None,
+            dependencies__windows=None).values("id", "dependencies__id", "dependencies__description"))
         result["choices"] = suggestions(request, t)
         allowed = {row["id"] for row in result["choices"]}
         result["changes"] = [

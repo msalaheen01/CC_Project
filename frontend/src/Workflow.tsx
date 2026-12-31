@@ -115,6 +115,8 @@ export function Workflow({ record, user, catalog }: Context & { record: Case }) 
                         <p>
                           {stamp(d.resolved_at)} · {d.resolution_notes}
                         </p>
+                      ) : d.followup ? (
+                        <a href={'#follow-ups/' + d.followup}>Manage inquiry in Follow-ups</a>
                       ) : (
                         <Form
                           submit="Resolve dependency"

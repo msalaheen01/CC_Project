@@ -84,6 +84,13 @@ export function Directory({ user, catalog, dashboard }: Context & { dashboard: b
           + New case
         </a>
       </Heading>
+      {dashboard && user.staff && <Load<{ pending: number; outside: number; working: boolean }> url="messages/summary/">
+        {(s) => s.pending ? <div className="panel pad bar">
+          <strong>{s.working && s.outside ? 'Start of shift · ' : ''}{s.pending} awaiting acknowledgment
+            {s.outside > 0 && ' · ' + s.outside + ' received outside working hours'}</strong>
+          <a href="#messages/assignments">Review assignments</a>
+        </div> : null}
+      </Load>}
       {dashboard && <Daily user={user} />}
       {dashboard && !user.staff ? (
         <Empty>
