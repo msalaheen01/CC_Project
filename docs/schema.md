@@ -51,6 +51,12 @@ erDiagram
 
 ## CARE records
 
+The separate evaluation app adds `evaluation_experiment` in migration 0001.
+Each record contains its creation timestamp, JSON configuration and a
+gzip-compressed JSON artifact with seeded events, metrics, timelines and
+case traces. There are no foreign keys to office data. The simulator uses
+in-memory objects and performs no queries during calculations.
+
 The cases 0004 migration adds optional activity evidence and a protected
 dependency reference. Existing activities have blank evidence. A task's
 commitment boolean defaults to false, independent of its hard deadline.

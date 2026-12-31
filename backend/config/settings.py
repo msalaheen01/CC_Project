@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "api",
     "cases",
     "care",
+    "evaluation",
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -117,6 +118,7 @@ USE_I18N = True
 USE_TZ = True
 
 CARE_INSIGHTS = os.getenv("CARE_INSIGHTS", "1") != "0"
+CARE_LAB = os.getenv("CARE_LAB", "1") != "0" and not (BASE_DIR / ".lab-disabled").exists()
 
 
 # Static files (CSS, JavaScript, Images)

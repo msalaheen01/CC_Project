@@ -249,3 +249,31 @@ constituent_update or sent_correspondence, no dependency, and evidence
 confirmed with contact_result reached, or proxy for unverified delivery.
 A failed attempt cannot be used as evidence. Unclassified activities remain
 valid and do not change these clocks.
+
+## Evaluation Lab
+
+Django session and CSRF rules apply. The session response contains `lab`,
+true only for administrators when the Lab is enabled. Disabled routes return
+404 to signed-in users. Unauthorized users cannot retrieve artifacts.
+
+| Request | Result |
+| --- | --- |
+| GET /api/lab/ | Preset configurations, field labels and limits, saved experiment index |
+| POST /api/lab/ | Validate and execute a bounded paired experiment, persist and return the synthetic artifact with ID (201) |
+| GET /api/lab/{id}/ | Load a recorded experiment without simulation |
+| GET /api/lab/{id}/?export=json | Download full recorded inputs and outputs |
+| GET /api/lab/{id}/?export=csv | Download a summary metric row per seed and algorithm |
+
+For example, POST the following with a valid CSRF token.
+
+```json
+{"scenario":"surge","days":21,"seed":4100,"runs":3,"policies":["CARE","FIFO","Static","EDF"]}
+```
+
+Missing fields use the scenario defaults. Unknown or excessive inputs return
+400. A second simultaneous run in one server process returns 429. Oversized
+experiments can use the [local runner](care-evaluation.md). The result contains
+config, scenario, start, versions, parameters, summary and runs. Each run
+stores the common external events and policy-specific metrics, priorities,
+worker statistics, timeline and case histories. The web client computes
+display differences, summary text and SVG downloads from these data.

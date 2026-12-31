@@ -1,6 +1,6 @@
 # Constituent Services
 
-Claude Corps 2027 portfolio project. Phase 4B provides a React staff workspace
+Claude Corps 2027 portfolio project. Phase 4C provides a React staff workspace
 backed by the session-authenticated Django REST API and local SQLite.
 Use fictional data exclusively. Never connect this project to government systems.
 
@@ -121,6 +121,33 @@ the app, run `$env:CARE_INSIGHTS = '0'` in the Django PowerShell window before
 starting Django. Set it to `'1'` and restart to restore individual preferences.
 See [CARE calculations, assumptions and tests](docs/care.md).
 
+## CARE Evaluation Lab
+
+Run `migrate` on existing checkouts, start both servers and sign in as an
+administrator. Select Evaluation Lab to run a synthetic experiment or reload
+a saved result. The Lab has no dependency on seeded office records.
+See the [research guide and baseline results](docs/care-evaluation.md).
+
+The Lab is enabled by default, independent of scheduling insights. To disable
+it persistently on this checkout, run the following and restart Django.
+
+```powershell
+New-Item -ItemType File backend\.lab-disabled
+```
+
+To re-enable it, remove only that marker and restart Django.
+
+```powershell
+Remove-Item -LiteralPath backend\.lab-disabled
+```
+
+An environment override of `CARE_LAB=0` also disables the web feature.
+Saved results remain in SQLite. The local research command is separate.
+
+```powershell
+.\backend\.venv\Scripts\python.exe backend\manage.py evaluate_care --scenario all --seed 4100 --runs 3
+```
+
 ## Verify
 
 With both servers running, each request should return status ok.
@@ -136,7 +163,7 @@ Run these checks from the root independently of the servers.
 .\backend\.venv\Scripts\python.exe backend\manage.py check
 .\backend\.venv\Scripts\python.exe backend\manage.py migrate --check
 .\backend\.venv\Scripts\python.exe backend\manage.py makemigrations --check
-.\backend\.venv\Scripts\python.exe backend\manage.py test api cases care
+.\backend\.venv\Scripts\python.exe backend\manage.py test api cases care evaluation
 npm.cmd --prefix frontend run lint
 npm.cmd --prefix frontend run build
 ```

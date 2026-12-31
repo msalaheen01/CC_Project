@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
 from django.middleware.csrf import get_token
 from django.utils.decorators import method_decorator
@@ -25,6 +26,7 @@ class Session(APIView):
         user = request.user
         access = role(user)
         return Response({
+            "lab": settings.CARE_LAB and access == "administrator",
             "role": access, "csrfToken": get_token(request),
             "name": (user.get_full_name() or user.get_username()) if access else "",
             "staff": getattr(getattr(user, "staffprofile", None), "pk", None) if access else None,

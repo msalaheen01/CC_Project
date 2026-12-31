@@ -1,4 +1,5 @@
 .env
+backend/.lab-disabled
 .env.*
 !.env.example
 *.pem

@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Local constituent services",
-    "version": "4.1"
+    "version": "4.2"
   },
   "servers": [
     {
@@ -5309,6 +5309,129 @@
         }
       }
     },
+    "/lab/": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Admin-only synthetic presets, field limits and saved experiment index"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "403": {
+            "description": "Session, CSRF or role denied"
+          },
+          "404": {
+            "description": "Missing or outside scope"
+          }
+        }
+      },
+      "post": {
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Saved synthetic experiment, seed results and statistics"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "403": {
+            "description": "Session, CSRF or role denied"
+          },
+          "404": {
+            "description": "Missing or outside scope"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "See docs/care-evaluation.md for input ranges and presets"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/lab/{id}/": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Recorded experiment"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "403": {
+            "description": "Session, CSRF or role denied"
+          },
+          "404": {
+            "description": "Missing or outside scope"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "export",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "csv"
+              ]
+            }
+          }
+        ]
+      }
+    },
     "/session/": {
       "get": {
         "responses": {
@@ -5319,6 +5442,9 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "lab": {
+                      "type": "boolean"
+                    },
                     "role": {
                       "type": "string",
                       "nullable": true
@@ -5359,6 +5485,9 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "lab": {
+                      "type": "boolean"
+                    },
                     "role": {
                       "type": "string",
                       "nullable": true

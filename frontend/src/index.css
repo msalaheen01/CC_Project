@@ -735,3 +735,59 @@ aside {
   gap: 8px;
   padding: 16px;
 }
+
+.labFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px 18px;
+}
+.labSaved {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.labSaved label {
+  flex: 1;
+  min-width: 180px;
+}
+.labChart {
+  min-width: 0;
+  border: 1px solid var(--line);
+  padding: 10px;
+  border-radius: 8px;
+}
+.labChart svg {
+  width: 100%;
+  display: block;
+  height: auto;
+}
+.labChart button {
+  font-size: 12px;
+  padding: 5px 9px;
+  min-height: 30px;
+}
+.labEvent {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.panel details summary {
+  justify-content: flex-start;
+  color: var(--teal);
+  padding-block: 8px;
+}
+.panel details summary::before {
+  content: '+';
+}
+.panel details[open] summary::before {
+  content: '−';
+}
+input[type='range'],
+progress {
+  accent-color: var(--teal);
+  width: 100%;
+}
+.labConfig progress {
+  height: 7px;
+}

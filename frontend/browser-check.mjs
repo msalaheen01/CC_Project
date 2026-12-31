@@ -188,6 +188,7 @@ try {
   await capture('workspace')
   await logout()
   await signIn('Sage')
+  assert.equal(await link('Evaluation Lab').count(), 0)
   await link('Staff').click()
   await btn('View staff').first().waitFor()
   assert.equal(await btn('+ New staff').count(), 0)
@@ -254,6 +255,53 @@ try {
   await link('DEMO-002').click()
   await see('CARE · Scheduling insights')
   console.log('Daily queue, overflow, acknowledgement, insights, team workload and policy passed')
+  let labPosts = 0
+  page.on('request', (r) => {
+    if (r.url().endsWith('/api/lab/') && r.method() === 'POST') labPosts++
+  })
+  await link('Evaluation Lab').click()
+  await field('Scenario').selectOption('absence')
+  await field('Starting cases').fill('12')
+  await field('Duration (days)').fill('14')
+  await field('Repeated runs').fill('2')
+  await field('First seed').fill('731')
+  await btn('Run simulation').click()
+  await field('Comparison').waitFor()
+  await capture('lab')
+  await field('Comparison').selectOption('EDF')
+  const table = page.getByRole('table', { name: 'Policy results' })
+  assert.equal(await table.getByText('FIFO').count(), 0)
+  await table.getByText('EDF', { exact: true }).waitFor()
+  await field('Result scope').selectOption('1')
+  await btn('Next day').click()
+  await see('Day 2 of 14')
+  await btn('Play').click()
+  await see('Day 3 of 14')
+  await btn('Pause').click()
+  await btn('Previous day').click()
+  await field('Comparison').selectOption('all')
+  await page.getByRole('img', { name: 'Overdue reviews (cases)' }).scrollIntoViewIfNeeded()
+  await capture('charts')
+  await field('Simulated case').selectOption('1')
+  await field('Inspection seed').selectOption('1')
+  for (const [control, extension] of [
+    [btn('Export SVG').first(), '.svg'],
+    [link('JSON · full data'), '.json'],
+    [link('CSV · all runs'), '.csv'],
+    [btn('Export summary'), '.txt'],
+  ]) {
+    const [file] = await Promise.all([page.waitForEvent('download'), control.click()])
+    assert.ok(file.suggestedFilename().endsWith(extension))
+    assert.equal(await file.failure(), null)
+  }
+  await page.reload()
+  await field('Saved experiments').selectOption({ index: 1 })
+  await btn('Load results').click()
+  await field('Comparison').waitFor()
+  assert.equal(labPosts, 1)
+  console.log(
+    'Lab controls, paired run, comparison switch, playback, inspection, exports and saved reload passed',
+  )
   await link('Staff').click()
   await btn('+ New staff').click()
   await field('Username').fill('demo_maple')

@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useState } from 'react'
+import Evaluation from './Evaluation'
 import { api, all } from './api'
 import { Form, Load, ErrorBox } from './ui'
 import { go, msg, label } from './helpers'
@@ -238,6 +239,11 @@ export default function App() {
               Staff
             </a>
           )}
+          {user.lab && (
+            <a href="#lab" aria-current={area === 'lab' ? 'page' : undefined}>
+              Evaluation Lab
+            </a>
+          )}
         </nav>
         <small>
           Local workspace
@@ -268,7 +274,9 @@ export default function App() {
         </header>
         <main key={[user.name, user.role, user.staff].join(':')}>
           {notice && <ErrorBox text={notice} />}
-          {area === 'staff' && user.role !== 'liaison' ? (
+          {area === 'lab' && user.lab ? (
+            <Evaluation />
+          ) : area === 'staff' && user.role !== 'liaison' ? (
             <Team key={revision} user={user} changed={() => refresh((n) => n + 1)} />
           ) : (
             <Load url="catalog" load={catalog}>

@@ -1,0 +1,23 @@
+{
+  "initial": 120,
+  "staff": 3,
+  "part_time": 33,
+  "days": 14,
+  "incoming": 0,
+  "intensity": 2,
+  "high": 25,
+  "medium": 50,
+  "low": 25,
+  "response": 9,
+  "minutes": 30,
+  "absence": 5,
+  "seed": 4200,
+  "runs": 3,
+  "scenario": "normal",
+  "policies": [
+    "CARE",
+    "FIFO",
+    "Static",
+    "EDF"
+  ]
+}

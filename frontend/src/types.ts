@@ -1,4 +1,5 @@
 export interface Session {
+  lab: boolean
   role: 'liaison' | 'supervisor' | 'administrator' | null
   name: string
   staff: number | null
