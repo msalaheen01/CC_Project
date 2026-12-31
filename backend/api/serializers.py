@@ -87,13 +87,22 @@ class Address(Record):
                   "postal_code", "is_primary", "valid_from", "valid_until")
 
 
+def can_assign_to(request, target_role):
+    if request.role == "liaison":
+        return target_role == "liaison" and hasattr(request.user, "staffprofile")
+    return request.role in ("administrator", "supervisor") and bool(target_role)
+
+
 class Assignment(Strict, s.Serializer):
     staff = RecordKey(queryset=m.StaffProfile.objects.filter(user__is_active=True))
     reason = s.CharField()
 
     def validate_staff(self, staff):
-        if not role(staff.user):
+        target_role = role(staff.user)
+        if not target_role:
             raise s.ValidationError("An API role is required.")
+        if not can_assign_to(self.context["request"], target_role):
+            raise PermissionDenied("A liaison staff profile can assign only to other liaisons or itself.")
         return staff
 
 
@@ -126,8 +135,6 @@ class Case(Record):
     def validate(self, attrs):
         if self.instance and ("assignment" in attrs or "links" in attrs):
             raise s.ValidationError("Use the assignment and agency endpoints for existing cases.")
-        if "assignment" in attrs and self.context["request"].role == "liaison":
-            raise PermissionDenied()
         return attrs
 
     def create(self, validated_data):
@@ -195,11 +202,16 @@ class Category(Record):
 
 
 class Staff(s.ModelSerializer):
+    can_assign = s.SerializerMethodField()
+
+    def get_can_assign(self, staff):
+        return can_assign_to(self.context["request"], role(staff.user))
+
     name = s.CharField(source="user.get_full_name", read_only=True)
 
     class Meta:
         model = m.StaffProfile
-        fields = ("id", "name", "display_title", "timezone")
+        fields = ("id", "name", "display_title", "timezone", "can_assign")
 
 
 class Ownership(s.ModelSerializer):

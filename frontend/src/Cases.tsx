@@ -46,8 +46,10 @@ function Picker({ choose }: { choose: (p: Person) => void }) {
   )
 }
 
-function StaffSelect({ staff, current }: { staff: Ref[]; current?: number | null }) {
+function StaffSelect({ staff, current, me }: { staff: Ref[]; current?: number | null; me: number | null }) {
   const [selected, set] = useState('')
+  const eligible = staff.filter((r) => r.can_assign && r.id !== current)
+  if (!eligible.length) return <p>No eligible staff members are available.</p>
   return (
     <>
       <label>
@@ -61,7 +63,8 @@ function StaffSelect({ staff, current }: { staff: Ref[]; current?: number | null
           <option value="">
             {current === undefined ? 'Leave unassigned' : 'Select staff member'}
           </option>
-          {refs(staff.filter((r) => r.id !== current))}
+          {eligible.some((r) => r.id === me) && <option value={String(me)}>Assign to me</option>}
+          {refs(eligible.filter((r) => r.id !== me))}
         </select>
       </label>
       {selected && (
@@ -111,7 +114,8 @@ export function Intake({ catalog, user }: Context) {
               .map(([agency, relationship_type]) => ({ agency, relationship_type })),
             assignment: staff ? { staff, reason } : undefined,
           })
-          go('cases/' + created.id)
+          if (user.role === 'liaison' && created.owner && created.owner !== user.staff) go('cases')
+          else go('cases/' + created.id)
         }}
       >
         <section className="panel pad">
@@ -162,10 +166,10 @@ export function Intake({ catalog, user }: Context) {
             ))}
           {!catalog.agencies.some((a) => a.is_active) && <p>No active agencies.</p>}
         </section>
-        {user.role !== 'liaison' && (
+        {(user.role !== 'liaison' || user.staff !== null) && (
           <section className="panel pad">
             <h2>Ownership</h2>
-            <StaffSelect staff={catalog.staff} />
+            <StaffSelect staff={catalog.staff} me={user.staff} />
           </section>
         )}
       </Form>
@@ -369,7 +373,7 @@ export function Workspace({ id, user, catalog }: Context & { id: string }) {
             <strong className={c.priority}>{label(c.priority)} priority</strong>
           </div>
           <Heading title={c.title}>
-            {user.role !== 'liaison' && (
+            {catalog.staff.some((r) => r.can_assign && r.id !== c.owner) && (
               <button onClick={() => set('assign')}>{c.owner ? 'Reassign' : 'Assign'}</button>
             )}
             {c.status === 'new' && <button onClick={() => set('open')}>Open case</button>}
@@ -392,11 +396,15 @@ export function Workspace({ id, user, catalog }: Context & { id: string }) {
                 cancel={cancel}
                 save={async (fields) => {
                   await api(url + action + '/', fields)
+                  if (action === 'assign' && user.role === 'liaison' && Number(fields.staff) !== user.staff) {
+                    go('cases')
+                    return
+                  }
                   done()
                 }}
               >
                 {action === 'assign' ? (
-                  <StaffSelect staff={catalog.staff} current={c.owner} />
+                  <StaffSelect staff={catalog.staff} current={c.owner} me={user.staff} />
                 ) : (
                   <>
                     {action === 'close' && (

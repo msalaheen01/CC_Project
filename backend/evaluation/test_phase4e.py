@@ -13,7 +13,7 @@ from care import capacity, engine
 from .legacy_v1 import capacity as legacy
 from care.models import SchedulingPolicy
 from cases import models as m
-from cases.services import assign_owner, create_case
+from cases.services import create_case
 from cases.workflow import change_task, save_shift
 from . import adapters, metrics, runner, variants
 from .scenarios import DAY, START, SCENARIOS, VARIANTS, generate, validate
@@ -181,8 +181,10 @@ class OfficeAudit(APITestCase):
         self.assertTrue(self.queue()[self.creator.pk]["items"])
         self.assertEqual(self.client.get(url).status_code, 200)
         self.assertEqual(self.client.get("/api/care/workload/").status_code, 403)
-        self.assertEqual(self.client.post(f"/api/cases/{self.case.pk}/assign/", {}).status_code, 403)
-        assign_owner(self.case, staff=self.other, assigned_by=self.creator.user, reason="Fixture")
+        assign = f"/api/cases/{self.case.pk}/assign/"
+        self.assertEqual(self.client.post(assign, {}).status_code, 400)
+        response = self.client.post(assign, {"staff": self.other.pk, "reason": "Coverage"})
+        self.assertEqual(response.status_code, 201)
         self.assertFalse(self.queue()[self.creator.pk]["items"])
         self.assertEqual(self.client.get(url).status_code, 404)
         with self.assertRaises(IntegrityError), transaction.atomic():

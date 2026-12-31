@@ -25,6 +25,10 @@ it to an active staff member for a dashboard walkthrough.
   if you cancel case intake later. Choose agency roles as needed. Supervisors
   and administrators can assign an owner with a reason. Case creation,
   agency links and initial assignment commit together.
+  Liaisons with a staff profile can choose **Assign to me** or an active liaison
+  during intake or on an unassigned case they created. Use **Reassign** on an
+  owned case to transfer it to another liaison. Enter a reason for each change.
+  A peer transfer returns you to Cases and ends your access to that record.
 - **Case workspace** shows the issue, linked constituent, current agencies and
   staff, and newest activity first. Add activity records the current time.
   Contact results are optional. Status and ownership histories are separate.
@@ -86,7 +90,7 @@ Verified in headless Edge at desktop size with liaison and supervisor roles:
   contact and address editing, and constituent search by email.
 - Case creation, agency association, search, filters, sort selection, pagination,
   navigation, activity recording, required closure outcome and reopening.
-- Initial assignment, transfer, revoked access, hidden liaison controls and
+- Initial assignment, peer transfer, revoked access, restricted liaison controls and
   the new owner's dashboard. A narrow dashboard check at 390 pixels verified
   that the document did not overflow horizontally.
 

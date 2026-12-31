@@ -75,7 +75,7 @@ class ResourceTests(APITestCase):
         self.client.force_login(self.admin)
         self.post("/api/agencies/", agency)
         self.assertEqual(self.client.get("/api/staff/").data["results"][0].keys(),
-                         {"id", "name", "display_title", "timezone"})
+                         {"id", "name", "display_title", "timezone", "can_assign"})
 
     def test_registration_search_and_creation(self):
         person = self.post("/api/constituents/", {"first_name": "Aspen", "last_name": "Example",
@@ -92,6 +92,28 @@ class ResourceTests(APITestCase):
         self.assertEqual(case["status"], "new")
         self.assertEqual(m.CaseStatusEvent.objects.get(case_id=case["id"]).changed_by, self.a)
         self.assertEqual(self.client.patch(self.url, {"title": "Bench repair"}).status_code, 200)
+
+    def test_liaison_self_assignment_and_peer_transfer(self):
+        staff = m.StaffProfile.objects.create(user=self.a, display_title="Intake")
+        manager = m.StaffProfile.objects.create(user=self.manager, display_title="Supervisor")
+        choices = {r["id"]: r["can_assign"] for r in self.client.get("/api/staff/").data["results"]}
+        self.assertTrue(choices[staff.pk] and choices[self.b_staff.pk])
+        self.assertFalse(choices[manager.pk])
+        body = dict(primary_constituent=self.person.pk, category=self.category.pk,
+                    title="Tree", description="Branch")
+        forbidden = dict(self.assignment, staff=manager.pk)
+        self.post("/api/cases/", dict(body, assignment=forbidden), 403)
+        own = dict(self.assignment, staff=staff.pk)
+        for target in (own, self.assignment):
+            result = self.post("/api/cases/", dict(body, assignment=target))
+            self.assertEqual(result["owner"], target["staff"])
+        self.post(self.url + "assign/", own)
+        self.post(self.url + "assign/", forbidden, 403)
+        self.post(self.url + "assign/", self.assignment)
+        self.post(self.url + "assign/", own, 404)
+        self.client.force_login(self.b)
+        self.assertEqual(self.client.get(self.url).data["owner"], self.b_staff.pk)
+        self.post(self.url + "assign/", own)
 
     def test_transfer_revokes_access(self):
         self.post(self.url + "assign/", self.assignment, 403)

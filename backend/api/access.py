@@ -11,7 +11,7 @@ def role(user):
         return None
     if user.is_superuser:
         return "administrator"
-    names = set(user.groups.values_list("name", flat=True))
+    names = {group.name for group in user.groups.all()}
     return next((name for name in ROLES if name in names), None)
 
 

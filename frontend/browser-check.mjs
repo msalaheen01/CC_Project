@@ -96,7 +96,8 @@ try {
   await field('Priority').selectOption('high')
   await field('Description').fill('Loose rail on fictional path.')
   await field('Fable Bay Lighting Office').selectOption('lead')
-  assert.equal(await field('Assign to').count(), 0)
+  await field('Assign to').selectOption({ label: 'Assign to me' })
+  await field('Assignment reason').fill('Taking intake')
   await btn('Create case').click()
   await btn('Open case').click()
   await field('Reason').fill('Inspection requested')
@@ -227,6 +228,11 @@ try {
   await btn('Confirm reopen').click()
   await see('Second loose rail')
   await capture('workspace')
+  await btn('Reassign').click()
+  await field('Assign to').selectOption({ label: 'Quinn' })
+  await field('Assignment reason').fill('Peer coverage')
+  await btn('Confirm assign').click()
+  await page.waitForURL('**/#cases')
   await logout()
   await signIn('Sage')
   assert.equal(await link('Evaluation Lab').count(), 0)
@@ -242,7 +248,7 @@ try {
   await see('1 record')
   await link('Footbridge railing').click()
   for (const [button, person] of [
-    ['Assign', 'Robin'],
+    ['Reassign', 'Robin'],
     ['Reassign', 'Quinn'],
   ]) {
     await btn(button).click()
@@ -262,7 +268,7 @@ try {
   await field('Case title').fill('Sample crosswalk')
   await field('Category').selectOption({ index: 1 })
   await field('Description').fill('Paint worn away.')
-  await field('Assign to').selectOption({ label: 'Sage' })
+  await field('Assign to').selectOption({ label: 'Assign to me' })
   await field('Assignment reason').fill('Supervisor review')
   await btn('Create case').click()
   await see('Supervisor review')
@@ -420,7 +426,7 @@ try {
   await signIn('Quinn')
   await link('Footbridge railing').click()
   await see('Closed · Resolved')
-  assert.equal(await btn('Reassign').count(), 0)
+  await btn('Reassign').waitFor()
   await link('Dashboard').click()
   await link('Footbridge railing').waitFor()
   await capture('dashboard')

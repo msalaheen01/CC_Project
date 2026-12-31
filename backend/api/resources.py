@@ -92,7 +92,8 @@ class Categories(Reference):
 
 class Staff(Resource):
     serializer_class = s.Staff
-    queryset = m.StaffProfile.objects.select_related("user").filter(user__is_active=True).order_by("pk")
+    queryset = (m.StaffProfile.objects.select_related("user").prefetch_related("user__groups")
+                .filter(user__is_active=True).order_by("pk"))
 
 
 class Cases(Editable):
@@ -129,10 +130,13 @@ class Cases(Editable):
 
     @action(detail=True, methods=["post"])
     def assign(self, request, pk=None):
-        if request.role == "liaison":
-            raise PermissionDenied()
         case = self.get_object()
-        data = s.Assignment(data=request.data)
+        if request.role == "liaison":
+            # Recheck access after any concurrent transfer releases the case lock.
+            m.Case.objects.select_for_update().get(pk=case.pk)
+            if not visible_cases(request).filter(pk=case.pk).exists():
+                raise PermissionDenied()
+        data = s.Assignment(data=request.data, context=self.get_serializer_context())
         data.is_valid(raise_exception=True)
         ownership = assign_owner(case, assigned_by=request.user, **data.validated_data)
         return Response(s.Ownership(ownership).data, status=201)

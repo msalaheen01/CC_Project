@@ -41,6 +41,7 @@ export interface Ref {
   name: string
   is_active?: boolean
   display_title?: string
+  can_assign?: boolean
 }
 export interface Catalog {
   agencies: Ref[]
