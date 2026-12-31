@@ -1,0 +1,4 @@
+body { margin: 0; font: 1.125rem system-ui; background: #f6f7f3; color: #173347; }
+main { margin: 18vh auto; width: min(85%, 38rem); border-top: 4px solid #14675e; padding-top: 2rem; }
+small { color: #14675e; font-weight: 700; letter-spacing: .12em; }
+h1 { font: 500 clamp(2rem, 6vw, 3.9rem) Georgia, serif; margin: 1rem 0; }
