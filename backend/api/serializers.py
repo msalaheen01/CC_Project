@@ -1,0 +1,186 @@
+from rest_framework import serializers as s
+
+from cases import models as m
+from cases.services import create_case
+from .access import visible_people, visible_cases
+
+
+class Strict:
+    def to_internal_value(self, data):
+        if hasattr(data, "keys"):
+            writable = {name for name, field in self.fields.items() if not field.read_only}
+            errors = {key: ["Unknown or read-only field."] for key in data.keys() if key not in writable}
+            if errors:
+                raise s.ValidationError(errors)
+        return super().to_internal_value(data)
+
+
+class Record(Strict, s.ModelSerializer):
+    def get_fields(self):
+        fields = super().get_fields()
+        if self.instance is not None:
+            for key in ("constituent", "primary_constituent", "case"):
+                if key in fields:
+                    fields[key].read_only = True
+        return fields
+
+    def create(self, validated_data):
+        obj = self.Meta.model(**validated_data)
+        obj.full_clean()
+        obj.save()
+        return obj
+
+    def update(self, instance, validated_data):
+        for key, value in validated_data.items():
+            setattr(instance, key, value)
+        instance.full_clean()
+        fields = list(validated_data)
+        if hasattr(instance, "updated_at"):
+            fields.append("updated_at")
+        instance.save(update_fields=fields)
+        return instance
+
+
+class RecordKey(s.PrimaryKeyRelatedField):
+    def to_internal_value(self, data):
+        if isinstance(data, bool) or not isinstance(data, (int, str)):
+            raise s.ValidationError("Expected a positive integer.")
+        pk = s.IntegerField(min_value=1, max_value=2**63 - 1).run_validation(data)
+        return super().to_internal_value(pk)
+
+
+class PersonKey(RecordKey):
+    def get_queryset(self):
+        return visible_people(self.context["request"])
+
+
+class CaseKey(RecordKey):
+    def get_queryset(self):
+        return visible_cases(self.context["request"])
+
+
+class Person(Record):
+    class Meta:
+        model = m.Constituent
+        fields = ("id", "first_name", "last_name", "preferred_name", "preferred_language",
+                  "created_at", "updated_at")
+
+    def create(self, validated_data):
+        return super().create(dict(validated_data, created_by=self.context["request"].user))
+
+
+class Contact(Record):
+    constituent = PersonKey()
+
+    class Meta:
+        model = m.ConstituentContact
+        fields = ("id", "constituent", "contact_type", "value", "is_primary", "is_active", "created_at")
+
+
+class Address(Record):
+    constituent = PersonKey()
+
+    class Meta:
+        model = m.ConstituentAddress
+        fields = ("id", "constituent", "address_line_1", "address_line_2", "city", "state",
+                  "postal_code", "is_primary", "valid_from", "valid_until")
+
+
+class Case(Record):
+    primary_constituent = PersonKey()
+    category = RecordKey(queryset=m.CaseCategory.objects.filter(is_active=True))
+    agencies = s.SerializerMethodField()
+    owner = s.SerializerMethodField()
+
+    def get_agencies(self, obj):
+        return sorted(link.agency_id for link in obj.agency_links.all() if link.ended_at is None)
+
+    def get_owner(self, obj):
+        return next((row.staff_id for row in obj.ownerships.all() if row.ended_at is None), None)
+
+    class Meta:
+        model = m.Case
+        fields = ("id", "case_number", "primary_constituent", "category", "title", "description",
+                  "issue_location", "priority", "status", "opened_at", "closed_at", "updated_at",
+                  "agencies", "owner")
+        read_only_fields = ("status", "opened_at", "closed_at")
+
+    def create(self, validated_data):
+        return create_case(m.Case(**validated_data), created_by=self.context["request"].user)
+
+
+class Activity(Record):
+    case = CaseKey()
+
+    class Meta:
+        model = m.CaseActivity
+        fields = ("id", "case", "activity_type", "actor_user", "direction", "summary", "detail",
+                  "contact_result", "occurred_at", "recorded_at")
+        read_only_fields = ("actor_user",)
+
+    def validate_activity_type(self, value):
+        if value == m.ActivityType.STATUS:
+            raise s.ValidationError("Use a status action.")
+        return value
+
+    def create(self, validated_data):
+        return super().create(dict(validated_data, actor_user=self.context["request"].user))
+
+
+class Agency(Record):
+    class Meta:
+        model = m.Agency
+        fields = ("id", "name", "abbreviation", "is_active")
+
+
+class Category(Record):
+    parent = RecordKey(queryset=m.CaseCategory.objects.all(), required=False, allow_null=True)
+
+    class Meta:
+        model = m.CaseCategory
+        fields = ("id", "name", "parent", "is_active")
+
+
+class Staff(s.ModelSerializer):
+    name = s.CharField(source="user.get_full_name", read_only=True)
+
+    class Meta:
+        model = m.StaffProfile
+        fields = ("id", "name", "display_title", "timezone")
+
+
+class Ownership(s.ModelSerializer):
+    class Meta:
+        model = m.CaseOwnership
+        fields = ("id", "case", "staff", "assigned_by", "started_at", "ended_at", "reason")
+
+
+class Event(s.ModelSerializer):
+    class Meta:
+        model = m.CaseStatusEvent
+        fields = ("id", "case", "from_status", "to_status", "changed_by", "changed_at",
+                  "reason", "outcome", "outcome_evidence_note")
+
+
+class Transition(Strict, s.Serializer):
+    reason = s.CharField()
+
+
+class Close(Transition):
+    outcome = s.ChoiceField(choices=m.Outcome.choices)
+    outcome_evidence_note = s.CharField(required=False, allow_blank=True)
+
+
+class Assignment(Transition):
+    staff = RecordKey(queryset=m.StaffProfile.objects.filter(user__is_active=True))
+
+
+class Link(Record):
+    case = CaseKey()
+    agency = RecordKey(queryset=m.Agency.objects.filter(is_active=True))
+
+    class Meta:
+        model = m.CaseAgency
+        fields = ("id", "case", "agency", "relationship_type", "added_at", "ended_at")
+        read_only_fields = ("added_at", "ended_at")
+        validators = []

@@ -1,6 +1,7 @@
 ﻿# Phase 1 case database
 
-The diagram shows the 11 tables in `cases.0001_initial` and Django's existing User.
+The diagram includes the Phase 2 nullable constituent creator from
+`cases.0002_constituent_created_by` and Django's existing User.
 All models have generated integer keys. Foreign keys use PROTECT. Django Admin
 disables deletion for these tables and makes ownership and status history
 read-only. Activity entries can be added and inspected. This protects against
@@ -11,6 +12,7 @@ model validation, so use the services for lifecycle changes and call
 ```mermaid
 erDiagram
     User ||--o| StaffProfile : user
+    User |o--o{ Constituent : created_by
     Constituent ||--o{ ConstituentContact : constituent
     Constituent ||--o{ ConstituentAddress : constituent
     Constituent ||--o{ Case : primary_constituent
@@ -66,7 +68,8 @@ erDiagram
 
 Run ` .\backend\.venv\Scripts\python.exe backend\manage.py shell` from the
 repository root after seeding. This example writes a new fictional case.
-The caller supplies the responsible user. Future API views must check permissions.
+The caller supplies the responsible user. The [API](api.md) checks role and
+record access before invoking these services.
 
 ```python
 from cases.models import Case, StaffProfile, Status, Outcome

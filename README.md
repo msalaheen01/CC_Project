@@ -1,7 +1,7 @@
 # Constituent Services
 
-Claude Corps 2027 portfolio project. Phase 1 adds a local case database and
-Django Admin. The React page still checks connectivity only.
+Claude Corps 2027 portfolio project. Phase 2 adds a session-authenticated
+REST API to the local case database. The React page still checks connectivity only.
 Use fictional data exclusively. Never connect this project to government systems.
 
 ## Local installation
@@ -46,6 +46,20 @@ After editing the models, generate and review the migration before applying it.
 .\backend\.venv\Scripts\python.exe backend\manage.py makemigrations cases
 .\backend\.venv\Scripts\python.exe backend\manage.py migrate
 ```
+
+## API access
+
+Run `migrate` on existing checkouts too. It creates the liaison, supervisor
+and administrator groups and records the creator of new API constituents.
+Existing constituents have no creator. A Django superuser can inspect the
+seeded cases. For role testing, create active fictional users in Django Admin,
+assign each a group and add Staff profiles for prospective owners.
+Keep ordinary API users out of Django Admin.
+
+Use [the API guide](docs/api.md) for sign-in, role boundaries, endpoints,
+examples and a PowerShell walkthrough. See the [OpenAPI snapshot](docs/openapi.json).
+The browser should use relative `/api/` requests through Vite at
+`http://127.0.0.1:5173`. Django trusts this local origin for CSRF checks.
 
 ## Start development
 

@@ -1,0 +1,139 @@
+﻿# Local REST API
+
+Use fictional data only. Start both servers as described in the [README](../README.md).
+Send JSON to relative URLs under `/api/` including the trailing slash. See the
+[OpenAPI 3.0 snapshot](openapi.json) for fields and response shapes. Refresh
+the snapshot when changing endpoints. It is static and does not enforce permissions.
+
+## Sessions
+
+1. GET `/api/session/` returns `{"role":null,"csrfToken":"<token>"}` before login.
+   Keep cookies and send the token in the `X-CSRFToken` header for all writes.
+2. POST `/api/session/` with username and password. Save the replacement token
+   returned after sign-in. Django rotates it on login. A successful response
+   includes the highest effective role. Let the browser manage the HttpOnly session
+   cookie. Keep credentials and session data out of logs and local storage.
+3. DELETE `/api/session/` signs out and returns 204. Bootstrap again before login.
+   The session is shared with Django Admin on the same host.
+
+GET `/api/health/` remains public. Other resources require an active Django user
+with an API role. Django superusers have administrator access. Membership in
+multiple groups grants the highest role below. Django Admin permissions are
+separate. Do not grant Admin access to bypass these restrictions.
+
+| Role | Record scope | Additional permissions |
+| --- | --- | --- |
+| liaison | Currently owned cases and cases they created that have no active owner | Register people, create cases, edit accessible data, change status, add activities and manage agency links |
+| supervisor | All cases and constituents | All liaison operations plus assignment and transfer |
+| administrator | All cases and constituents | All supervisor operations plus create and edit agencies and categories |
+
+A liaison can access constituents linked to a visible case and their own
+API registrations with no cases. A transfer revokes access through that case.
+A person shared with another visible case remains accessible, including shared
+contacts and addresses. Other cases for that person stay hidden. Existing
+unlinked people without creator data require supervisor or administrator access.
+All roles can read reference data and active staff profiles. Manage accounts,
+groups and profiles in Django Admin. Only active accounts with a role and
+StaffProfile can receive assignments. The disabled seed accounts cannot.
+
+## Routes
+
+Every collection below supports GET for the list and GET with `{id}/` appended
+for one item. POST creates on the collection. PATCH updates on the detail URL.
+There is no generic PUT or record deletion.
+
+| Path under /api/ | Writes | Query parameters |
+| --- | --- | --- |
+| constituents/ | POST, PATCH | search by first, last or preferred name, email or phone |
+| contacts/ | POST, PATCH | constituent |
+| addresses/ | POST, PATCH | constituent |
+| cases/ | POST, PATCH | search by number or title, status, priority, category, agency, staff |
+| activities/ | POST only | case |
+| case-agencies/ | POST only | case |
+| ownerships/ | read only | case |
+| status-events/ | read only | case |
+| categories/ | administrator POST, PATCH | |
+| agencies/ | administrator POST, PATCH | |
+| staff/ | read only | |
+
+List responses contain count, next, previous and results. Use `?page=2` for
+the next 25 items. Cases sort by newest opening, people by surname then first
+name, reference lists by name, and history by newest event. IDs break ties.
+Use numeric IDs for relationships. Agency and staff filters consider active
+links only. The staff filter takes a profile ID. Example query
+`/api/cases/?search=bench&priority=high&status=open&category=2&agency=3&staff=4`.
+Search matches substrings in stored values, including phone punctuation.
+
+| Operation | Method and path under /api/ | Example body or query |
+| --- | --- | --- |
+| Assign or transfer | POST cases/{id}/assign/ | `{"staff":4,"reason":"District coverage"}` |
+| Open a new case | POST cases/{id}/open/ | `{"reason":"Investigation started"}` |
+| Close new or open case | POST cases/{id}/close/ | `{"reason":"Crew confirmed repair","outcome":"resolved","outcome_evidence_note":"Example inspection report"}` |
+| Reopen closed case | POST cases/{id}/reopen/ | `{"reason":"Damage returned"}` |
+| View history | GET cases/{id}/history/ | `?type=status` (default), ownership, activities or agencies |
+| Link agency | POST case-agencies/ | `{"case":7,"agency":3,"relationship_type":"lead"}` |
+| End link | POST case-agencies/{id}/end/ | `{}` using the link ID |
+| Record activity | POST activities/ | `{"case":7,"activity_type":"attempted_contact","direction":"outbound","contact_result":"not_reached","summary":"No answer"}` |
+
+New cases are unassigned. PATCH can change title, category, description,
+priority and issue_location. Parent links cannot be moved by PATCH.
+Status events are authoritative. The API rejects manually entered status_change
+activities and sets the actor from the session. Closure outcomes are resolved,
+partially_resolved, referred, unresolved and withdrawn. Reopening retains all
+earlier outcomes. Each assignment ends the previous ownership atomically.
+
+Example POST to `/api/cases/` using fictional IDs from accessible records
+
+```json
+{"primary_constituent":5,"category":2,"title":"Broken bench","description":"Loose seat at Fable Park"}
+```
+
+Example 201 response
+
+```json
+{
+  "id":7, "case_number":"CS-17CA3F104C82", "primary_constituent":5,
+  "category":2, "title":"Broken bench", "description":"Loose seat at Fable Park",
+  "issue_location":"", "priority":"medium", "status":"new",
+  "opened_at":"2026-12-01T14:00:00Z", "closed_at":null,
+  "updated_at":"2026-12-01T14:00:00Z", "agencies":[], "owner":null
+}
+```
+
+Reads, updates and transitions return 200. Creation and assignment return 201.
+Invalid input returns 400, for example `{"reason":["This field is required."]}`.
+Session authentication returns 403 for missing sessions, failed CSRF or role
+denials. Out-of-scope detail URLs return 404. Inaccessible relationship IDs
+produce 400. Unsupported methods return 405.
+
+## Manual PowerShell check
+
+Use a fictional local superuser with the seeded database. The credential
+prompt keeps the password out of shell history. This creates one fictional
+constituent and case. Run from a fresh PowerShell window.
+
+```powershell
+$base = 'http://127.0.0.1:5173/api'
+$initial = Invoke-RestMethod "$base/session/" -SessionVariable cookies
+$credential = Get-Credential -Message 'Local fictional Django account'
+$headers = @{ 'X-CSRFToken' = $initial.csrfToken }
+$login = @{ username = $credential.UserName; password = $credential.GetNetworkCredential().Password }
+$auth = Invoke-RestMethod "$base/session/" -Method Post -Headers $headers -WebSession $cookies -Body $login
+Remove-Variable login,credential
+$headers['X-CSRFToken'] = $auth.csrfToken
+$write = @{ Method = 'Post'; Headers = $headers; WebSession = $cookies; ContentType = 'application/json' }
+$person = Invoke-RestMethod "$base/constituents/" @write -Body '{"first_name":"Aster","last_name":"Example","preferred_language":"English"}'
+$category = (Invoke-RestMethod "$base/categories/" -WebSession $cookies).results | Where-Object is_active | Select-Object -First 1
+$body = @{ primary_constituent = $person.id; category = $category.id; title = 'Broken bench'; description = 'Loose seat at Fable Park' } | ConvertTo-Json
+$case = Invoke-RestMethod "$base/cases/" @write -Body $body
+$url = "$base/cases/$($case.id)"
+Invoke-RestMethod "$url/close/" @write -Body '{"reason":"Resident withdrew request","outcome":"withdrawn"}'
+Invoke-RestMethod "$url/reopen/" @write -Body '{"reason":"New report"}'
+(Invoke-RestMethod "$url/history/" -WebSession $cookies).results
+Invoke-RestMethod "$base/session/" -Method Delete -Headers $headers -WebSession $cookies
+```
+
+Expect Open, Closed and New in descending order. Repeat the history GET after
+logout to verify 403. For direct testing change the port to 8000 and start
+with a new session. For a transfer check, assign the case to a different
+liaison as supervisor, then verify the former owner receives 404 for that case.
