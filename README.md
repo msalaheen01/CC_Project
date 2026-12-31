@@ -155,6 +155,12 @@ without writing to the database, use a fresh output folder from the repo root.
 .\backend\.venv\Scripts\python.exe backend\manage.py shell -c "from pathlib import Path; from evaluation.study import study, report; folder=Path('study-replay'); study(folder); report(folder)"
 ```
 
+For the separate [Simulation 3.0 environment](docs/simulation-v3.md),
+select Simulation version in Experiment setup. Historical 2.0 remains the
+default. See [episode metrics](docs/simulation-v3-metrics.md) and the
+[verification record](docs/audit/phase-4f-b-verification.md).
+No new dependencies or migrations are needed.
+
 The Lab is enabled by default, independent of scheduling insights. To disable
 it persistently on this checkout, run the following and restart Django.
 

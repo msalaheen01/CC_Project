@@ -1,9 +1,14 @@
 export type Config = {
   scenario: string
   policies: string[]
-  [key: string]: string | number | string[]
+  [key: string]: string | number | boolean | string[]
 }
 export interface Index {
+  v3: {
+    fields: Record<string, [string, number, number, number]>
+    switches: Record<string, boolean>
+    profiles: Record<string, Record<string, number | boolean>>
+  }
   fields: Record<string, [string, number, number, number]>
   presets: Record<string, { label: string; description: string; config: Config }>
   saved: { id: number; config: Config; created_at: string }[]
@@ -119,6 +124,8 @@ export const metrics: Record<string, string> = {
   scheduling_ms: 'Ranking & allocation (ms) ↓',
   cases: 'Cases ·',
 }
+export const displayPolicy = (p: string) =>
+  p === 'CARE11' ? 'CARE 1.1' : p === 'CARE' ? 'CARE 1.0' : policyName(p)
 export const fmt = (value: number | null) =>
   value === null ? '—' : value.toLocaleString('en-US', { maximumFractionDigits: 2 })
 export function contrast(c: number | null, b: number | null) {

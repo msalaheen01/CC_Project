@@ -316,6 +316,34 @@ try {
   console.log(
     'Lab controls, paired run, comparison switch, playback, inspection, exports and saved reload passed',
   )
+  await btn('Edit settings').click()
+  await field('Simulation version').selectOption('3.0')
+  await field('Operational profile').selectOption('stress')
+  assert.equal(await field('Hard deadlines (%)').inputValue(), '25')
+  await field('Operational profile').selectOption('provisional')
+  assert.equal(await field('Hard deadlines (%)').inputValue(), '5')
+  await field('Starting cases').fill('4')
+  await field('Repeated runs').fill('1')
+  await field('First seed').fill('8124')
+  await btn('Run simulation').click()
+  await page.getByRole('table', { name: 'Review fairness' }).waitFor()
+  await page.getByRole('table', { name: 'External deadlines' }).waitFor()
+  for (const control of [
+    btn('Export manifest'),
+    link('JSON · events and results'),
+    link('CSV · metrics'),
+  ]) {
+    const [file] = await Promise.all([page.waitForEvent('download'), control.click()])
+    const content = await readFile(await file.path(), 'utf8')
+    for (const token of ['episodes-1', 'CARE11', 'digest', 'closure_lag'])
+      assert.ok(content.includes(token))
+  }
+  await page.reload()
+  await field('Saved experiments').selectOption({ index: 1 })
+  await btn('Load results').click()
+  await field('Simulation scope').waitFor()
+  assert.equal(labPosts, 2)
+  console.log('Simulation v3 settings, deadlines, fairness, exports and saved reload passed')
   await link('Staff').click()
   await btn('+ New staff').click()
   await field('Username').fill('demo_maple')

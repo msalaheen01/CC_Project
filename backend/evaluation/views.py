@@ -11,7 +11,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import Experiment
-from .scenarios import FIELDS, SCENARIOS, defaults, validate
+from .scenarios import FIELDS, SCENARIOS, defaults
+from .v3 import world
 from .storage import save, spreadsheet, unpack
 
 slot = BoundedSemaphore(1)
@@ -30,13 +31,13 @@ class Lab(APIView):
 class Experiments(Lab):
     def get(self, request):
         return Response(dict(
-            fields=FIELDS,
+            fields=FIELDS, v3=dict(fields=world.FIELDS, switches=world.SWITCHES, profiles=world.PROFILES),
             presets={k:dict(label=v[0], description=v[1], config=defaults(k)) for k,v in SCENARIOS.items()},
             saved=list(Experiment.objects.order_by("-pk").values("id", "config", "created_at")),
         ))
 
     def post(self, request):
-        config = validate(request.data)
+        config = world.validate(request.data)
         if not slot.acquire(blocking=False):
             return Response({"detail": "Another simulation is running. Try again shortly."}, status=429)
         try:
