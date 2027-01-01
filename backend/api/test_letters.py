@@ -53,6 +53,7 @@ class LetterTests(APITestCase):
         draft = self.client.post(self.base, {}, format="json").json()
         self.assertEqual(draft["state"], "Draft")
         self.assertNotIn("facts", draft["content"])
+        self.assertFalse(any(m["enabled"] for m in draft["content"]["modules"]))
         self.assertNotIn("activities", self.client.get(self.base).json())
         self.assertFalse(draft["content"]["confirmed"])
         self.act("Finalize", 400)
@@ -68,7 +69,7 @@ class LetterTests(APITestCase):
 
     def test_composition(self):
         c = self.l.content
-        c["modules"][-1]["text"] = "Custom sentence."
+        c["modules"][-1].update(text="Custom sentence.", enabled=True)
         c["modules"].reverse()
         c["modules"][-1]["text"] = "We contacted the office."
         body = self.act("Compose", content=c)["body"]

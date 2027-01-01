@@ -1,0 +1,690 @@
+{
+  "literal": {
+    "visible": 23,
+    "macro": {
+      "precision": 0.5625,
+      "recall": 0.2292,
+      "ndcg10": 0.2896,
+      "median_ms": 0.0046,
+      "p95_ms": 0.005
+    },
+    "results": [
+      {
+        "query": "kitchen problems",
+        "ranked": [
+          4
+        ],
+        "extra": [
+          4
+        ],
+        "missed": [
+          1,
+          2,
+          3,
+          7,
+          24
+        ],
+        "precision": 0.0,
+        "recall": 0.0,
+        "ndcg10": 0.0,
+        "median_ms": 0.0049,
+        "p95_ms": 0.0059,
+        "counts": {
+          "total": 1,
+          "unresolved": 1,
+          "closed": 0,
+          "resolved": 0,
+          "agency": 0,
+          "review": 0
+        },
+        "expected": {
+          "total": 5,
+          "unresolved": 4,
+          "closed": 2,
+          "resolved": 1,
+          "agency": 1,
+          "review": 3
+        },
+        "delta": {
+          "total": -4,
+          "unresolved": -3,
+          "closed": -2,
+          "resolved": -1,
+          "agency": -1,
+          "review": -3
+        }
+      },
+      {
+        "query": "heating",
+        "ranked": [
+          8,
+          5
+        ],
+        "extra": [
+          8
+        ],
+        "missed": [
+          6,
+          7
+        ],
+        "precision": 0.5,
+        "recall": 0.3333333333333333,
+        "ndcg10": 0.2960819109658652,
+        "median_ms": 0.0047,
+        "p95_ms": 0.0048,
+        "counts": {
+          "total": 2,
+          "unresolved": 2,
+          "closed": 0,
+          "resolved": 0,
+          "agency": 1,
+          "review": 0
+        },
+        "expected": {
+          "total": 3,
+          "unresolved": 2,
+          "closed": 1,
+          "resolved": 1,
+          "agency": 1,
+          "review": 1
+        },
+        "delta": {
+          "total": -1,
+          "unresolved": 0,
+          "closed": -1,
+          "resolved": -1,
+          "agency": 0,
+          "review": -1
+        }
+      },
+      {
+        "query": "accessibility",
+        "ranked": [
+          9
+        ],
+        "extra": [],
+        "missed": [
+          10
+        ],
+        "precision": 1.0,
+        "recall": 0.5,
+        "ndcg10": 0.6131471927654584,
+        "median_ms": 0.0048,
+        "p95_ms": 0.0054,
+        "counts": {
+          "total": 1,
+          "unresolved": 1,
+          "closed": 1,
+          "resolved": 0,
+          "agency": 0,
+          "review": 0
+        },
+        "expected": {
+          "total": 2,
+          "unresolved": 2,
+          "closed": 1,
+          "resolved": 0,
+          "agency": 1,
+          "review": 1
+        },
+        "delta": {
+          "total": -1,
+          "unresolved": -1,
+          "closed": 0,
+          "resolved": 0,
+          "agency": -1,
+          "review": -1
+        }
+      },
+      {
+        "query": "tenant displacement",
+        "ranked": [
+          12
+        ],
+        "extra": [],
+        "missed": [
+          13,
+          14
+        ],
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "ndcg10": 0.46927872602275644,
+        "median_ms": 0.0047,
+        "p95_ms": 0.005,
+        "counts": {
+          "total": 1,
+          "unresolved": 0,
+          "closed": 1,
+          "resolved": 1,
+          "agency": 0,
+          "review": 0
+        },
+        "expected": {
+          "total": 3,
+          "unresolved": 2,
+          "closed": 1,
+          "resolved": 1,
+          "agency": 1,
+          "review": 1
+        },
+        "delta": {
+          "total": -2,
+          "unresolved": -2,
+          "closed": 0,
+          "resolved": 0,
+          "agency": -1,
+          "review": -1
+        }
+      },
+      {
+        "query": "food benefits",
+        "ranked": [
+          15
+        ],
+        "extra": [],
+        "missed": [
+          16,
+          17
+        ],
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "ndcg10": 0.46927872602275644,
+        "median_ms": 0.0044,
+        "p95_ms": 0.0045,
+        "counts": {
+          "total": 1,
+          "unresolved": 1,
+          "closed": 1,
+          "resolved": 0,
+          "agency": 0,
+          "review": 0
+        },
+        "expected": {
+          "total": 3,
+          "unresolved": 3,
+          "closed": 1,
+          "resolved": 0,
+          "agency": 1,
+          "review": 1
+        },
+        "delta": {
+          "total": -2,
+          "unresolved": -2,
+          "closed": 0,
+          "resolved": 0,
+          "agency": -1,
+          "review": -1
+        }
+      },
+      {
+        "query": "public infrastructure",
+        "ranked": [
+          19
+        ],
+        "extra": [],
+        "missed": [
+          20,
+          21
+        ],
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "ndcg10": 0.46927872602275644,
+        "median_ms": 0.0045,
+        "p95_ms": 0.0046,
+        "counts": {
+          "total": 1,
+          "unresolved": 1,
+          "closed": 0,
+          "resolved": 0,
+          "agency": 0,
+          "review": 1
+        },
+        "expected": {
+          "total": 3,
+          "unresolved": 3,
+          "closed": 1,
+          "resolved": 0,
+          "agency": 1,
+          "review": 1
+        },
+        "delta": {
+          "total": -2,
+          "unresolved": -2,
+          "closed": -1,
+          "resolved": 0,
+          "agency": -1,
+          "review": 0
+        }
+      },
+      {
+        "query": "kichen repairs",
+        "ranked": [],
+        "extra": [],
+        "missed": [
+          1,
+          2,
+          3,
+          7,
+          24
+        ],
+        "precision": 0,
+        "recall": 0.0,
+        "ndcg10": 0.0,
+        "median_ms": 0.0043,
+        "p95_ms": 0.0054,
+        "counts": {
+          "total": 0,
+          "unresolved": 0,
+          "closed": 0,
+          "resolved": 0,
+          "agency": 0,
+          "review": 0
+        },
+        "expected": {
+          "total": 5,
+          "unresolved": 4,
+          "closed": 2,
+          "resolved": 1,
+          "agency": 1,
+          "review": 3
+        },
+        "delta": {
+          "total": -5,
+          "unresolved": -4,
+          "closed": -2,
+          "resolved": -1,
+          "agency": -1,
+          "review": -3
+        }
+      },
+      {
+        "query": "street lights",
+        "ranked": [],
+        "extra": [],
+        "missed": [
+          19,
+          21
+        ],
+        "precision": 0,
+        "recall": 0.0,
+        "ndcg10": 0.0,
+        "median_ms": 0.0043,
+        "p95_ms": 0.0047,
+        "counts": {
+          "total": 0,
+          "unresolved": 0,
+          "closed": 0,
+          "resolved": 0,
+          "agency": 0,
+          "review": 0
+        },
+        "expected": {
+          "total": 2,
+          "unresolved": 2,
+          "closed": 1,
+          "resolved": 0,
+          "agency": 0,
+          "review": 1
+        },
+        "delta": {
+          "total": -2,
+          "unresolved": -2,
+          "closed": -1,
+          "resolved": 0,
+          "agency": 0,
+          "review": -1
+        }
+      }
+    ]
+  },
+  "keyword": {
+    "visible": 23,
+    "macro": {
+      "precision": 0.7708,
+      "recall": 0.5458,
+      "ndcg10": 0.6463,
+      "median_ms": 0.8265,
+      "p95_ms": 1.1125
+    },
+    "results": [
+      {
+        "query": "kitchen problems",
+        "ranked": [
+          24,
+          3,
+          1,
+          4
+        ],
+        "extra": [
+          4
+        ],
+        "missed": [
+          2,
+          7
+        ],
+        "precision": 0.75,
+        "recall": 0.6,
+        "ndcg10": 0.7227265726449519,
+        "median_ms": 0.7068,
+        "p95_ms": 0.974,
+        "counts": {
+          "total": 4,
+          "unresolved": 3,
+          "closed": 2,
+          "resolved": 1,
+          "agency": 0,
+          "review": 1
+        },
+        "expected": {
+          "total": 5,
+          "unresolved": 4,
+          "closed": 2,
+          "resolved": 1,
+          "agency": 1,
+          "review": 3
+        },
+        "delta": {
+          "total": -1,
+          "unresolved": -1,
+          "closed": 0,
+          "resolved": 0,
+          "agency": -1,
+          "review": -2
+        }
+      },
+      {
+        "query": "heating",
+        "ranked": [
+          5,
+          8
+        ],
+        "extra": [
+          8
+        ],
+        "missed": [
+          6,
+          7
+        ],
+        "precision": 0.5,
+        "recall": 0.3333333333333333,
+        "ndcg10": 0.46927872602275644,
+        "median_ms": 0.7589,
+        "p95_ms": 1.0425,
+        "counts": {
+          "total": 2,
+          "unresolved": 2,
+          "closed": 0,
+          "resolved": 0,
+          "agency": 1,
+          "review": 0
+        },
+        "expected": {
+          "total": 3,
+          "unresolved": 2,
+          "closed": 1,
+          "resolved": 1,
+          "agency": 1,
+          "review": 1
+        },
+        "delta": {
+          "total": -1,
+          "unresolved": 0,
+          "closed": -1,
+          "resolved": -1,
+          "agency": 0,
+          "review": -1
+        }
+      },
+      {
+        "query": "accessibility",
+        "ranked": [
+          9
+        ],
+        "extra": [],
+        "missed": [
+          10
+        ],
+        "precision": 1.0,
+        "recall": 0.5,
+        "ndcg10": 0.6131471927654584,
+        "median_ms": 0.2808,
+        "p95_ms": 0.5006,
+        "counts": {
+          "total": 1,
+          "unresolved": 1,
+          "closed": 1,
+          "resolved": 0,
+          "agency": 0,
+          "review": 0
+        },
+        "expected": {
+          "total": 2,
+          "unresolved": 2,
+          "closed": 1,
+          "resolved": 0,
+          "agency": 1,
+          "review": 1
+        },
+        "delta": {
+          "total": -1,
+          "unresolved": -1,
+          "closed": 0,
+          "resolved": 0,
+          "agency": -1,
+          "review": -1
+        }
+      },
+      {
+        "query": "tenant displacement",
+        "ranked": [
+          12
+        ],
+        "extra": [],
+        "missed": [
+          13,
+          14
+        ],
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "ndcg10": 0.46927872602275644,
+        "median_ms": 0.8133,
+        "p95_ms": 1.0712,
+        "counts": {
+          "total": 1,
+          "unresolved": 0,
+          "closed": 1,
+          "resolved": 1,
+          "agency": 0,
+          "review": 0
+        },
+        "expected": {
+          "total": 3,
+          "unresolved": 2,
+          "closed": 1,
+          "resolved": 1,
+          "agency": 1,
+          "review": 1
+        },
+        "delta": {
+          "total": -2,
+          "unresolved": -2,
+          "closed": 0,
+          "resolved": 0,
+          "agency": -1,
+          "review": -1
+        }
+      },
+      {
+        "query": "food benefits",
+        "ranked": [
+          15,
+          18,
+          17
+        ],
+        "extra": [
+          18
+        ],
+        "missed": [
+          16
+        ],
+        "precision": 0.6666666666666666,
+        "recall": 0.6666666666666666,
+        "ndcg10": 0.7039180890341347,
+        "median_ms": 0.6908,
+        "p95_ms": 0.988,
+        "counts": {
+          "total": 3,
+          "unresolved": 2,
+          "closed": 2,
+          "resolved": 1,
+          "agency": 0,
+          "review": 0
+        },
+        "expected": {
+          "total": 3,
+          "unresolved": 3,
+          "closed": 1,
+          "resolved": 0,
+          "agency": 1,
+          "review": 1
+        },
+        "delta": {
+          "total": 0,
+          "unresolved": -1,
+          "closed": 1,
+          "resolved": 1,
+          "agency": -1,
+          "review": -1
+        }
+      },
+      {
+        "query": "public infrastructure",
+        "ranked": [
+          19
+        ],
+        "extra": [],
+        "missed": [
+          20,
+          21
+        ],
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "ndcg10": 0.46927872602275644,
+        "median_ms": 0.749,
+        "p95_ms": 0.9014,
+        "counts": {
+          "total": 1,
+          "unresolved": 1,
+          "closed": 0,
+          "resolved": 0,
+          "agency": 0,
+          "review": 1
+        },
+        "expected": {
+          "total": 3,
+          "unresolved": 3,
+          "closed": 1,
+          "resolved": 0,
+          "agency": 1,
+          "review": 1
+        },
+        "delta": {
+          "total": -2,
+          "unresolved": -2,
+          "closed": -1,
+          "resolved": 0,
+          "agency": -1,
+          "review": 0
+        }
+      },
+      {
+        "query": "kichen repairs",
+        "ranked": [
+          24,
+          1,
+          3,
+          4
+        ],
+        "extra": [
+          4
+        ],
+        "missed": [
+          2,
+          7
+        ],
+        "precision": 0.75,
+        "recall": 0.6,
+        "ndcg10": 0.7227265726449519,
+        "median_ms": 1.3287,
+        "p95_ms": 1.8191,
+        "counts": {
+          "total": 4,
+          "unresolved": 3,
+          "closed": 2,
+          "resolved": 1,
+          "agency": 0,
+          "review": 1
+        },
+        "expected": {
+          "total": 5,
+          "unresolved": 4,
+          "closed": 2,
+          "resolved": 1,
+          "agency": 1,
+          "review": 3
+        },
+        "delta": {
+          "total": -1,
+          "unresolved": -1,
+          "closed": 0,
+          "resolved": 0,
+          "agency": -1,
+          "review": -2
+        }
+      },
+      {
+        "query": "street lights",
+        "ranked": [
+          19,
+          21,
+          24,
+          2
+        ],
+        "extra": [
+          2,
+          24
+        ],
+        "missed": [],
+        "precision": 0.5,
+        "recall": 1.0,
+        "ndcg10": 1.0,
+        "median_ms": 1.2839,
+        "p95_ms": 1.6034,
+        "counts": {
+          "total": 4,
+          "unresolved": 3,
+          "closed": 2,
+          "resolved": 1,
+          "agency": 1,
+          "review": 2
+        },
+        "expected": {
+          "total": 2,
+          "unresolved": 2,
+          "closed": 1,
+          "resolved": 0,
+          "agency": 0,
+          "review": 1
+        },
+        "delta": {
+          "total": 2,
+          "unresolved": 1,
+          "closed": 1,
+          "resolved": 1,
+          "agency": 1,
+          "review": 1
+        }
+      }
+    ]
+  }
+}

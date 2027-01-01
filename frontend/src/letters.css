@@ -40,13 +40,11 @@
   font-size: 24px;
   color: #154555;
 }
-.tkrow,
-.tkmodule {
+.tkrow {
   border-top: 1px solid #dce5ea;
   padding: 10px 0;
 }
-.tkrow,
-.tkmodule {
+.tkrow {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -54,13 +52,6 @@
 }
 .tkrow small {
   margin-left: auto;
-}
-.tkmodule label {
-  flex: 0 1 210px;
-}
-.tkmodule textarea {
-  flex: 1 1 250px;
-  min-height: 3em;
 }
 .tkpaper {
   background: white;
@@ -104,14 +95,157 @@
   flex-wrap: wrap;
 }
 
-.tkassist {
-  background: #f0f7f7;
-  border: 1px solid #c8e0de;
+.tkwork {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  align-items: start;
+  gap: 24px;
+  margin: 18px 0 0;
+}
+.tkinputs,
+.tkpreview {
+  min-width: 0;
+}
+.tkinputs > label:first-child {
+  margin-top: 0;
+}
+.tkchips,
+.tkpair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.tkl .tkpick { display:block; }
+.tkpick legend {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 6px 0 8px;
+  padding: 0;
+}
+.tkchips button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+  font-size: 13px;
+  padding: 8px 9px;
+  border-color: #cfdae1;
+}
+.tkchips span {
+  color: var(--teal);
+  font-size: 16px;
+}
+.tkchips button[aria-pressed='true'] {
+  color: #07554d;
+  background: #e6f6f2;
+  border-color: #258379;
+}
+.tkpick small {
+  display: block;
+  margin: 10px 0 0;
+}
+.tknote {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.tknote label {
+  flex: 1;
+}
+.tknote button {
+  display: block;
+  padding: 3px 7px;
+}
+.tkpreview {
+  background: #eff4f6;
   border-radius: 10px;
   padding: 16px;
-  margin: 18px 0;
+  scroll-margin-top: 80px;
 }
-.tkassist h3 { margin-top: 0; }
-.tkassist .actions { justify-content: flex-start; }
-.tkassist select, .tkassist label { max-width: 100%; }
-.tkoriginal { white-space: pre-wrap; }
+.tkpreview .bar {
+  padding: 0 0 12px;
+}
+.tkpreview .bar h3 {
+  font-size: 16px;
+  margin: 0;
+}
+.tkpreview .tkpaper {
+  margin: 0;
+  max-width: none;
+  padding: clamp(16px, 2.3vw, 38px);
+}
+.tkpreview .tkpaper h3 {
+  font:
+    bold 21px Georgia,
+    serif;
+  margin: 14px 0;
+}
+.tkpreview .tkpaper p {
+  margin: 10px 0;
+  font-size: 16px;
+}
+.tkpreview .tkpaper textarea {
+  display: block;
+  resize: vertical;
+  margin: 8px 0;
+  padding: 8px;
+  font:
+    16px/1.4 'Times New Roman',
+    serif;
+  border-color: #cad9da;
+  background: #fcfefe;
+  color: #182838;
+}
+.tkpreview .tkpaper textarea:focus {
+  background: white;
+}
+.tklink {
+  color: var(--teal);
+  font-size: 14px;
+  background: transparent;
+  border: 0;
+  padding: 3px 0;
+}
+.tktools,
+.tkoriginal {
+  padding: 12px;
+  background: #f3f7f8;
+  border-radius: 6px;
+  white-space: pre-wrap;
+}
+.tktools {
+  margin-top: 8px;
+  white-space: normal;
+}
+.tkwork .actions {
+  gap: 8px;
+}
+.tkwork .actions button {
+  font-size: 13px;
+}
+.tkwork .actions .primary {
+  padding: 11px 19px;
+  font-size: 15px;
+}
+.tkwork .tkpair label {
+  margin: 4px 0;
+}
+.tkwork .tkpair select {
+  width: 100%;
+}
+.tkpreview .actions {
+  margin-bottom: 0;
+}
+@media (max-width: 1050px) {
+  .tkwork {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 490px) {
+  .tkchips {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tkpreview {
+    padding: 10px;
+  }
+}

@@ -44,7 +44,7 @@ def initial(case):
     return dict(office="Willow Bay Community Office", date=today.isoformat(), recipient=recipient,
                 address=address, salutation=f"Dear {recipient},", issue="",
                 opening="It was our pleasure to assist you with", body="",
-                modules=[dict(title=t, enabled=True, text="") for t in MODULES],
+                modules=[dict(title=t, enabled=False, text="") for t in MODULES],
                 outcome="", wording="", confirmed=False, closing="Sincerely,",
                 signature="Constituent Services Team\nWillow Bay Community Office")
 

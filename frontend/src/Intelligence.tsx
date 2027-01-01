@@ -1,0 +1,248 @@
+﻿import { useEffect, useState } from 'react'
+import { api } from './api'
+import { label, msg } from './helpers'
+import './intelligence.css'
+
+type Search = Record<string, string>
+type Hit = {
+  id: number
+  number: string
+  title: string
+  description: string
+  category: string
+  status: string
+  opened: string
+  closed: string | null
+  outcome: string
+  reasons: string[]
+  agency_due: boolean
+  review_due: boolean
+}
+const counters = {
+  total: 'Matching cases',
+  unresolved: 'Open or unresolved',
+  closed: 'Closed',
+  resolved: 'Recorded resolved',
+  agency: 'Agency follow-up overdue',
+  review: 'CARE review due',
+}
+type Page = {
+  rows: Hit[]
+  staff: Search
+  categories: Search
+  counts: Record<keyof typeof counters, number>
+  page: number
+  pages: number
+  at: string
+}
+
+export default function Intelligence({
+  search,
+  submit,
+}: {
+  search: Search
+  submit: (s: Search) => void
+}) {
+  const [draft, edit] = useState(search)
+  const [expanded, toggle] = useState(Object.keys(search).some((k) => !['page', 'query'].includes(k)))
+  const [reply, set] = useState<{ request: Search; data?: Page; error?: string }>()
+  useEffect(() => {
+    const ctrl = new AbortController()
+    api<Page>('intelligence/', search, 'POST', ctrl.signal)
+      .then((data) => {
+        if (!ctrl.signal.aborted) set({ request: search, data })
+      })
+      .catch((e) => {
+        if (!ctrl.signal.aborted) set({ request: search, error: msg(e) })
+      })
+    return () => ctrl.abort()
+  }, [search])
+  const current = reply?.request === search ? reply : undefined
+  const data = current?.data
+  const field = (key: string) => ({
+    value: draft[key] ?? '',
+    onChange: (e: { target: { value: string } }) => edit({ ...draft, [key]: e.target.value }),
+  })
+  function run(next: Search) {
+    const values = Object.fromEntries(Object.entries(next).filter(([, v]) => v.trim()))
+    edit(values)
+    submit(values)
+  }
+  const selected = Object.keys(search).filter((k) => !['page', 'query'].includes(k)).length
+  const options = (values: Search = {}) =>
+    Object.entries(values).map(([id, name]) => (
+      <option key={id} value={id}>
+        {name}
+      </option>
+    ))
+  return (
+    <div className="discovery">
+      <h1>Case Intelligence</h1>
+      <p>Find related issues across the cases you can access.</p>
+      <form
+        className="panel"
+        onSubmit={(e) => {
+          e.preventDefault()
+          run({ ...draft, page: '1' })
+        }}
+      >
+        <label htmlFor="discovery-query">Search titles and descriptions</label>
+        <div className="discovery-search">
+          <input
+            id="discovery-query"
+            type="search"
+            maxLength={160}
+            placeholder="Try “broken street lights” or “heating outage”"
+            {...field('query')}
+          />
+          <button type="submit" className="primary">
+            Search cases
+          </button>
+        </div>
+        <div className="discovery-tools">
+          <button type="button" aria-expanded={expanded} onClick={() => toggle(!expanded)}>
+            {expanded ? 'Hide filters' : 'Filters'}
+            {selected ? ' (' + selected + ')' : ''}
+          </button>
+          <button type="button" onClick={() => run({})}>
+            Clear search
+          </button>
+          <small>Keyword search · Any matching term, strongest matches first</small>
+        </div>
+        {expanded && (
+          <div className="discovery-filters">
+            <label>
+              Constituent name
+              <input {...field('name')} />
+            </label>
+            <label>
+              Case number
+              <input {...field('number')} />
+            </label>
+            <label>
+              Building or address
+              <input {...field('address')} />
+            </label>
+            <label>
+              Case status
+              <select {...field('status')}>
+                <option value="">Any status</option>
+                <option value="new">New</option>
+                <option value="open">Open</option>
+                <option value="closed">Closed</option>
+              </select>
+            </label>
+            <label>
+              Category
+              <select {...field('category')}>
+                <option value="">Any category</option>
+                {options(reply?.data?.categories)}
+              </select>
+            </label>
+            <label>
+              Assigned staff
+              <select {...field('staff')}>
+                <option value="">Anyone</option>
+                <option value="0">Unassigned</option>
+                {options(reply?.data?.staff)}
+              </select>
+            </label>
+            <label>
+              Opened from
+              <input type="date" {...field('start')} />
+            </label>
+            <label>
+              Opened through
+              <input type="date" {...field('end')} />
+            </label>
+          </div>
+        )}
+      </form>
+      {!current && <p role="status">Searching visible cases…</p>}
+      {current?.error && (
+        <p role="alert">
+          {current.error} <button onClick={() => submit({ ...search })}>Retry</button>
+        </p>
+      )}
+      {data && (
+        <>
+          <div className="discovery-heading">
+            <h2>
+              {search.query
+                ? 'Matches for “' + search.query + '”'
+                : selected
+                  ? 'Filtered cases'
+                  : 'All visible cases'}
+            </h2>
+            <small>As of {new Date(data.at).toLocaleString()}</small>
+          </div>
+          <div className="discovery-counts" aria-live="polite">
+            {(Object.keys(counters) as (keyof typeof counters)[]).map((key) => (
+              <div key={key}>
+                <strong>{data.counts[key]}</strong>
+                <span>{counters[key]}</span>
+              </div>
+            ))}
+          </div>
+          <small>
+            Counts cover all matching records, not every real-world incident. Open or unresolved includes
+            new, open, partially resolved and unresolved cases. Closure alone does not establish
+            resolution.
+          </small>
+          <div className="panel discovery-list">
+            {!data.rows.length && (
+              <p role="status">No matching cases. Try a shorter phrase or clear a filter.</p>
+            )}
+            {data.rows.map((r) => (
+              <article key={r.id}>
+                <div className="discovery-line">
+                  <a href={'#cases/' + r.id}>{r.number}</a>
+                  <span className={'badge ' + r.status}>{label(r.status)}</span>
+                  <span>{r.category}</span>
+                  {r.outcome && <strong>{label(r.outcome)}</strong>}
+                  <small>
+                    Opened {r.opened}
+                    {r.closed ? ' · Closed ' + r.closed : ''}
+                  </small>
+                </div>
+                <h3>
+                  <a href={'#cases/' + r.id}>{r.title}</a>
+                </h3>
+                <p>{r.description}</p>
+                <div className="discovery-line">
+                  {(r.reasons.length
+                    ? r.reasons
+                    : [selected ? 'Matches selected filters' : 'Visible case']
+                  ).map((reason) => (
+                    <span className="discovery-hit" key={reason}>
+                      {reason}
+                    </span>
+                  ))}
+                  {r.agency_due && <strong>Agency follow-up overdue</strong>}
+                  {r.review_due && <strong>CARE review due</strong>}
+                </div>
+              </article>
+            ))}
+          </div>
+          {data.pages > 1 && (
+            <div className="discovery-tools">
+              <button
+                disabled={data.page <= 1}
+                onClick={() => run({ ...search, page: String(data.page - 1) })}
+              >
+                Previous
+              </button>
+              Page {data.page} of {data.pages}
+              <button
+                disabled={data.page >= data.pages}
+                onClick={() => run({ ...search, page: String(data.page + 1) })}
+              >
+                Next
+              </button>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  )
+}

@@ -270,3 +270,11 @@ Open **Thank-You Letters** inside a case or **TKL Log** in the sidebar. Follow t
 ## Phase 6E
 
 [Optional writing assistance](docs/phase-6e/README.md) is off by default. Use the local mock for the [acceptance walkthrough](docs/phase-6e/README.md#manual-walkthrough). No key is needed for the existing letter workflow. [Evaluation materials](docs/phase-6e/evaluation.md) and [verification report](docs/phase-6e/verification.md) are available.
+
+## Phase 6E.1
+
+Use the [simplified TKL walkthrough and screenshots](docs/phase-6e1/README.md) for the current editor. Fresh drafts start with no assistance sections selected. External generation remains off by default.
+
+## Phase 7A
+
+[Case Intelligence](docs/phase-7a/README.md) adds authorized structured and keyword discovery with result-set counts. The [semantic pilot proposal](docs/phase-7a/model-proposal.md) is awaiting owner approval.

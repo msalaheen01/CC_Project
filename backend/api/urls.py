@@ -4,6 +4,7 @@ from rest_framework.routers import SimpleRouter
 from . import resources as r
 from . import workflow as w
 from .session import Session
+from .intelligence import Intelligence
 from .letters import Letters
 from .letter_writing import Writing
 from .messaging import Messages
@@ -21,6 +22,7 @@ for prefix, view in (
     router.register(prefix, view, basename=prefix)
 
 urlpatterns = [
+    path("intelligence/", Intelligence.as_view()),
     path("letters/<int:pk>/suggest/", Writing.as_view()),
     path("letters/", Letters.as_view()),
     path("letters/case/<int:case>/", Letters.as_view()),

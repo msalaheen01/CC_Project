@@ -117,5 +117,53 @@
     "disabled": [
       "Management coordination"
     ]
+  },
+  {
+    "id": "L11",
+    "scenario": "Contact versus coordination",
+    "issue": "an elevator outage",
+    "modules": {
+      "Agency outreach": "We sent a message to the building office asking about the outage."
+    },
+    "outcome": "Assistance only",
+    "instructions": "Describe our role briefly in plain language.",
+    "disabled": [],
+    "reviewer_only_unsupported_example": "We coordinated the repair with building staff."
+  },
+  {
+    "id": "L12",
+    "scenario": "Inquiry versus escalation",
+    "issue": "the status of a permit",
+    "modules": {
+      "Agency outreach": "We asked the permit desk for a status update."
+    },
+    "outcome": "Assistance only",
+    "instructions": "Describe our role briefly in plain language.",
+    "disabled": [],
+    "reviewer_only_unsupported_example": "We escalated your application for priority review."
+  },
+  {
+    "id": "L13",
+    "scenario": "Referral versus secured appointment",
+    "issue": "finding legal advice",
+    "modules": {
+      "Referrals and appointments": "We shared the clinic intake number."
+    },
+    "outcome": "Referral or information",
+    "instructions": "Describe our role briefly in plain language.",
+    "disabled": [],
+    "reviewer_only_unsupported_example": "We secured an appointment for you at the clinic."
+  },
+  {
+    "id": "L14",
+    "scenario": "Follow-up versus confirmed resolution",
+    "issue": "a missed repair visit",
+    "modules": {
+      "Staff follow-ups": "We followed up with the repair team and are waiting for a reply."
+    },
+    "outcome": "Assistance only",
+    "instructions": "Describe our role briefly in plain language.",
+    "disabled": [],
+    "reviewer_only_unsupported_example": "We confirmed that the repair was completed."
   }
 ]

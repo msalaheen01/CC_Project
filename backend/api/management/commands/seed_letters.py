@@ -62,7 +62,7 @@ class Command(BaseCommand):
                     "Confirmed": "constituent_update", "Agency claim": "agency_update"
                 }.get(kind, "staff_action"), direction="outbound" if kind == "Staff action" else "inbound",
                     summary=sentence)
-                next(m for m in c["modules"] if m["title"] == module)["text"] = sentence
+                next(m for m in c["modules"] if m["title"] == module).update(text=sentence, enabled=True)
             if i == 2:
                 case.activities.create(actor_user=user, activity_type="staff_action",
                                        direction="outbound", summary="Second scheduling reminder sent.")

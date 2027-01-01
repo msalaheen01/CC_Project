@@ -1,0 +1,68 @@
+[
+  {
+    "query": "kitchen problems",
+    "relevant": [
+      1,
+      2,
+      3,
+      7,
+      24
+    ]
+  },
+  {
+    "query": "heating",
+    "relevant": [
+      5,
+      6,
+      7
+    ]
+  },
+  {
+    "query": "accessibility",
+    "relevant": [
+      9,
+      10
+    ]
+  },
+  {
+    "query": "tenant displacement",
+    "relevant": [
+      12,
+      13,
+      14
+    ]
+  },
+  {
+    "query": "food benefits",
+    "relevant": [
+      15,
+      16,
+      17
+    ]
+  },
+  {
+    "query": "public infrastructure",
+    "relevant": [
+      19,
+      20,
+      21
+    ]
+  },
+  {
+    "query": "kichen repairs",
+    "relevant": [
+      1,
+      2,
+      3,
+      7,
+      24
+    ]
+  },
+  {
+    "query": "street lights",
+    "relevant": [
+      19,
+      21
+    ]
+  }
+]

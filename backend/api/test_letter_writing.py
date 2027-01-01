@@ -6,6 +6,7 @@ from unittest.mock import patch
 import httpx2
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
+from django.core.cache import cache
 from django.core.management import call_command
 from django.test import override_settings
 from docx import Document
@@ -16,7 +17,9 @@ from .letter_contract import OPENING
 from .models import Letter
 
 
-@override_settings(TKL_PROVIDER="openai", TKL_PAID_APPROVED=True, TKL_FICTIONAL_ONLY=True,
+@override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+                                      "LOCATION": "writing-tests"}},
+                   TKL_REQUESTS_PER_MINUTE=100, TKL_PROVIDER="openai", TKL_PAID_APPROVED=True, TKL_FICTIONAL_ONLY=True,
                    TKL_MODEL="gpt-5.4-mini-2026-03-17")
 class WritingTests(APITestCase):
     @classmethod
@@ -28,6 +31,7 @@ class WritingTests(APITestCase):
             setattr(cls, role, user)
 
     def setUp(self):
+        cache.clear()
         self.enterContext(patch.dict(os.environ, OPENAI_API_KEY="fictional-private-key", OPENAI_LOG=""))
         self.calls = []
         self.enterContext(patch.object(httpx2.Client, "send", self.send))
@@ -141,8 +145,72 @@ class WritingTests(APITestCase):
         self.assertNotIn("disclose the full record", self.calls[-1]["instructions"])
         self.assertIn("disclose the full record", self.inputs()["issue"])
 
+    def test_negative_and_historical_descriptions(self):
+        for original, proposal in (
+            ("No repair was made.", "The issue has not been resolved."),
+            ("The leak remains.", "The leak was not fixed."),
+            ("No date is available.", "We cannot confirm whether the issue was resolved."),
+            ("The previous inspection was completed last year.",
+             "The previous inspection was completed last year."),
+            ("The broken lock was fixed before the move.", "The broken lock was fixed before the move."),
+            ("The benefit has a fixed income threshold.", "We explained the fixed income threshold."),
+        ):
+            with self.subTest(proposal=proposal):
+                self.part["text"] = json.dumps(dict(body=proposal, outcome=None))
+                self.ask(action="improve", issue="", draft=original)
+
+    def test_attributed_paraphrases(self):
+        for source, original, proposal in (
+            ("Agency reported", "The agency reported that the issue was resolved.",
+             "According to the agency, the repair was completed."),
+            ("Constituent confirmed", "Thank you for confirming that the issue has been resolved.",
+             "You confirmed that the leak was fixed."),
+            ("Agency reported", "The agency said repairs are pending.",
+             "The agency has not confirmed that the issue was resolved."),
+            ("Assistance only", "We do not have a confirmed outcome.",
+             "We have not confirmed that the issue was resolved."),
+        ):
+            with self.subTest(source=source):
+                self.part["text"] = json.dumps(dict(self.valid, outcome=proposal))
+                self.ask(outcome_source=source, outcome=original)
+
+    def test_unsubstantiated_changes_in_certainty(self):
+        for original, proposal in (
+            ("The problem was not resolved.", "The problem was resolved."),
+            ("The lock was fixed last year.", "The heating was fixed."),
+            ("The agency reported that the leak was fixed.", "The leak was fixed."),
+            ("We followed up.", "We confirmed resolution."),
+            ("The work remains pending.", "The work was completed."),
+        ):
+            with self.subTest(proposal=proposal):
+                self.part["text"] = json.dumps(dict(body=proposal, outcome=None))
+                self.ask(502, action="improve", issue="", draft=original)
+        self.part["text"] = json.dumps(dict(self.valid, outcome="The agency reported the issue was resolved."))
+        self.ask(502, outcome_source="Agency reported", outcome="The agency said it was not resolved.")
+
+    @override_settings(TKL_REQUESTS_PER_MINUTE=1)
+    @patch("api.letter_writing.time", return_value=120)
+    def test_limit_counts_live_attempts_by_user_and_minute(self, clock):
+        self.ask(400, issue="person@example.org")
+        self.error = httpx2.ReadTimeout("no response")
+        self.ask(504)
+        self.error = None
+        blocked = self.client.post(self.url+"suggest/", self.payload, format="json")
+        self.assertEqual(blocked.status_code, 429)
+        self.assertEqual(blocked["Retry-After"], "60")
+        with self.settings(TKL_PROVIDER="mock"):
+            self.ask()
+        self.assertEqual(len(self.calls), 1)
+        other = get_user_model().objects.create_superuser("second_tester", password=None)
+        self.client.force_authenticate(other)
+        self.ask()
+        self.client.force_authenticate(self.supervisor)
+        clock.return_value = 180
+        self.ask()
+        self.assertEqual(len(self.calls), 3)
+
     def test_guarded_provider(self):
-        for options in (dict(TKL_PROVIDER="off"), dict(TKL_PAID_APPROVED=False),
+        for options in (dict(TKL_REQUESTS_PER_MINUTE=0), dict(TKL_PROVIDER="off"), dict(TKL_PAID_APPROVED=False),
                         dict(TKL_FICTIONAL_ONLY=False), dict(TKL_MODEL="bad/model")):
             with self.settings(**options):
                 self.ask(503)
@@ -177,3 +245,48 @@ class WritingTests(APITestCase):
         self.assertEqual(saved["review"], "Superseded")
         doc = Document(BytesIO(self.client.get(self.url+"word/0/").content))
         self.assertIn("We contacted the office.", [p.text for p in doc.paragraphs])
+
+    def test_one_request_from_notes_through_final_word(self):
+        # Closed referral case, with an existing finalized version.
+        letter = Letter.objects.get(case__case_number="TKL-03")
+        self.url = f"/api/letters/{letter.pk}/"
+        counts = self.client.get("/api/letters/").json()["counts"]
+        activities = list(CaseActivity.objects.values())
+
+        def act(action, **fields):
+            response = self.client.post(self.url, dict(action=action, serial=letter.serial, **fields),
+                                        format="json")
+            self.assertEqual(response.status_code, 200, response.content)
+            letter.refresh_from_db()
+
+        act("Correct")
+        content = letter.content
+        for m in content["modules"]:
+            if m["title"] == "Referrals and appointments":
+                m.update(enabled=True, text="- clinic hours\n- shared intake number")
+            else:
+                m.update(enabled=False, text="Private planning notes")
+        proposal = dict(body=OPENING + " your request for rental advice.\n\n"
+                        "We shared the clinic's hours and intake number.",
+                        outcome="We have not received confirmation of the outcome.")
+        self.part["text"] = json.dumps(proposal)
+        result = self.ask(serial=letter.serial, issue=content["issue"], modules=content["modules"],
+                          outcome_source=content["outcome"], outcome=content["wording"],
+                          style="Warm", length="Standard", custom_instructions="Use plain language.")
+        self.assertEqual(result, proposal)
+        self.assertEqual(len(self.calls), 1)
+        self.assertNotIn("Private planning notes", str(self.calls))
+        self.assertEqual(self.inputs()["modules"][0]["text"], "- clinic hours\n- shared intake number")
+        self.assertEqual(self.inputs()["custom_instructions"], "Use plain language.")
+        content.update(body=result["body"], wording=result["outcome"], confirmed=True)
+        act("Save", content=content)
+        act("Submit")
+        reviewer = get_user_model().objects.create_superuser("fictional_reviewer", password=None)
+        self.client.force_authenticate(reviewer)
+        act("Approve")
+        act("Finalize")
+        doc = Document(BytesIO(self.client.get(self.url+"word/2/").content))
+        self.assertIn(result["outcome"], [p.text for p in doc.paragraphs])
+        self.assertEqual(self.client.get(self.url+"word/1/").status_code, 200)
+        self.assertEqual(self.client.get("/api/letters/").json()["counts"], counts)
+        self.assertEqual(list(CaseActivity.objects.values()), activities)

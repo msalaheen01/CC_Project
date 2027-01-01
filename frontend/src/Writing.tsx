@@ -1,10 +1,11 @@
+import type { ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { api } from './api'
 import { msg } from './helpers'
 import type { Content } from './Letters'
 
 const actions = {
-  generate: 'Generate letter',
+  generate: 'Generate TKL',
   improve: 'Improve existing draft',
   shorten: 'Shorten',
   expand: 'Expand using existing facts only',
@@ -15,6 +16,10 @@ type Action = keyof typeof actions
 type Result = { body: string; outcome: string | null }
 type Proposal = Result & { original: Content; paragraph: number | null }
 type Props = {
+  children: ReactNode
+  details: ReactNode
+  template: ReactNode
+  dirty: boolean
   mode: 'off' | 'mock' | 'openai'
   url: string
   serial: number
@@ -23,7 +28,22 @@ type Props = {
   onPending: (pending: boolean) => void
 }
 
-export default function Writing({ mode, url, serial, content, onApply, onPending }: Props) {
+export default function Writing({
+  children,
+  details,
+  template,
+  dirty,
+  mode,
+  url,
+  serial,
+  content,
+  onApply,
+  onPending,
+}: Props) {
+  const [advanced, setAdvanced] = useState(false)
+  const [showDetails, setShowDetails] = useState(false)
+  const [compare, setCompare] = useState(false)
+  const preview = useRef<HTMLElement | null>(null)
   const [tone, setTone] = useState('Professional')
   const [length, setLength] = useState('Concise')
   const [instructions, setInstructions] = useState('')
@@ -42,6 +62,7 @@ export default function Writing({ mode, url, serial, content, onApply, onPending
   const stale = proposal && content !== proposal.original
   function reset() {
     controller.current?.abort()
+    setCompare(false)
     setProposal(null)
     setLoading(false)
     onPending(false)
@@ -81,7 +102,10 @@ export default function Writing({ mode, url, serial, content, onApply, onPending
     onPending(true)
     try {
       const result = await api<Result>(url + 'suggest/', body, 'POST', current.signal)
-      if (!current.signal.aborted) setProposal({ ...result, original: content, paragraph })
+      if (!current.signal.aborted) {
+        setProposal({ ...result, original: content, paragraph })
+        if (window.matchMedia('(max-width: 1050px)').matches) preview.current?.scrollIntoView()
+      }
     } catch (e) {
       if (!current.signal.aborted) {
         setError(msg(e))
@@ -104,157 +128,222 @@ export default function Writing({ mode, url, serial, content, onApply, onPending
     onApply({ body, wording: proposal.outcome ?? content.wording, confirmed: false })
     reset()
   }
-  if (mode === 'off')
-    return (
-      <p className="tkassist">
-        AI writing is off. You can still compose from modules or edit the letter directly.
-      </p>
-    )
+
+  const c = content
+  const editingParagraph = proposal && proposal.paragraph !== null
+  const bodyEditor = (
+    <textarea
+      className="tkbody"
+      aria-label={proposal ? 'Proposed wording' : 'Letter body'}
+      rows={editingParagraph ? 3 : 7}
+      placeholder="Compose a letter or start typing here."
+      value={proposal?.body ?? c.body}
+      onChange={(e) =>
+        proposal
+          ? setProposal({ ...proposal, body: e.target.value })
+          : onApply({ body: e.target.value, confirmed: false })
+      }
+    />
+  )
   return (
-    <section className="tkassist" aria-label="Writing assistance">
-      <h3>AI writing assistance</h3>
-      {mode === 'mock' ? (
-        <strong>Local demonstration · Sample wording only</strong>
-      ) : (
-        <p>
-          Requests send writing inputs to OpenAI. Use fictional details only. Remove names, addresses and
-          contact details from all text, including instructions. Automatic checks can miss identifiers.
-        </p>
-      )}
-      {!loading && !proposal && (
-        <>
-          <div className="tkgrid">
-            <label>
-              Tone
-              <select value={tone} onChange={(e) => setTone(e.target.value)}>
-                <option>Professional</option>
-                <option>Warm</option>
-                <option>Formal</option>
-              </select>
-            </label>
-            <label>
-              Length
-              <select value={length} onChange={(e) => setLength(e.target.value)}>
-                <option>Concise</option>
-                <option>Standard</option>
-                <option>Detailed</option>
-              </select>
-            </label>
-          </div>
-          <label>
-            Custom writing instructions
-            <textarea aria-label="Custom writing instructions"
-              rows={2}
-              maxLength={600}
-              placeholder="For example, emphasize our follow-up efforts."
-              value={instructions}
-              onChange={(e) => setInstructions(e.target.value)}
-            />
-          </label>
-          <small>
-            Generate uses the issue, enabled modules and outcome. Editing also sends the current body,
-            including any text left from excluded modules. Paragraph requests send only the selected
-            paragraph and writing preferences.
-          </small>
-          <div className="actions">
-            {(Object.keys(actions) as Action[])
-              .filter((a) => a !== 'paragraph')
-              .map((a) => (
-                <button
-                  key={a}
-                  type="button"
-                  onClick={() => request(a)}
-                  disabled={
-                    a === 'custom' ? !instructions.trim() : a !== 'generate' && !content.body.trim()
-                  }
-                >
-                  {actions[a]}
-                </button>
-              ))}
-          </div>
-          <div className="actions">
-            <label>
-              Paragraph
-              <select aria-label="Paragraph"
-                disabled={!target}
-                value={target?.i ?? ''}
-                onChange={(e) => setIndex(Number(e.target.value))}
-              >
-                {targets.map((p, n) => (
-                  <option key={p.i} value={p.i}>
-                    {n + 1}. {p.text.slice(0, 45)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button type="button" disabled={!target} onClick={() => request('paragraph')}>
-              {actions.paragraph}
-            </button>
-          </div>
-        </>
-      )}
-      {loading && (
-        <div className="actions">
-          <span role="status">Preparing a revision…</span>
-          <button type="button" onClick={reset}>
-            Cancel request
-          </button>
-        </div>
-      )}
-      {proposal && (
-        <>
-          <p>
-            Check wording and facts before accepting. Acceptance updates the editor only. Save
-            separately.
-          </p>
-          <div className="tkgrid">
-            <div>
-              <strong>Current wording</strong>
-              <p className="tkoriginal">
-                {proposal.paragraph === null ? content.body : paragraphs[proposal.paragraph]}
-              </p>
-              {proposal.outcome !== null && <p>{content.wording}</p>}
-            </div>
-            <div>
+    <div className="tkwork">
+      <div className="tkinputs">
+        {children}
+        {mode !== 'off' && (
+          <>
+            <div className="tkpair">
               <label>
-                Proposed wording
-                <textarea aria-label="Proposed wording"
-                  rows={8}
-                  value={proposal.body}
-                  onChange={(e) => setProposal({ ...proposal, body: e.target.value })}
-                />
+                Tone
+                <select aria-label="Tone" value={tone} onChange={(e) => setTone(e.target.value)}>
+                  <option>Professional</option>
+                  <option>Warm</option>
+                  <option>Formal</option>
+                </select>
               </label>
-              {proposal.outcome !== null && (
-                <label>
-                  Proposed outcome
-                  <textarea aria-label="Proposed outcome"
-                    rows={3}
-                    value={proposal.outcome}
-                    onChange={(e) => setProposal({ ...proposal, outcome: e.target.value })}
-                  />
-                </label>
-              )}
+              <label>
+                Length
+                <select aria-label="Length" value={length} onChange={(e) => setLength(e.target.value)}>
+                  <option>Concise</option>
+                  <option>Standard</option>
+                  <option>Detailed</option>
+                </select>
+              </label>
             </div>
-          </div>
-          {stale && (
-            <p role="alert">Your draft has changed. Reject this proposal and request a new one.</p>
+            <label>
+              Writing instructions (optional)
+              <textarea
+                aria-label="Custom writing instructions"
+                rows={2}
+                maxLength={600}
+                placeholder="For example, emphasize our follow-up efforts."
+                value={instructions}
+                onChange={(e) => setInstructions(e.target.value)}
+              />
+            </label>
+            <small>
+              {mode === 'mock'
+                ? 'Local demo · Sample wording only.'
+                : 'OpenAI receives the issue, selected notes, outcome and preferences. Keep names and contact details out of free text.'}
+            </small>
+          </>
+        )}
+        {mode === 'off' && <p>AI is off. Compose from modules or type in the preview.</p>}
+        <div className="actions">
+          {loading ? (
+            <>
+              <span role="status">Preparing a revision…</span>
+              <button type="button" onClick={reset}>
+                Cancel request
+              </button>
+            </>
+          ) : (
+            mode !== 'off' && (
+              <button
+                className="primary"
+                type="button"
+                disabled={!!proposal}
+                onClick={() => request('generate')}
+              >
+                Generate TKL
+              </button>
+            )
           )}
-          <div className="actions">
+          {template}
+        </div>
+        {error && <p role="alert">{error} You can still compose from modules.</p>}
+        {mode !== 'off' && !loading && !proposal && (
+          <>
             <button
               type="button"
-              className="primary"
-              disabled={!!stale || !proposal.body.trim() || proposal.outcome?.trim() === ''}
-              onClick={accept}
+              className="tklink"
+              aria-expanded={advanced}
+              onClick={() => setAdvanced(!advanced)}
             >
-              Accept revision
+              {advanced ? 'Hide editing tools' : 'More editing tools'}
             </button>
-            <button type="button" onClick={reset}>
-              Reject revision
-            </button>
-          </div>
-        </>
-      )}
-      {error && <p role="alert">{error}</p>}
-    </section>
+            {advanced && (
+              <div className="tktools">
+                <small>
+                  Edits include the existing draft. Remove excluded details first. Paragraph edits use
+                  only that paragraph and preferences.
+                </small>
+                <div className="actions">
+                  {(['improve', 'shorten', 'expand', 'custom'] as const).map((action) => (
+                    <button
+                      type="button"
+                      key={action}
+                      disabled={action === 'custom' ? !instructions.trim() : !c.body.trim()}
+                      onClick={() => request(action)}
+                    >
+                      {actions[action]}
+                    </button>
+                  ))}
+                </div>
+                <label>
+                  Paragraph
+                  <select
+                    aria-label="Paragraph"
+                    disabled={!target}
+                    value={target?.i ?? ''}
+                    onChange={(e) => setIndex(Number(e.target.value))}
+                  >
+                    {targets.map((p, n) => (
+                      <option key={p.i} value={p.i}>
+                        {n + 1}. {p.text.slice(0, 45)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button type="button" disabled={!target} onClick={() => request('paragraph')}>
+                  {actions.paragraph}
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+      <section ref={preview} className="tkpreview">
+        <div className="bar">
+          <h3>{proposal ? 'Proposed revision' : 'Editable preview'}</h3>
+          <button
+            type="button"
+            className="tklink"
+            aria-expanded={showDetails}
+            onClick={() => setShowDetails(!showDetails)}
+          >
+            {showDetails ? 'Hide details' : 'Letter details'}
+          </button>
+        </div>
+        {showDetails && <div className="tkdetails">{details}</div>}
+        <article className="tkpaper">
+          <small>
+            FICTIONAL DEMONSTRATION / DRAFT {proposal ? '· PROPOSAL' : dirty ? '· UNSAVED' : ''}
+          </small>
+          <h3>{c.office}</h3>
+          <p>{c.date}</p>
+          <p>{[c.recipient, c.address].filter(Boolean).join('\n')}</p>
+          <p>{c.salutation}</p>
+          {editingParagraph
+            ? paragraphs.map((p, i) =>
+                i % 2 ? null : i === proposal.paragraph ? (
+                  <div key={i}>{bodyEditor}</div>
+                ) : (
+                  <p key={i}>{p}</p>
+                ),
+              )
+            : bodyEditor}
+          {proposal && proposal.outcome === null ? (
+            <p>{c.wording}</p>
+          ) : (
+            <textarea
+              aria-label={proposal ? 'Proposed outcome' : 'Outcome wording'}
+              rows={3}
+              placeholder="Outcome wording"
+              value={proposal?.outcome ?? c.wording}
+              onChange={(e) =>
+                proposal
+                  ? setProposal({ ...proposal, outcome: e.target.value })
+                  : onApply({ wording: e.target.value, confirmed: false })
+              }
+            />
+          )}
+          <p>{c.closing}</p>
+          <p>{c.signature}</p>
+        </article>
+        {proposal && (
+          <>
+            {stale && <p role="alert">The letter changed. Reject this proposal and generate again.</p>}
+            <div className="actions">
+              <button
+                type="button"
+                className="primary"
+                disabled={!!stale || !proposal.body.trim() || proposal.outcome?.trim() === ''}
+                onClick={accept}
+              >
+                Accept revision
+              </button>
+              <button type="button" onClick={reset}>
+                Reject revision
+              </button>
+              <button
+                type="button"
+                className="tklink"
+                aria-expanded={compare}
+                onClick={() => setCompare(!compare)}
+              >
+                Compare with draft
+              </button>
+            </div>
+            {compare && (
+              <p className="tkoriginal">
+                {c.body}
+                {'\n\n'}
+                {c.wording}
+              </p>
+            )}
+          </>
+        )}
+      </section>
+    </div>
   )
 }

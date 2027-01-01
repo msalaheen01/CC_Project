@@ -152,3 +152,9 @@ TKL_PROVIDER = os.getenv("TKL_PROVIDER", "off")
 TKL_MODEL = os.getenv("TKL_MODEL", "gpt-5.4-mini-2026-03-17")
 TKL_PAID_APPROVED = os.getenv("TKL_PAID_APPROVED") == "1"
 TKL_FICTIONAL_ONLY = os.getenv("TKL_FICTIONAL_ONLY") == "1"
+
+# Live letter requests only. Invalid limits disable external writing.
+try:
+    TKL_REQUESTS_PER_MINUTE = int(os.getenv("TKL_REQUESTS_PER_MINUTE", "6"))
+except ValueError:
+    TKL_REQUESTS_PER_MINUTE = 0

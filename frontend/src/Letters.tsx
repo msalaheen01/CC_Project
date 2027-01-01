@@ -53,7 +53,9 @@ const choices = (items: string[]) => items.map((x) => <option key={x}>{x}</optio
 const timeZone = 'America/New_York'
 const localDate = new Intl.DateTimeFormat('sv-SE', { timeZone, dateStyle: 'short' })
 const localStamp = new Intl.DateTimeFormat('en-US', {
-  timeZone, dateStyle: 'medium', timeStyle: 'short',
+  timeZone,
+  dateStyle: 'medium',
+  timeStyle: 'short',
 })
 const day = (s: string) => localDate.format(new Date(s))
 const stamp = (s: string) => localStamp.format(new Date(s)) + ' ET'
@@ -193,9 +195,11 @@ export function CaseLetters({ id, closed }: { id: string; closed: boolean }) {
     <section className="panel pad tkl">
       <div className="bar">
         <h2>Thank-You Letters</h2>
-        {!selected && <button disabled={busy} onClick={create}>
-          Create letter draft
-        </button>}
+        {!selected && (
+          <button disabled={busy} onClick={create}>
+            Create letter draft
+          </button>
+        )}
       </div>
       {error && <p role="alert">{error}</p>}
       <Load<Sources> url={path}>
@@ -311,7 +315,7 @@ function Editor({ initial, sources, closed }: { initial: Letter; sources: Source
   function button(action: string, label = action) {
     return (
       <button
-        className={action === 'Save' ? 'primary' : ''}
+        className={action === 'Compose' && l.writing === 'off' ? 'primary' : ''}
         disabled={busy || proposing || (dirty && !['Save', 'Compose'].includes(action))}
         onClick={() => act(action)}
       >
@@ -338,9 +342,18 @@ function Editor({ initial, sources, closed }: { initial: Letter; sources: Source
   }
   function move(i: number, d: number) {
     const modules = c.modules.slice()
-    modules.splice(i + d, 0, ...modules.splice(i, 1))
+    const selected = modules.flatMap((m, index) => (m.enabled ? [index] : []))
+    const other = selected[selected.indexOf(i) + d]
+    if (other === undefined) return
+    const current = modules[i]
+    modules[i] = modules[other]
+    modules[other] = current
     patch({ modules })
   }
+  function updateModule(i: number, changes: Partial<Content['modules'][number]>) {
+    patch({ modules: c.modules.map((m, j) => (j === i ? { ...m, ...changes } : m)) })
+  }
+  const enabled = c.modules.filter((m) => m.enabled)
   return (
     <div id="tkeditor" data-unsaved={unsaved}>
       <div className="tkrow">
@@ -357,104 +370,129 @@ function Editor({ initial, sources, closed }: { initial: Letter; sources: Source
       </small>
       {!locked && (
         <fieldset disabled={busy}>
-          <h3>Letter details</h3>
-          <div className="tkgrid">
-            {input('office', 'Fictional letterhead')}
-            {input('date', 'Letter date')}
-            {input('recipient', 'Recipient')}
-            {input('salutation', 'Salutation')}
-          </div>
-          {input('address', 'Mailing address · this letter only', 2)}
-          <div className="tkgrid">
-            {input('opening', 'Opening acknowledgment')}
-            {input('issue', 'Original issue')}
-          </div>
-          <h3>Body modules</h3>
-          {c.modules.map((m, i) => {
-            const update = (v: Partial<typeof m>) =>
-              patch({ modules: c.modules.map((x) => (x === m ? { ...x, ...v } : x)) })
-            return (
-              <div key={m.title} className="tkmodule">
-                <label className="check">
-                  <input
-                    type="checkbox"
-                    checked={m.enabled}
-                    onChange={() => update({ enabled: !m.enabled })}
-                  />
-                  {m.title}
-                </label>
-                <textarea
-                  aria-label={m.title + ' text'}
-                  rows={2}
-                  disabled={!m.enabled}
-                  value={m.text}
-                  onChange={(e) => update({ text: e.target.value })}
-                />
-                <div>
-                  <button disabled={!i} aria-label={'Move up ' + m.title} onClick={() => move(i, -1)}>
-                    ↑
-                  </button>
-                  <button
-                    disabled={i === c.modules.length - 1}
-                    aria-label={'Move down ' + m.title}
-                    onClick={() => move(i, 1)}
-                  >
-                    ↓
-                  </button>
+          <Writing
+            mode={l.writing}
+            url={url}
+            serial={l.serial}
+            content={c}
+            dirty={dirty}
+            onPending={setProposing}
+            onApply={patch}
+            template={button('Compose', 'Compose from modules')}
+            details={
+              <>
+                <div className="tkgrid">
+                  {input('office', 'Fictional letterhead')}
+                  {input('date', 'Letter date')}
+                  {input('recipient', 'Recipient')}
+                  {input('salutation', 'Salutation')}
                 </div>
+                {input('address', 'Mailing address · this letter only', 2)}
+                {input('opening', 'Template opening')}
+                {input('closing', 'Closing')}
+                {input('signature', 'Signature block', 2)}
+              </>
+            }
+          >
+            {input('issue', 'Original issue')}
+            <fieldset className="tkpick">
+              <legend>How did you help?</legend>
+              <div className="tkchips">
+                {c.modules.map((m, i) => (
+                  <button
+                    type="button"
+                    key={m.title}
+                    aria-pressed={m.enabled}
+                    onClick={() => updateModule(i, { enabled: !m.enabled })}
+                  >
+                    <span aria-hidden="true">{m.enabled ? '✓' : '+'}</span> {m.title}
+                  </button>
+                ))}
               </div>
-            )
-          })}
-          <p>
-            Use Compose from modules to restore the template body at any time. Module edits leave the body intact until you compose again.
-          </p>
-          {button('Compose', 'Compose from modules')}
-          {input('body', 'Letter body', 7)}
-          <label>
-            Outcome source
-            <select
-              aria-label="Outcome source"
-              value={c.outcome}
-              onChange={(e) =>
-                patch({
-                  outcome: e.target.value,
-                  wording: sources.outcomes[e.target.value] || '',
-                  confirmed: false,
-                })
-              }
-            >
-              <option value="">Choose an outcome</option>
-              {choices(Object.keys(sources.outcomes))}
-            </select>
-          </label>
-          {input('wording', 'Outcome wording', 2)}
-          <Writing mode={l.writing} url={url} serial={l.serial} content={c}
-            onPending={setProposing} onApply={patch} />
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={c.confirmed}
-              onChange={(e) => patch({ confirmed: e.target.checked })}
-            />
-            I confirm the letter body and outcome wording.
-          </label>
-          <div className="tkgrid">
-            {input('closing', 'Closing')}
-            {input('signature', 'Signature block', 2)}
-          </div>
+              {enabled.length > 0 && (
+                <small>Use brief notes or bullet points. Deselect to omit a section.</small>
+              )}
+              {c.modules.map(
+                (m, i) =>
+                  m.enabled && (
+                    <div key={m.title} className="tknote">
+                      <label>
+                        {m.title}
+                        <textarea
+                          aria-label={m.title + ' text'}
+                          rows={2}
+                          value={m.text}
+                          placeholder="What did you do?"
+                          onChange={(e) => updateModule(i, { text: e.target.value })}
+                        />
+                      </label>
+                      {enabled.length > 1 && (
+                        <div>
+                          <button
+                            type="button"
+                            disabled={enabled[0] === m}
+                            aria-label={'Move up ' + m.title}
+                            onClick={() => move(i, -1)}
+                          >
+                            ↑
+                          </button>
+                          <button
+                            type="button"
+                            disabled={enabled.at(-1) === m}
+                            aria-label={'Move down ' + m.title}
+                            onClick={() => move(i, 1)}
+                          >
+                            ↓
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ),
+              )}
+            </fieldset>
+            <label>
+              Outcome source
+              <select
+                aria-label="Outcome source"
+                value={c.outcome}
+                onChange={(e) =>
+                  patch({
+                    outcome: e.target.value,
+                    wording: sources.outcomes[e.target.value] || '',
+                    confirmed: false,
+                  })
+                }
+              >
+                <option value="">Choose an outcome</option>
+                {choices(Object.keys(sources.outcomes))}
+              </select>
+            </label>
+          </Writing>
+          {!proposing && (
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={c.confirmed}
+                onChange={(e) => patch({ confirmed: e.target.checked })}
+              />
+              I confirm the letter body and outcome wording.
+            </label>
+          )}
         </fieldset>
       )}
-      <article className="tkpaper">
-        <small>
-          FICTIONAL DEMONSTRATION / {final ? 'FINALIZED' : 'DRAFT'} {dirty ? '· UNSAVED' : ''}
-        </small>
-        <h3>{c.office}</h3>
-        <p>{c.date}</p>
-        <p>{[c.recipient, c.address].filter(Boolean).join('\n')}</p>
-        {[c.salutation, c.body, c.wording, c.closing, c.signature].map((s, i) => (
-          <p key={i}>{s}</p>
-        ))}
-      </article>
+      {locked && (
+        <article className="tkpaper">
+          <small>
+            FICTIONAL DEMONSTRATION / {final ? 'FINALIZED' : 'DRAFT'} {dirty ? '· UNSAVED' : ''}
+          </small>
+          <h3>{c.office}</h3>
+          <p>{c.date}</p>
+          <p>{[c.recipient, c.address].filter(Boolean).join('\n')}</p>
+          {[c.salutation, c.body, c.wording, c.closing, c.signature].map((s, i) => (
+            <p key={i}>{s}</p>
+          ))}
+        </article>
+      )}
       {l.can_review && l.state === 'In review' && (
         <label>
           Supervisor comment
@@ -478,7 +516,9 @@ function Editor({ initial, sources, closed }: { initial: Letter; sources: Source
         {!final && l.state !== 'Draft' && button('Withdraw', 'Withdraw review')}
         {closed && ['Draft', 'Approved'].includes(l.state) && button('Finalize')}
         {final && button('Correct', 'Create correction')}
-        {!dirty && <a href={'/api/' + url + 'word/0/'}>Download {final ? 'final' : 'draft'} Word</a>}
+        {!dirty && !proposing && (
+          <a href={'/api/' + url + 'word/0/'}>Download {final ? 'final' : 'draft'} Word</a>
+        )}
       </div>
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}

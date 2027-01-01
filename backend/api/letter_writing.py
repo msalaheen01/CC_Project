@@ -1,11 +1,14 @@
-﻿"""Optional text assistance. This module never saves a letter."""
+"""Optional text assistance. This module never saves a letter."""
 import json
 import os
 import re
 from dataclasses import asdict
+from time import time
 
 from django.conf import settings
+from django.core.cache import cache
 from django.shortcuts import get_object_or_404
+from rest_framework.exceptions import Throttled
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -21,7 +24,8 @@ def provider():
     if settings.TKL_PROVIDER == "mock":
         return "mock"
     if (settings.TKL_PROVIDER == "openai" and settings.TKL_PAID_APPROVED
-            and settings.TKL_FICTIONAL_ONLY and os.getenv("OPENAI_API_KEY", "").strip()
+            and settings.TKL_FICTIONAL_ONLY and settings.TKL_REQUESTS_PER_MINUTE > 0
+            and os.getenv("OPENAI_API_KEY", "").strip()
             and re.fullmatch(r"gpt-[a-z0-9.-]{1,64}", settings.TKL_MODEL)
             and not os.getenv("OPENAI_LOG")):
         return "openai"
@@ -106,6 +110,68 @@ def mock(req):
     return {"body": body, "outcome": req.outcome or None}
 
 
+def reserve_request(user_id):
+    """Count validated live attempts, including timeouts, across this user's letters."""
+    minute, second = divmod(int(time()), 60)
+    key = f"tkl:live:{user_id}:{minute}"
+    if cache.add(key, 1, timeout=65):
+        return
+    if cache.incr(key) > settings.TKL_REQUESTS_PER_MINUTE:
+        raise Throttled(wait=60 - second, detail="Writing request limit reached.")
+
+
+# Compare whole statements so 'not resolved' never licenses 'resolved'.
+RESULT = re.compile(
+    r"\b(?:resolved|fixed(?![- ](?:income|rate|term|schedule|cost|price)\b)|"
+    r"(?:successfully )?(?:repaired|restored)|(?:was|were|been|is) complete(?:d)?|"
+    r"(?:confirmed (?:a |the )?resolution|resolution (?:was )?confirmed))\b", re.I)
+NEGATED = re.compile(
+    r"(?:\b(?:not|never|no|without|cannot|unconfirmed whether|unable to confirm whether)|n't)"
+    r"(?:\s+(?:yet|been|be|fully|successfully|confirm|confirmed|whether|that|the|issue|was|has|it|is|a)){0,6}\s*$",
+    re.I)
+AGENCY = re.compile(r"\b(?:the )?agency (?:(?:has|did) )?(?:not )?(?:reported|confirmed|confirm|said|stated|advised|informed us)\b"
+                    r"|\baccording to the agency\b", re.I)
+CONSTITUENT = re.compile(r"\b(?:you (?:have )?(?:not )?(?:confirmed|reported|verified|let us know|told us)|"
+                         r"you for confirming|your confirmation|the constituent confirmed)\b", re.I)
+
+
+def statements(text):
+    return [part.strip().casefold() for part in re.split(r"[.!?;\n]+", text) if part.strip()]
+
+
+def affirmative(sentence):
+    return any(not NEGATED.search(sentence[:match.start()]) for match in RESULT.finditer(sentence))
+
+
+def check_results(req, facts, body, wording):
+    supplied = set(statements(facts))
+    source = req.outcome_source
+    agency = source == "Agency reported"
+    constituent = source == "Constituent confirmed"
+    if wording != req.outcome:
+        if agency and (not AGENCY.search(wording) or CONSTITUENT.search(wording)):
+            raise ProviderError("outcome")
+        if constituent and (not CONSTITUENT.search(wording) or AGENCY.search(wording)):
+            raise ProviderError("outcome")
+
+    # An attributed paraphrase needs affirmative support in the supplied outcome.
+    # A historical sentence elsewhere does not establish a new case outcome.
+    outcomes = set(statements(req.outcome))
+    supported = any(affirmative(s) for s in outcomes)
+    for text, originals in ((body, supplied), (wording, outcomes)):
+        for sentence in statements(text):
+            if not affirmative(sentence):
+                continue
+            if re.search(r"\b(?:we|our office) (?:have |has )?(?:resolved|fixed)\b", sentence):
+                raise ProviderError("unsafe")
+            if sentence in originals or sentence.removeprefix(OPENING.casefold() + " ") in originals:
+                continue
+            if supported and ((agency and AGENCY.search(sentence) and not CONSTITUENT.search(sentence))
+                              or (constituent and CONSTITUENT.search(sentence) and not AGENCY.search(sentence))):
+                continue
+            raise ProviderError("outcome")
+
+
 def suggest(req, mode, local):
     if mode == "mock":
         result = mock(req)
@@ -134,22 +200,9 @@ def suggest(req, mode, local):
         raise ProviderError("unsupported_number")
     if (sensitive(combined, local) or (OMIT_MANAGEMENT.search(req.custom_instructions)
                                      and MANAGEMENT.search(combined))
-            or re.search(r"\b(we (resolved|fixed|guarantee|promise|will)|I promise)\b", combined, re.I)
-            or re.search(r"\b(resolved|fixed|successfully repaired|resolution confirmed|"
-                         r"has been completed|was completed|successfully restored)\b", body, re.I)):
+            or re.search(r"\b(we (guarantee|promise|will)|I promise)\b", combined, re.I)):
         raise ProviderError("unsafe")
-    if wording != req.outcome:
-        source = req.outcome_source
-        if ((source == "Agency reported" and (
-                not re.search(r"\bagency\b", wording, re.I)
-                or re.search(r"\byou (confirmed|verified|reported)\b", wording, re.I)))
-                or (source == "Constituent confirmed" and not re.search(
-                    r"\b(you (confirmed|reported|verified|for confirming|let us know)|your confirmation)\b",
-                    wording, re.I))
-                or (source in ("Assistance only", "Referral or information", "Other")
-                    and re.search(r"\b(resolved|fixed|confirmed resolution|successfully completed)\b",
-                                  wording, re.I))):
-            raise ProviderError("outcome")
+    check_results(req, facts, body, wording)
     return {"body": body, "outcome": wording or None}
 
 
@@ -166,6 +219,8 @@ class Writing(APIView):
         if mode == "off":
             return Response({"detail": "Writing assistance is off. Continue editing manually."}, status=503)
         req = prepare(request.data, letter.content)
+        if mode == "openai":
+            reserve_request(request.user.pk)
         try:
             result = suggest(req, mode, letter.content)
         except ProviderError as exc:

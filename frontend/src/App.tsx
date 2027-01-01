@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import Mail from './Mail'
+import Intelligence from './Intelligence'
 import { LetterLog } from './Letters'
 import { confirmLetterExit } from './letterNavigation'
 import Messages, { MessageCount } from './Messages'
@@ -18,6 +19,7 @@ import { TaskDirectory } from './Tasks'
 const icons = {
   Dashboard: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   Cases: 'M2 7V5h8l2 3h10v12H2z M2 11h20',
+  Intelligence: 'M16 16l6 6 M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M6 12v-2 M10 12V6 M14 12V8',
   Letters: 'M5 2h10l4 4v16H5z M8 9h8M8 13h8M8 17h5',
   Mail: 'M2 5h20v14H2z M2 5l10 8 10-8',
   Messages: 'M3 4h18v13H9l-6 4z M7 9h10 M7 13h6',
@@ -151,9 +153,11 @@ function Page({ path, ctx }: { path: string; ctx: Context }) {
 export default function App() {
   const [user, setUser] = useState<Session>()
   const [notice, setNotice] = useState('')
+  const [search, setSearch] = useState<Record<string, string>>({})
   const [path, setPath] = useState(location.hash.slice(1))
   const [revision, refresh] = useState(0)
   const applySession = useEffectEvent((s: Session) => {
+    if (user?.role !== s.role || user?.staff !== s.staff || user?.name !== s.name) setSearch({})
     if (user?.role && !s.role) setNotice('Your session ended. Sign in again.')
     else if (s.role) setNotice('')
     setUser(s)
@@ -220,6 +224,7 @@ export default function App() {
       await api('session/', undefined, 'DELETE')
       setNotice('')
       go('dashboard')
+      setSearch({})
       setUser(undefined)
       setUser(await api<Session>('session/'))
     } catch (e) {
@@ -253,7 +258,7 @@ export default function App() {
                 >
                   <path d={icons[title]} />
                 </svg>
-                {title === 'Letters' ? 'TKL Log' : title}
+                {title === 'Letters' ? 'TKL Log' : title === 'Intelligence' ? 'Case Intelligence' : title}
                 {title === 'Messages' && user.staff && <MessageCount key={user.staff} path={path} />}
               </a>
             ))}
@@ -302,7 +307,9 @@ export default function App() {
         </header>
         <main key={[user.name, user.role, user.staff].join(':')}>
           {notice && <ErrorBox text={notice} />}
-          {area === 'lab' && user.lab ? (
+          {area === 'intelligence' ? (
+            <Intelligence search={search} submit={setSearch} />
+          ) : area === 'lab' && user.lab ? (
             <Evaluation />
           ) : area === 'staff' && user.role !== 'liaison' ? (
             <Team key={revision} user={user} changed={() => refresh((n) => n + 1)} />
