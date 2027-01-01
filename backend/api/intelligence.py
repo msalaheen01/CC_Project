@@ -5,17 +5,19 @@ from difflib import SequenceMatcher
 from math import ceil
 from zoneinfo import ZoneInfo
 
+from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.db.models import Prefetch, prefetch_related_objects
 from django.utils import timezone
 from rest_framework import serializers as s
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from care.clocks import calculate
 from care.models import SchedulingPolicy
 from cases import models as m
-from .access import visible_cases
+from .access import role, visible_cases
 from .serializers import Strict
 
 ZONE = ZoneInfo("America/New_York")
@@ -94,6 +96,37 @@ def lexical(query, title, description):
     return score, [v[1] for v in best.values()]
 
 
+MIN_SIMILARITY = .25
+
+
+def rank_documents(documents, query, mode, scores=None, threshold=MIN_SIMILARITY):
+    """Input order breaks ties. Fuse only the already scoped candidate lists."""
+    words = terms(query)
+    reasons = {pk: [] for pk, _, _ in documents}
+    lexical_scores = {}
+    if mode != "semantic":
+        for pk, title, description in documents:
+            score, reasons[pk] = lexical(words, title, description)
+            if score:
+                lexical_scores[pk] = score
+    semantic_scores = {}
+    if mode != "keyword":
+        for pk, _, _ in documents:
+            score = scores[pk]
+            if score >= threshold:
+                semantic_scores[pk] = score
+                reasons[pk].append(f"Title / description similarity: {score:.2f}")
+    if mode == "hybrid":
+        ranking = {}
+        for method in (lexical_scores, semantic_scores):
+            for rank, pk in enumerate(sorted(method, key=method.get, reverse=True), 1):
+                ranking[pk] = ranking.get(pk, 0) + 1 / (60 + rank)
+    else:
+        ranking = lexical_scores if mode == "keyword" else semantic_scores
+    hits = [pk for pk in reasons if pk in ranking]
+    return [(pk, reasons[pk]) for pk in sorted(hits, key=ranking.get, reverse=True)]
+
+
 def totals(rows):
     return {
         "total": len(rows),
@@ -107,6 +140,7 @@ def totals(rows):
 
 
 class Filters(Strict, s.Serializer):
+    mode = s.ChoiceField(choices=("keyword", "semantic", "hybrid"), default="keyword")
     query = s.CharField(max_length=160, allow_blank=True, default="")
     name = s.CharField(max_length=200, allow_blank=True, default="")
     number = s.CharField(max_length=32, allow_blank=True, default="")
@@ -169,18 +203,11 @@ def summarize(case, policy, now):
 
 
 class Intelligence(APIView):
-    @transaction.atomic
-    def post(self, request):
-        form = Filters(data=request.data)
-        form.is_valid(raise_exception=True)
-        f = form.validated_data
-        now = timezone.now()
-        today = timezone.localdate(now, ZONE)
-        query = terms(f["query"])
+    def candidates(self, request, f, today):
         scope = visible_cases(request).select_related("category", "primary_constituent").prefetch_related(
             "primary_constituent__addresses", Prefetch("ownerships", queryset=m.CaseOwnership.objects.filter(
                 ended_at=None).select_related("staff__user"), to_attr="current"))
-        ranked, staff, categories = [], {}, {}
+        cases, staff, categories = {}, {}, {}
         for case in scope.order_by("-opened_at", "-pk"):
             owner = case.current[0] if case.current else None
             if owner:
@@ -188,13 +215,47 @@ class Intelligence(APIView):
             categories[case.category_id] = case.category.name
             if not matches(case, owner, f, today):
                 continue
-            score, reasons = lexical(query, case.title, case.description)
-            if score:
-                ranked.append((score, case, reasons))
-        ranked.sort(key=lambda item: -item[0])
+            cases[case.pk] = case
+        documents = [(c.pk, c.title, c.description) for c in cases.values()]
+        return cases, staff, categories, documents
+
+    def post(self, request):
+        form = Filters(data=request.data)
+        form.is_valid(raise_exception=True)
+        f = form.validated_data
+        now = timezone.now()
+        today = timezone.localdate(now, ZONE)
+        mode = f["mode"] if f["query"] else "keyword"
+        original = scores = None
+        warning = ""
+        if mode != "keyword":
+            # Never hold the SQLite write reservation while loading or running MiniLM.
+            original = self.candidates(request, f, today)[-1]
+            try:
+                from .semantic import local_index
+                scores = local_index().scores(original, f["query"])
+            except Exception:
+                # Optional native libraries can fail at import, load or inference.
+                # Do not leak model paths or input text through error messages.
+                mode = "keyword"
+                warning = "Local similarity search unavailable. Showing keyword results."
+        return self.results(request, f, now, today, mode, original, scores, warning)
+
+    @transaction.atomic
+    def results(self, request, f, now, today, mode, original, scores, warning):
+        if original is not None:
+            user = get_user_model().objects.filter(pk=request.user.pk, is_active=True).first()
+            if not user or not (current_role := role(user)):
+                raise PermissionDenied()
+            request.role = current_role
+        cases, staff, categories, documents = self.candidates(request, f, today)
+        if original is not None and documents != original:
+            mode = "keyword"
+            warning = "Cases changed during search. Showing current keyword results. Search again to refresh."
+        ranked = rank_documents(documents, f["query"], mode, scores)
         # Only authorized hits need CARE inputs. Do not load note bodies.
         prefetch_related_objects(
-            [item[1] for item in ranked],
+            [cases[pk] for pk, _ in ranked],
             Prefetch("status_events", queryset=m.CaseStatusEvent.objects.only(
                 "case_id", "changed_at", "from_status", "to_status", "outcome")),
             Prefetch("reviews", queryset=m.CaseReview.objects.only("case_id", "reviewed_at")),
@@ -202,9 +263,9 @@ class Intelligence(APIView):
                 "case_id", "occurred_at", "activity_type", "direction", "contact_result",
                 "evidence", "dependency_id")), "dependencies")
         policy = SchedulingPolicy.objects.last()
-        rows = [dict(**summarize(case, policy, now), reasons=reasons) for _, case, reasons in ranked]
+        rows = [dict(**summarize(cases[pk], policy, now), reasons=reasons) for pk, reasons in ranked]
         pages = max(1, ceil(len(rows)/PAGE))
         page = min(f["page"], pages)
-        return Response(dict(counts=totals(rows), rows=rows[(page-1)*PAGE:page*PAGE],
+        return Response(dict(mode=mode, warning=warning, counts=totals(rows), rows=rows[(page-1)*PAGE:page*PAGE],
                              page=page, pages=pages, staff=staff, categories=categories, at=now),
                         headers={"Cache-Control": "private, no-store"})

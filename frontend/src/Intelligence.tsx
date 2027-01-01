@@ -27,6 +27,8 @@ const counters = {
   review: 'CARE review due',
 }
 type Page = {
+  mode: string
+  warning: string
   rows: Hit[]
   staff: Search
   categories: Search
@@ -44,7 +46,9 @@ export default function Intelligence({
   submit: (s: Search) => void
 }) {
   const [draft, edit] = useState(search)
-  const [expanded, toggle] = useState(Object.keys(search).some((k) => !['page', 'query'].includes(k)))
+  const [expanded, toggle] = useState(
+    Object.keys(search).some((k) => !['page', 'query', 'mode'].includes(k)),
+  )
   const [reply, set] = useState<{ request: Search; data?: Page; error?: string }>()
   useEffect(() => {
     const ctrl = new AbortController()
@@ -68,7 +72,7 @@ export default function Intelligence({
     edit(values)
     submit(values)
   }
-  const selected = Object.keys(search).filter((k) => !['page', 'query'].includes(k)).length
+  const selected = Object.keys(search).filter((k) => !['page', 'query', 'mode'].includes(k)).length
   const options = (values: Search = {}) =>
     Object.entries(values).map(([id, name]) => (
       <option key={id} value={id}>
@@ -95,6 +99,11 @@ export default function Intelligence({
             placeholder="Try “broken street lights” or “heating outage”"
             {...field('query')}
           />
+          <select aria-label="Search method" {...field('mode')}>
+            <option value="">Keyword</option>
+            <option value="semantic">Semantic</option>
+            <option value="hybrid">Hybrid</option>
+          </select>
           <button type="submit" className="primary">
             Search cases
           </button>
@@ -107,7 +116,13 @@ export default function Intelligence({
           <button type="button" onClick={() => run({})}>
             Clear search
           </button>
-          <small>Keyword search · Any matching term, strongest matches first</small>
+          <small>
+            {draft.mode === 'semantic'
+              ? 'Similar meaning using a local model'
+              : draft.mode === 'hybrid'
+                ? 'Keyword and local similarity matches combined'
+                : 'Any matching term, strongest matches first'}
+          </small>
         </div>
         {expanded && (
           <div className="discovery-filters">
@@ -166,6 +181,7 @@ export default function Intelligence({
       )}
       {data && (
         <>
+          {data.warning && <p role="alert">{data.warning}</p>}
           <div className="discovery-heading">
             <h2>
               {search.query
@@ -174,7 +190,10 @@ export default function Intelligence({
                   ? 'Filtered cases'
                   : 'All visible cases'}
             </h2>
-            <small>As of {new Date(data.at).toLocaleString()}</small>
+            <small>
+              {search.query ? label(data.mode) + ' search' : 'Structured search'} / As of{' '}
+              {new Date(data.at).toLocaleString()}
+            </small>
           </div>
           <div className="discovery-counts" aria-live="polite">
             {(Object.keys(counters) as (keyof typeof counters)[]).map((key) => (
@@ -187,7 +206,9 @@ export default function Intelligence({
           <small>
             Counts cover all matching records, not every real-world incident. Open or unresolved includes
             new, open, partially resolved and unresolved cases. Closure alone does not establish
-            resolution.
+            resolution.{' '}
+            {data.mode !== 'keyword' &&
+              'Similarity is a ranking signal, not a probability. Check the underlying records.'}
           </small>
           <div className="panel discovery-list">
             {!data.rows.length && (

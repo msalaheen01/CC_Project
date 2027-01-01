@@ -110,3 +110,87 @@ class IntelligenceTests(APITestCase):
         self.case.reviews.create(reviewed_at=self.now, reviewer=self.user.staffprofile, assessment="Review", next_action="Wait")
         self.assertEqual(self.search()["counts"]["review"], 0)
         self.assertFalse(self.search(query="Lagoon")["rows"])
+
+    def test_semantic_scope_and_reassignment(self):
+        hidden = self.create(title="Private case")
+        assign_owner(hidden, staff=self.other.staffprofile, assigned_by=self.other, reason="Private")
+        self.case.activities.create(activity_type="internal_note", direction="internal", summary="Private note")
+        self.create(title="Filtered case", issue_location="110 Elm Street")
+        with patch("api.semantic.local_index") as load:
+            index = load.return_value
+            index.scores.return_value = {self.case.pk: .6}
+            for mode in ("semantic", "hybrid"):
+                result = self.search(mode=mode, query="cooking", address="10 Elm Street")
+                self.assertEqual(result["mode"], mode)
+                self.assertEqual(result["counts"]["total"], 1)
+                index.scores.assert_called_with([(self.case.pk, self.case.title, self.case.description)],
+                                                "cooking")
+            def transfer(documents, query):
+                assign_owner(self.case, staff=self.other.staffprofile, assigned_by=self.user,
+                             reason="Changed during inference")
+                return {self.case.pk: .6}
+            index.scores.side_effect = transfer
+            updated = self.search(mode="hybrid", query="kitchen", address="10 Elm Street")
+            self.assertEqual(updated["counts"]["total"], 0)
+            self.assertTrue(updated["warning"])
+
+    def test_access_revocation_during_encoding(self):
+        def revoke(documents, query):
+            self.user.groups.clear()
+            return {self.case.pk: .9}
+        with patch("api.semantic.local_index") as load:
+            load.return_value.scores.side_effect = revoke
+            response = self.client.post(self.url, dict(query="kitchen", mode="semantic"), format="json")
+        self.assertEqual(response.status_code, 403)
+
+    def test_optional_model_unavailable(self):
+        with patch("api.semantic.local_index", side_effect=OSError("private path")) as load:
+            self.search(mode="semantic", status="new")
+            self.search(query="kitchen")
+            load.assert_not_called()
+            for mode in ("semantic", "hybrid"):
+                result = self.search(query="kitchen", mode=mode)
+                self.assertEqual(result["mode"], "keyword")
+                self.assertNotIn("private path", str(result))
+                self.assertTrue(result["warning"])
+                self.assertEqual(result["counts"]["total"], 1)
+
+    def test_index_sync_and_rebuild(self):
+        from api.semantic import Index
+        from unittest.mock import Mock
+        encoder = Mock()
+        encoder.encode.side_effect = lambda value: value.upper()
+        index = Index(encoder)
+        docs = [(2, "Second", "B"), (1, "First", "A")]
+        index.sync(docs)
+        initial = index.entries.copy()
+        index.sync(docs[::-1])
+        self.assertEqual(encoder.encode.call_count, 2)
+        index.sync([(1, "First", "Updated")])
+        self.assertNotIn(2, index.entries)
+        self.assertNotEqual(initial[1], index.entries[1])
+        index.sync([])
+        self.assertFalse(index.entries)
+        index.sync(docs)
+        self.assertEqual(index.entries, initial)
+
+    def test_local_model_without_network(self):
+        from api import semantic
+        if not (semantic.ROOT / semantic.WEIGHTS).exists():
+            self.skipTest("Optional MiniLM assets absent")
+        with patch("socket.socket.connect", side_effect=AssertionError("network forbidden")):
+            with patch.object(semantic, "_index", None):
+                result = self.search(query="kitchen repair", mode="semantic")
+                self.assertEqual(result["mode"], "semantic")
+                self.assertEqual(result["rows"][0]["id"], self.case.pk)
+                self.case.title = "Library access"
+                self.case.description = "Book renewal"
+                self.case.save()
+                self.assertFalse(self.search(query="kitchen repair", mode="semantic")["rows"])
+                self.case.description = "Book renewal. " * 160 + "Kitchen repair and broken oven."
+                self.case.save()
+                rebuilt = self.search(query="kitchen repair", mode="hybrid")
+                self.assertGreater(len(semantic.local_index().entries[self.case.pk][1]), 1)
+                self.assertEqual(rebuilt["counts"]["total"], 1)
+                semantic._index = None
+                self.assertEqual(self.search(query="kitchen repair", mode="hybrid"), rebuilt)

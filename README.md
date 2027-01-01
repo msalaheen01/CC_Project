@@ -277,4 +277,4 @@ Use the [simplified TKL walkthrough and screenshots](docs/phase-6e1/README.md) f
 
 ## Phase 7A
 
-[Case Intelligence](docs/phase-7a/README.md) adds authorized structured and keyword discovery with result-set counts. The [semantic pilot proposal](docs/phase-7a/model-proposal.md) is awaiting owner approval.
+[Case Intelligence](docs/phase-7a/README.md) provides structured filters, keyword search and optional offline semantic and hybrid retrieval. Keyword search remains the default. Follow the [local installation guide and held-out report](docs/phase-7a/semantic-report.md) for MiniLM. No model is downloaded when running the app.

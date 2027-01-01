@@ -1,0 +1,15 @@
+{
+  "threshold": 0.25,
+  "selection": "highest macro F1 on development, grid .15 to .50 by .05",
+  "fusion": "union reciprocal rank fusion k=60",
+  "chunks": "254 wordpieces with 32 overlap, maximum cosine",
+  "sha256_lf": {
+    "backend/api/minilm.json": "a1024ee229bc735f44283906c41c1ca39d915f1af1d7f66299ed9f45db55b05c",
+    "backend/api/semantic.py": "e755597e49491553973c622f0a236f0dee26931f9f77a93011a7b62dcdb8c4d5",
+    "backend/api/intelligence.py": "4f0abb5437bda2c0a58a69be1cc9bb42e8d09a74cd4be07f1c7be27d65ac453d",
+    "backend/api/management/commands/benchmark_search.py": "cb98c690cf72d66d141c8ddb99c147eb502f36c2a1c7843748d8bd77726b3c01",
+    "docs/phase-7a/cases.json": "2cc27ee7db878a8dd87d899b6e20f6e99a363ba1792dcfd12bef2400d8048cc8",
+    "docs/phase-7a/development.json": "716cbee25c67b66508ae0986795da25940acc4ef869de1d8ccaa6abd8e8f8e51",
+    "docs/phase-7a/held-out.json": "6ed1d3c507ec96e1fcf94cd998bf5d87d76e904ce0ce91a21e92e60a8d361490"
+  }
+}

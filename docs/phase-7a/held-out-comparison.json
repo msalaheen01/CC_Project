@@ -1,0 +1,869 @@
+{
+  "split": "held-out",
+  "visible": 23,
+  "threshold": 0.25,
+  "keyword": {
+    "macro": {
+      "precision": 0.4167,
+      "recall": 0.25,
+      "ndcg10": 0.2702,
+      "median_ms": 1.4599,
+      "p95_ms": 1.7517,
+      "cpu_ms": 1.5104,
+      "count_mae": {
+        "total": 1.6666666666666667,
+        "unresolved": 1.1666666666666667,
+        "closed": 1,
+        "resolved": 0.5,
+        "agency": 0.3333333333333333,
+        "review": 0.5
+      },
+      "exact_counts": 14,
+      "count_cells": 36,
+      "exact_sets": 0
+    },
+    "results": [
+      {
+        "cpu_ms": 1.5625,
+        "query": "trouble preparing meals at home",
+        "ranked": [
+          17
+        ],
+        "extra": [
+          17
+        ],
+        "missed": [
+          2,
+          7,
+          24
+        ],
+        "precision": 0.0,
+        "recall": 0.0,
+        "ndcg10": 0.0,
+        "median_ms": 1.5056,
+        "p95_ms": 2.0202,
+        "counts": {
+          "total": 1,
+          "unresolved": 1,
+          "closed": 0,
+          "resolved": 0,
+          "agency": 0,
+          "review": 0
+        },
+        "expected": {
+          "total": 3,
+          "unresolved": 2,
+          "closed": 1,
+          "resolved": 1,
+          "agency": 1,
+          "review": 2
+        },
+        "delta": {
+          "total": -2,
+          "unresolved": -1,
+          "closed": -1,
+          "resolved": -1,
+          "agency": -1,
+          "review": -2
+        }
+      },
+      {
+        "cpu_ms": 1.5625,
+        "query": "apartments without warmth",
+        "ranked": [
+          7,
+          5
+        ],
+        "extra": [],
+        "missed": [
+          6
+        ],
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "ndcg10": 0.7653606369886217,
+        "median_ms": 1.4392,
+        "p95_ms": 1.8228,
+        "counts": {
+          "total": 2,
+          "unresolved": 2,
+          "closed": 0,
+          "resolved": 0,
+          "agency": 1,
+          "review": 1
+        },
+        "expected": {
+          "total": 3,
+          "unresolved": 2,
+          "closed": 1,
+          "resolved": 1,
+          "agency": 1,
+          "review": 1
+        },
+        "delta": {
+          "total": -1,
+          "unresolved": 0,
+          "closed": -1,
+          "resolved": -1,
+          "agency": 0,
+          "review": 0
+        }
+      },
+      {
+        "cpu_ms": 1.25,
+        "query": "wheelchair access to buildings",
+        "ranked": [
+          22,
+          10
+        ],
+        "extra": [
+          22
+        ],
+        "missed": [
+          9
+        ],
+        "precision": 0.5,
+        "recall": 0.5,
+        "ndcg10": 0.38685280723454163,
+        "median_ms": 1.2253,
+        "p95_ms": 1.4706,
+        "counts": {
+          "total": 2,
+          "unresolved": 2,
+          "closed": 0,
+          "resolved": 0,
+          "agency": 1,
+          "review": 1
+        },
+        "expected": {
+          "total": 2,
+          "unresolved": 2,
+          "closed": 1,
+          "resolved": 0,
+          "agency": 1,
+          "review": 1
+        },
+        "delta": {
+          "total": 0,
+          "unresolved": 0,
+          "closed": -1,
+          "resolved": 0,
+          "agency": 0,
+          "review": 0
+        }
+      },
+      {
+        "cpu_ms": 2.1875,
+        "query": "families losing their homes",
+        "ranked": [],
+        "extra": [],
+        "missed": [
+          12,
+          13,
+          14
+        ],
+        "precision": 0,
+        "recall": 0.0,
+        "ndcg10": 0.0,
+        "median_ms": 1.9788,
+        "p95_ms": 2.1446,
+        "counts": {
+          "total": 0,
+          "unresolved": 0,
+          "closed": 0,
+          "resolved": 0,
+          "agency": 0,
+          "review": 0
+        },
+        "expected": {
+          "total": 3,
+          "unresolved": 2,
+          "closed": 1,
+          "resolved": 1,
+          "agency": 1,
+          "review": 1
+        },
+        "delta": {
+          "total": -3,
+          "unresolved": -2,
+          "closed": -1,
+          "resolved": -1,
+          "agency": -1,
+          "review": -1
+        }
+      },
+      {
+        "cpu_ms": 0.9375,
+        "query": "help getting groceries",
+        "ranked": [
+          16
+        ],
+        "extra": [],
+        "missed": [
+          15,
+          17
+        ],
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "ndcg10": 0.46927872602275644,
+        "median_ms": 1.0752,
+        "p95_ms": 1.3551,
+        "counts": {
+          "total": 1,
+          "unresolved": 1,
+          "closed": 0,
+          "resolved": 0,
+          "agency": 1,
+          "review": 1
+        },
+        "expected": {
+          "total": 3,
+          "unresolved": 3,
+          "closed": 1,
+          "resolved": 0,
+          "agency": 1,
+          "review": 1
+        },
+        "delta": {
+          "total": -2,
+          "unresolved": -2,
+          "closed": -1,
+          "resolved": 0,
+          "agency": 0,
+          "review": 0
+        }
+      },
+      {
+        "cpu_ms": 1.5625,
+        "query": "unsafe pedestrian routes",
+        "ranked": [
+          10
+        ],
+        "extra": [
+          10
+        ],
+        "missed": [
+          19,
+          20,
+          21
+        ],
+        "precision": 0.0,
+        "recall": 0.0,
+        "ndcg10": 0.0,
+        "median_ms": 1.5351,
+        "p95_ms": 1.6969,
+        "counts": {
+          "total": 1,
+          "unresolved": 1,
+          "closed": 0,
+          "resolved": 0,
+          "agency": 1,
+          "review": 1
+        },
+        "expected": {
+          "total": 3,
+          "unresolved": 3,
+          "closed": 1,
+          "resolved": 0,
+          "agency": 1,
+          "review": 1
+        },
+        "delta": {
+          "total": -2,
+          "unresolved": -2,
+          "closed": -1,
+          "resolved": 0,
+          "agency": 0,
+          "review": 0
+        }
+      }
+    ]
+  },
+  "resources": {
+    "initial_peak_bytes": 53026816,
+    "indexed_peak_bytes": 138956800,
+    "assets_bytes": 23535751,
+    "vectors_bytes": 35328,
+    "load_ms": 232.639,
+    "build_ms": 37.7259,
+    "edit_ms": 1.4755,
+    "delete_ms": 0.0199,
+    "add_ms": 1.5508,
+    "final_peak_bytes": 138956800
+  },
+  "semantic": {
+    "macro": {
+      "precision": 0.6694,
+      "recall": 0.7778,
+      "ndcg10": 0.78,
+      "median_ms": 1.0672,
+      "p95_ms": 1.2072,
+      "cpu_ms": 1.6667,
+      "count_mae": {
+        "total": 1.5,
+        "unresolved": 1.3333333333333333,
+        "closed": 0.6666666666666666,
+        "resolved": 0.16666666666666666,
+        "agency": 0.5,
+        "review": 0.6666666666666666
+      },
+      "exact_counts": 12,
+      "count_cells": 36,
+      "exact_sets": 0
+    },
+    "results": [
+      {
+        "cpu_ms": 2.1875,
+        "query": "trouble preparing meals at home",
+        "ranked": [
+          17,
+          24,
+          3,
+          1
+        ],
+        "extra": [
+          1,
+          3,
+          17
+        ],
+        "missed": [
+          2,
+          7
+        ],
+        "precision": 0.25,
+        "recall": 0.3333333333333333,
+        "ndcg10": 0.2960819109658652,
+        "median_ms": 1.2096,
+        "p95_ms": 1.3864,
+        "counts": {
+          "total": 4,
+          "unresolved": 3,
+          "closed": 2,
+          "resolved": 1,
+          "agency": 0,
+          "review": 1
+        },
+        "expected": {
+          "total": 3,
+          "unresolved": 2,
+          "closed": 1,
+          "resolved": 1,
+          "agency": 1,
+          "review": 2
+        },
+        "delta": {
+          "total": 1,
+          "unresolved": 1,
+          "closed": 1,
+          "resolved": 0,
+          "agency": -1,
+          "review": -1
+        }
+      },
+      {
+        "cpu_ms": 1.5625,
+        "query": "apartments without warmth",
+        "ranked": [
+          5,
+          7,
+          12,
+          6,
+          14,
+          8
+        ],
+        "extra": [
+          8,
+          12,
+          14
+        ],
+        "missed": [],
+        "precision": 0.5,
+        "recall": 1.0,
+        "ndcg10": 0.9674679834891693,
+        "median_ms": 1.0059,
+        "p95_ms": 1.0878,
+        "counts": {
+          "total": 6,
+          "unresolved": 4,
+          "closed": 2,
+          "resolved": 2,
+          "agency": 1,
+          "review": 2
+        },
+        "expected": {
+          "total": 3,
+          "unresolved": 2,
+          "closed": 1,
+          "resolved": 1,
+          "agency": 1,
+          "review": 1
+        },
+        "delta": {
+          "total": 3,
+          "unresolved": 2,
+          "closed": 1,
+          "resolved": 1,
+          "agency": 0,
+          "review": 1
+        }
+      },
+      {
+        "cpu_ms": 1.5625,
+        "query": "wheelchair access to buildings",
+        "ranked": [
+          10,
+          9,
+          19
+        ],
+        "extra": [
+          19
+        ],
+        "missed": [],
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "ndcg10": 1.0,
+        "median_ms": 1.0835,
+        "p95_ms": 1.2487,
+        "counts": {
+          "total": 3,
+          "unresolved": 3,
+          "closed": 1,
+          "resolved": 0,
+          "agency": 1,
+          "review": 2
+        },
+        "expected": {
+          "total": 2,
+          "unresolved": 2,
+          "closed": 1,
+          "resolved": 0,
+          "agency": 1,
+          "review": 1
+        },
+        "delta": {
+          "total": 1,
+          "unresolved": 1,
+          "closed": 0,
+          "resolved": 0,
+          "agency": 0,
+          "review": 1
+        }
+      },
+      {
+        "cpu_ms": 1.875,
+        "query": "families losing their homes",
+        "ranked": [
+          14,
+          12
+        ],
+        "extra": [],
+        "missed": [
+          13
+        ],
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "ndcg10": 0.7653606369886217,
+        "median_ms": 1.0894,
+        "p95_ms": 1.2788,
+        "counts": {
+          "total": 2,
+          "unresolved": 1,
+          "closed": 1,
+          "resolved": 1,
+          "agency": 0,
+          "review": 1
+        },
+        "expected": {
+          "total": 3,
+          "unresolved": 2,
+          "closed": 1,
+          "resolved": 1,
+          "agency": 1,
+          "review": 1
+        },
+        "delta": {
+          "total": -1,
+          "unresolved": -1,
+          "closed": 0,
+          "resolved": 0,
+          "agency": -1,
+          "review": 0
+        }
+      },
+      {
+        "cpu_ms": 1.5625,
+        "query": "help getting groceries",
+        "ranked": [
+          17,
+          16
+        ],
+        "extra": [],
+        "missed": [
+          15
+        ],
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "ndcg10": 0.7653606369886217,
+        "median_ms": 1.0061,
+        "p95_ms": 1.132,
+        "counts": {
+          "total": 2,
+          "unresolved": 2,
+          "closed": 0,
+          "resolved": 0,
+          "agency": 1,
+          "review": 1
+        },
+        "expected": {
+          "total": 3,
+          "unresolved": 3,
+          "closed": 1,
+          "resolved": 0,
+          "agency": 1,
+          "review": 1
+        },
+        "delta": {
+          "total": -1,
+          "unresolved": -1,
+          "closed": -1,
+          "resolved": 0,
+          "agency": 0,
+          "review": 0
+        }
+      },
+      {
+        "cpu_ms": 1.25,
+        "query": "unsafe pedestrian routes",
+        "ranked": [
+          19,
+          10,
+          20,
+          9,
+          21
+        ],
+        "extra": [
+          9,
+          10
+        ],
+        "missed": [],
+        "precision": 0.6,
+        "recall": 1.0,
+        "ndcg10": 0.8854598815714874,
+        "median_ms": 1.0089,
+        "p95_ms": 1.1097,
+        "counts": {
+          "total": 5,
+          "unresolved": 5,
+          "closed": 2,
+          "resolved": 0,
+          "agency": 2,
+          "review": 2
+        },
+        "expected": {
+          "total": 3,
+          "unresolved": 3,
+          "closed": 1,
+          "resolved": 0,
+          "agency": 1,
+          "review": 1
+        },
+        "delta": {
+          "total": 2,
+          "unresolved": 2,
+          "closed": 1,
+          "resolved": 0,
+          "agency": 1,
+          "review": 1
+        }
+      }
+    ]
+  },
+  "hybrid": {
+    "macro": {
+      "precision": 0.6417,
+      "recall": 0.7778,
+      "ndcg10": 0.7377,
+      "median_ms": 2.6945,
+      "p95_ms": 2.9821,
+      "cpu_ms": 3.1771,
+      "count_mae": {
+        "total": 1.6666666666666667,
+        "unresolved": 1.5,
+        "closed": 0.6666666666666666,
+        "resolved": 0.16666666666666666,
+        "agency": 0.5,
+        "review": 0.6666666666666666
+      },
+      "exact_counts": 12,
+      "count_cells": 36,
+      "exact_sets": 0
+    },
+    "results": [
+      {
+        "cpu_ms": 3.4375,
+        "query": "trouble preparing meals at home",
+        "ranked": [
+          17,
+          24,
+          3,
+          1
+        ],
+        "extra": [
+          1,
+          3,
+          17
+        ],
+        "missed": [
+          2,
+          7
+        ],
+        "precision": 0.25,
+        "recall": 0.3333333333333333,
+        "ndcg10": 0.2960819109658652,
+        "median_ms": 2.8176,
+        "p95_ms": 3.0701,
+        "counts": {
+          "total": 4,
+          "unresolved": 3,
+          "closed": 2,
+          "resolved": 1,
+          "agency": 0,
+          "review": 1
+        },
+        "expected": {
+          "total": 3,
+          "unresolved": 2,
+          "closed": 1,
+          "resolved": 1,
+          "agency": 1,
+          "review": 2
+        },
+        "delta": {
+          "total": 1,
+          "unresolved": 1,
+          "closed": 1,
+          "resolved": 0,
+          "agency": -1,
+          "review": -1
+        }
+      },
+      {
+        "cpu_ms": 2.5,
+        "query": "apartments without warmth",
+        "ranked": [
+          7,
+          5,
+          12,
+          6,
+          14,
+          8
+        ],
+        "extra": [
+          8,
+          12,
+          14
+        ],
+        "missed": [],
+        "precision": 0.5,
+        "recall": 1.0,
+        "ndcg10": 0.9674679834891693,
+        "median_ms": 2.5616,
+        "p95_ms": 2.888,
+        "counts": {
+          "total": 6,
+          "unresolved": 4,
+          "closed": 2,
+          "resolved": 2,
+          "agency": 1,
+          "review": 2
+        },
+        "expected": {
+          "total": 3,
+          "unresolved": 2,
+          "closed": 1,
+          "resolved": 1,
+          "agency": 1,
+          "review": 1
+        },
+        "delta": {
+          "total": 3,
+          "unresolved": 2,
+          "closed": 1,
+          "resolved": 1,
+          "agency": 0,
+          "review": 1
+        }
+      },
+      {
+        "cpu_ms": 3.125,
+        "query": "wheelchair access to buildings",
+        "ranked": [
+          10,
+          22,
+          9,
+          19
+        ],
+        "extra": [
+          19,
+          22
+        ],
+        "missed": [],
+        "precision": 0.5,
+        "recall": 1.0,
+        "ndcg10": 0.9197207891481876,
+        "median_ms": 2.4876,
+        "p95_ms": 2.6649,
+        "counts": {
+          "total": 4,
+          "unresolved": 4,
+          "closed": 1,
+          "resolved": 0,
+          "agency": 1,
+          "review": 2
+        },
+        "expected": {
+          "total": 2,
+          "unresolved": 2,
+          "closed": 1,
+          "resolved": 0,
+          "agency": 1,
+          "review": 1
+        },
+        "delta": {
+          "total": 2,
+          "unresolved": 2,
+          "closed": 0,
+          "resolved": 0,
+          "agency": 0,
+          "review": 1
+        }
+      },
+      {
+        "cpu_ms": 3.125,
+        "query": "families losing their homes",
+        "ranked": [
+          14,
+          12
+        ],
+        "extra": [],
+        "missed": [
+          13
+        ],
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "ndcg10": 0.7653606369886217,
+        "median_ms": 3.2443,
+        "p95_ms": 3.606,
+        "counts": {
+          "total": 2,
+          "unresolved": 1,
+          "closed": 1,
+          "resolved": 1,
+          "agency": 0,
+          "review": 1
+        },
+        "expected": {
+          "total": 3,
+          "unresolved": 2,
+          "closed": 1,
+          "resolved": 1,
+          "agency": 1,
+          "review": 1
+        },
+        "delta": {
+          "total": -1,
+          "unresolved": -1,
+          "closed": 0,
+          "resolved": 0,
+          "agency": -1,
+          "review": 0
+        }
+      },
+      {
+        "cpu_ms": 3.75,
+        "query": "help getting groceries",
+        "ranked": [
+          16,
+          17
+        ],
+        "extra": [],
+        "missed": [
+          15
+        ],
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "ndcg10": 0.7653606369886217,
+        "median_ms": 2.2362,
+        "p95_ms": 2.5786,
+        "counts": {
+          "total": 2,
+          "unresolved": 2,
+          "closed": 0,
+          "resolved": 0,
+          "agency": 1,
+          "review": 1
+        },
+        "expected": {
+          "total": 3,
+          "unresolved": 3,
+          "closed": 1,
+          "resolved": 0,
+          "agency": 1,
+          "review": 1
+        },
+        "delta": {
+          "total": -1,
+          "unresolved": -1,
+          "closed": -1,
+          "resolved": 0,
+          "agency": 0,
+          "review": 0
+        }
+      },
+      {
+        "cpu_ms": 3.125,
+        "query": "unsafe pedestrian routes",
+        "ranked": [
+          10,
+          19,
+          20,
+          9,
+          21
+        ],
+        "extra": [
+          9,
+          10
+        ],
+        "missed": [],
+        "precision": 0.6,
+        "recall": 1.0,
+        "ndcg10": 0.7122630665145961,
+        "median_ms": 2.8196,
+        "p95_ms": 3.0848,
+        "counts": {
+          "total": 5,
+          "unresolved": 5,
+          "closed": 2,
+          "resolved": 0,
+          "agency": 2,
+          "review": 2
+        },
+        "expected": {
+          "total": 3,
+          "unresolved": 3,
+          "closed": 1,
+          "resolved": 0,
+          "agency": 1,
+          "review": 1
+        },
+        "delta": {
+          "total": 2,
+          "unresolved": 2,
+          "closed": 1,
+          "resolved": 0,
+          "agency": 1,
+          "review": 1
+        }
+      }
+    ]
+  }
+}

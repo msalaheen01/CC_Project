@@ -376,16 +376,30 @@ try {
   await btn('Publish new version').click()
   await see('CARE · Deadline Protection')
   await link('Case Intelligence').click()
+  if (process.env.INTELLIGENCE_SEMANTIC) {
+    await field('Search titles and descriptions').fill('outdoor lighting')
+    for (const mode of ['semantic','hybrid']) {
+      await field('Search method').selectOption(mode)
+      await btn('Search cases').click()
+      await page.getByText(new RegExp('^'+mode+' search /', 'i')).waitFor()
+      await link('DEMO-001').waitFor()
+      await page.locator('.discovery-hit').filter({hasText:'similarity:'}).first().waitFor()
+      if (process.env.INTELLIGENCE_SCREENSHOTS && mode==='semantic')
+        await page.screenshot({path:'../docs/phase-7a/semantic.png'})
+    }
+    await field('Search method').selectOption('')
+    console.log('Offline semantic and hybrid searches passed')
+  }
   await field('Search titles and descriptions').fill('lamp')
   await btn('Search cases').click()
   await link('DEMO-001').waitFor()
   await link('DEMO-002').waitFor()
-  if (process.env.INTELLIGENCE_SCREENSHOTS) await page.screenshot({path:'../docs/phase-7a/results.png'})
+  if (process.env.INTELLIGENCE_SCREENSHOTS && !process.env.INTELLIGENCE_SEMANTIC) await page.screenshot({path:'../docs/phase-7a/results.png'})
   await btn('Filters').click()
   await field('Building or address').fill('8 Paper Lane')
   await btn('Search cases').click()
   await link('DEMO-002').waitFor()
-  if (process.env.INTELLIGENCE_SCREENSHOTS) await page.screenshot({path:'../docs/phase-7a/filters.png'})
+  if (process.env.INTELLIGENCE_SCREENSHOTS && !process.env.INTELLIGENCE_SEMANTIC) await page.screenshot({path:'../docs/phase-7a/filters.png'})
   await link('DEMO-002').click()
   await see('Broken lamp cover')
   await page.goBack()
@@ -514,10 +528,11 @@ try {
   await link('TKL 1').click()
   await field('Letter body').waitFor()
   assert.match(await field('Letter body').inputValue(), /footbridge railing/)
-  await page.route('**/api/letters/1/', async route => {
-    const res = await route.fetch()
-    await route.fulfill({response:res, json:{...await res.json(), writing:'off'}})
-  })
+  // Resolve once before reload so canceled duplicate React loads cannot race route.fetch().
+  const savedLetter = await context.request.get(new URL('/api/letters/1/', page.url()).href)
+  assert.ok(savedLetter.ok())
+  const offlineLetter = {...await savedLetter.json(), writing:'off'}
+  await page.route('**/api/letters/1/', route => route.fulfill({json:offlineLetter}))
   await page.reload()
   await see('AI is off. Compose from modules or type in the preview.')
   await page.unroute('**/api/letters/1/')

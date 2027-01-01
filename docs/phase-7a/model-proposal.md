@@ -1,6 +1,6 @@
-﻿# Phase 7A · Owner approval checkpoint
+# Phase 7A · Owner approval checkpoint
 
-**Pending approval. No model files or inference dependencies have been downloaded or installed. No case or query data was sent externally.**
+**Historical proposal, subsequently approved.** See the [implementation and evaluation](semantic-report.md).
 
 ## Proposed local pilot
 

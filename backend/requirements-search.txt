@@ -1,0 +1,15 @@
+-r requirements.txt
+click==8.5.1
+colorama==0.4.6
+filelock==4.7.0
+flatbuffers==26.12.11
+fsspec==2026.9.0
+hf-xet==1.8.2
+huggingface_hub==2.9.0
+numpy==2.6.0
+onnxruntime==1.32.0
+packaging==26.4
+protobuf==7.37.1
+PyYAML==6.0.5
+tokenizers==1.0.1
+tqdm==4.70.2

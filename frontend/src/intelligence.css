@@ -114,3 +114,5 @@
     padding: 14px;
   }
 }
+
+.discovery-search select { width: auto; padding: 12px; }
