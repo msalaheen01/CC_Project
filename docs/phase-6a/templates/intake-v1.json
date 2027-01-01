@@ -1,0 +1,133 @@
+{
+  "id": "fictional-intake/1.0",
+  "file": "Constituent_Intake_Form.pdf",
+  "sha256": "a04bfc8627b1dd6a326b275abdc7c09307ad5da2f237e41405a92d88d6374aa2",
+  "page": 1,
+  "width": 612,
+  "height": 792,
+  "units": "pt",
+  "axes": "upper left, right and down",
+  "box_order": [
+    "left",
+    "top",
+    "right",
+    "bottom"
+  ],
+  "anchor_bars": [
+    [42, 82, 570, 102],
+    [42, 344, 570, 364]
+  ],
+  "status": "blank geometry measured; crop margins provisional",
+  "regions": {
+    "intake_date": {
+      "kind": "line",
+      "box": [42, 126, 295, 150],
+      "rules": [147]
+    },
+    "staff_member": {
+      "kind": "line",
+      "box": [317, 126, 570, 150],
+      "rules": [147]
+    },
+    "first_name": {
+      "kind": "line",
+      "box": [42, 163, 295, 187],
+      "rules": [184]
+    },
+    "last_name": {
+      "kind": "line",
+      "box": [317, 163, 570, 187],
+      "rules": [184]
+    },
+    "telephone": {
+      "kind": "line",
+      "box": [42, 200, 295, 224],
+      "rules": [221]
+    },
+    "email": {
+      "kind": "line",
+      "box": [317, 200, 570, 224],
+      "rules": [221]
+    },
+    "street_address": {
+      "kind": "line",
+      "box": [42, 237, 407, 261],
+      "rules": [258]
+    },
+    "apartment": {
+      "kind": "line",
+      "box": [425, 237, 570, 261],
+      "rules": [258]
+    },
+    "city_state": {
+      "kind": "line",
+      "box": [42, 274, 407, 298],
+      "rules": [295]
+    },
+    "zip_code": {
+      "kind": "line",
+      "box": [425, 274, 570, 298],
+      "rules": [295]
+    },
+    "preferred_language": {
+      "kind": "line",
+      "box": [42, 311, 295, 335],
+      "rules": [332]
+    },
+    "contact_preference": {
+      "kind": "line",
+      "box": [317, 311, 570, 335],
+      "rules": [332]
+    },
+    "issue_description": {
+      "kind": "multiline",
+      "box": [42, 457, 570, 572],
+      "rules": [477, 500, 523, 546, 569]
+    },
+    "requested_assistance": {
+      "kind": "multiline",
+      "box": [42, 596, 570, 665],
+      "rules": [616, 639, 662]
+    },
+    "agency_reference": {
+      "kind": "line",
+      "box": [42, 690, 407, 714],
+      "rules": [711]
+    },
+    "staff_initials": {
+      "kind": "line",
+      "box": [425, 690, 570, 714],
+      "rules": [711]
+    },
+    "category_housing": {
+      "kind": "checkbox",
+      "box": [39, 393, 55, 409],
+      "printed": [42, 396, 52, 406]
+    },
+    "category_benefits": {
+      "kind": "checkbox",
+      "box": [215, 393, 231, 409],
+      "printed": [218, 396, 228, 406]
+    },
+    "category_public_safety": {
+      "kind": "checkbox",
+      "box": [391, 393, 407, 409],
+      "printed": [394, 396, 404, 406]
+    },
+    "category_transportation": {
+      "kind": "checkbox",
+      "box": [39, 415, 55, 431],
+      "printed": [42, 418, 52, 428]
+    },
+    "category_sanitation": {
+      "kind": "checkbox",
+      "box": [215, 415, 231, 431],
+      "printed": [218, 418, 228, 428]
+    },
+    "category_other": {
+      "kind": "checkbox",
+      "box": [391, 415, 407, 431],
+      "printed": [394, 418, 404, 428]
+    }
+  }
+}

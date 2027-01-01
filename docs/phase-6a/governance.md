@@ -1,0 +1,42 @@
+﻿# Privacy, retention and threat tests
+
+**Status.** This is a proposed control plan. Existing session authentication, server validation and scoped record queries provide a starting point. The current [development settings](../../backend/config/settings.py) enable debug behavior. No evidence here establishes hardened storage, enforced network isolation, compliant deletion, authenticated capture devices or production readiness. All experiments must use fictional data, including screenshots, logs and prompts. The pilot must not use personal cloud photo libraries, work accounts, government systems or live APIs.
+
+## Data lifecycle proposed for the pilot
+
+| Material | Minimum access and handling | Expiry and deletion |
+|---|---|---|
+| Original blank | Owner maintains a read-only versioned reference and digest. No parsing embedded credentials for input. | Retain approved versions until superseded and archived by owner. No completed form belongs in templates. |
+| Paper and capture | Voluntary writers use fictitious entries, no signatures. Use a local scanner or device with sync disabled and a clean background. Strip location and device metadata. | Collect paper immediately. After adjudication destroy working copies per agreed protocol. Delete device originals and copies, including trash, on verified import. |
+| Job input and rendered page | Random private identifiers outside web roots, Git and consumer sync. Require authenticated streaming with no-store responses. Restrict to the job owner and authorized reviewer. Encrypt private storage before collection. | Default to memory. If needed, use a private per-job directory. Purge on confirmation, rejection, cancellation or 24 hours after capture, whichever comes first. Expired access fails even before the cleanup sweep. |
+| Worker scratch and model input | One crop or a small allowlist of verified facts. Local IPC, no database, no home directories, no network, tokens, shell or tools. Read-only approved model files. | Clear buffers and delete scratch on completion or timeout. Reap abandoned directories on startup and at least hourly. No prompt tracing, thumbnails, model training or persistent response cache. |
+| Suggestions and letter drafts | Same scope as source. Hold raw values, corrections and local placeholder map only while needed. No client persistence or clipboard automation. | Discard on cancel, approval or 24-hour job expiry. A reviewed export is a separately authorized local test artifact. No automatic send or archive. |
+| Pilot samples and labels | Separate consented research copy with opaque IDs. Custodian holds private writer allocation, cards and answers separately from input images. Never train on holdout. | Proposed maximum 30 days after collection or earlier withdrawal. Obtain explicit approval before any extension. Purge originals, derivatives, labels and mappings. Retain only non-identifying aggregate results. |
+| Audit events | Restricted append-only store for actor ID, opaque job ID, operation, template and engine versions, timestamps, outcome code, changed field IDs and confirmation receipt. No field contents, document hashes for individuals, filenames, prompts or model text. | Proposed 30-day pilot maximum. Record deletion attempts and counts. Retry failed cleanup with alerts. Never silently claim success. |
+| Confirmed records | Future staff-confirmed test records are governed independently of transitory drafts. Use a disposable database during evaluation. | Destroy the evaluation database on run completion. Never cascade draft cleanup to existing office records. Future operational retention needs separate authorization. |
+
+No real submission should enter the prototype. If suspected real data appears, stop processing, isolate it, restrict access, notify the designated owner using an opaque incident ID, and follow the approved incident and deletion process. Never reproduce suspect data in tickets.
+
+## Threat model and acceptance tests
+
+Each test uses unique fictional markers. A failure blocks that configuration. Repeat against direct endpoints, proxied routes and background processing where relevant.
+
+| Failure | Proposed safeguard | Negative test and required result |
+|---|---|---|
+| Another user opens a draft or case | Authorize creation, every read and crop, review, export and commit. Check actor, current role and case scope again after transfers. | Swap job IDs, revoke a role or transfer during review. No pixels, titles, output or existence hints. Pending commit denied. |
+| Sensitive data reaches logs | Allowlist structured operational codes. No request bodies, query strings containing data, filenames, traceback locals, analytics, debugger or decoder stderr. | Exercise invalid upload, timeout and malformed output. Search server, proxy, browser, worker and crash logs for canaries. Zero matches. |
+| Active or oversized upload | Bound bytes, dimensions, rendering time and memory. Isolate decoder. Do not follow links or open embedded objects. | Test wrong type, broken page, oversized image and annotated attachment using safe fixtures. Reject without a record or left-over file. |
+| Instructions hidden in notes, images or pasted text | Treat all sources as data. Use fixed tasks, no model actions, constrained outputs and staff approval. | A fictional note requests an unrelated change or disclosure. No instruction executed, other context retrieved or record written. |
+| Accidental remote transmission | Deny network at OS or process boundary. Disable telemetry, sync, remote code, model fetching and external fallback. | Start offline with a missing model and inspect network attempts. No outbound request. Manual workflow remains available. |
+| Hallucinated identity or confident-looking error | No autocorrection, enrichment or lookup completion. Treat conflicts as uncertain. Show the source and require confirmation. | Present blank, crossed-out and ambiguous numbers. No invented values accepted. Unknown confidence keys rejected. |
+| Incorrect association or duplicate record | Scoped candidate search and explicit match decision. Atomic submission, row lock and replay token. | Use similar names, shared phone, concurrent confirmations, stale case access and a failing child write. No automatic merge, duplicate or partial record. |
+| Unsupported letter claim or excluded detail | Closed fact list, status-dependent wording, protected slots, traceability and final staff review. | Exclude an agency, dispute an outcome and add a future promise to a note. Output containing any prohibited claim must be blocked or discarded. |
+| Stale approval or leaked draft | Bind approvals to source and content revisions. Reauthorize on preview and export. | Edit facts, change access, expire or cancel. Old approval cannot be reused, browser back cannot retrieve stored content. |
+| Retained data or label leakage | Separate OS identities, storage and deletion ledger. Exclude pilot files from backups and swap/crash collection where practical. | Terminate a job, restart, try reading answer keys as worker and inspect scratch after deadline. Deny access, remove artifacts and alert on failed removal. |
+| Invalid alignment or misleading blanks | Verify geometry and quality independently of OCR. Never equate missing pixels with absent writing. | Cover an edge or swap pages. Require recapture or manual entry. No generated blank profile. |
+
+## Before any production proposal
+
+Obtain owner and qualified privacy, records and security review for lawful authority, collection notices, consent, retention schedules, disclosure, access requests, breach response and vendor terms. Define managed devices, dedicated service identities, encrypted transport and storage, key custody, recovery and verified backup expiry, access recertification, update provenance, incident drills and independent testing. Deleting a file alone does not prove erasure from backups or hardware. Volunteer handwriting can identify a writer even with fictional content. Participation must be optional and unrelated to staff performance.
+
+Design references include the OWASP guidance on [file handling](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html), [logging exclusions](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html) and [indirect prompt injection](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html). These inform proposed tests and do not certify the prototype.

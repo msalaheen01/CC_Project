@@ -1,0 +1,354 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Local intake review proposal v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "template",
+    "job_id",
+    "status",
+    "fields"
+  ],
+  "properties": {
+    "contract": {
+      "const": "extraction/1.0"
+    },
+    "template": {
+      "const": "fictional-intake/1.0"
+    },
+    "job_id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{32}$"
+    },
+    "status": {
+      "const": "review_required"
+    },
+    "fields": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intake_date",
+        "staff_member",
+        "first_name",
+        "last_name",
+        "telephone",
+        "email",
+        "street_address",
+        "apartment",
+        "city_state",
+        "zip_code",
+        "preferred_language",
+        "contact_preference",
+        "issue_description",
+        "requested_assistance",
+        "agency_reference",
+        "staff_initials",
+        "category_housing",
+        "category_benefits",
+        "category_public_safety",
+        "category_transportation",
+        "category_sanitation",
+        "category_other"
+      ],
+      "properties": {
+        "intake_date": {
+          "$ref": "#/$defs/field"
+        },
+        "staff_member": {
+          "$ref": "#/$defs/field"
+        },
+        "first_name": {
+          "$ref": "#/$defs/field"
+        },
+        "last_name": {
+          "$ref": "#/$defs/field"
+        },
+        "telephone": {
+          "$ref": "#/$defs/field"
+        },
+        "email": {
+          "$ref": "#/$defs/field"
+        },
+        "street_address": {
+          "$ref": "#/$defs/field"
+        },
+        "apartment": {
+          "$ref": "#/$defs/field"
+        },
+        "city_state": {
+          "$ref": "#/$defs/field"
+        },
+        "zip_code": {
+          "$ref": "#/$defs/field"
+        },
+        "preferred_language": {
+          "$ref": "#/$defs/field"
+        },
+        "contact_preference": {
+          "$ref": "#/$defs/field"
+        },
+        "issue_description": {
+          "$ref": "#/$defs/field"
+        },
+        "requested_assistance": {
+          "$ref": "#/$defs/field"
+        },
+        "agency_reference": {
+          "$ref": "#/$defs/field"
+        },
+        "staff_initials": {
+          "$ref": "#/$defs/field"
+        },
+        "category_housing": {
+          "$ref": "#/$defs/mark"
+        },
+        "category_benefits": {
+          "$ref": "#/$defs/mark"
+        },
+        "category_public_safety": {
+          "$ref": "#/$defs/mark"
+        },
+        "category_transportation": {
+          "$ref": "#/$defs/mark"
+        },
+        "category_sanitation": {
+          "$ref": "#/$defs/mark"
+        },
+        "category_other": {
+          "$ref": "#/$defs/mark"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "region": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "page",
+        "box"
+      ],
+      "properties": {
+        "page": {
+          "const": 1
+        },
+        "box": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "prefixItems": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 612
+            },
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 792
+            },
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 612
+            },
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 792
+            }
+          ]
+        }
+      }
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "exact_text",
+        "normalized",
+        "region",
+        "method",
+        "engine",
+        "revision",
+        "errors"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "observed",
+            "missing",
+            "illegible",
+            "uncertain",
+            "unavailable"
+          ]
+        },
+        "exact_text": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "normalized": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "region": {
+          "$ref": "#/$defs/region"
+        },
+        "method": {
+          "enum": [
+            "manual",
+            "template_mark",
+            "ocr",
+            "htr",
+            "vlm",
+            "hybrid",
+            "none"
+          ]
+        },
+        "engine": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "errors": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "bad_format",
+              "out_of_range",
+              "ambiguous",
+              "crossed_out",
+              "clipped",
+              "unsupported_script",
+              "required_missing",
+              "method_failure",
+              "conflict",
+              "quality",
+              "overflow",
+              "alignment"
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "observed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "exact_text": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "normalized": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "missing",
+                  "illegible",
+                  "unavailable"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "exact_text": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "unavailable",
+                  "uncertain",
+                  "illegible"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "errors": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "errors": {
+                "minItems": 1
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "normalized": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "mark": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/field"
+        },
+        {
+          "properties": {
+            "exact_text": {
+              "enum": [
+                "marked",
+                "clear",
+                null
+              ]
+            },
+            "normalized": {
+              "enum": [
+                "selected",
+                "unselected",
+                null
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

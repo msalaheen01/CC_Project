@@ -1,0 +1,105 @@
+.tkl,
+.tkl fieldset {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tkl fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.tkl label {
+  display: grid;
+  gap: 5px;
+  margin: 10px 0;
+  min-width: 0;
+}
+.tkl .check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.tkgrid,
+.tkcounts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr));
+  gap: 0 16px;
+}
+.tkcounts {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+.tkcounts div {
+  background: #eef5f5;
+  padding: 14px;
+  border-radius: 8px;
+}
+.tkcounts strong {
+  display: block;
+  font-size: 24px;
+  color: #154555;
+}
+.tkrow,
+.tkmodule {
+  border-top: 1px solid #dce5ea;
+  padding: 10px 0;
+}
+.tkrow,
+.tkmodule {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.tkrow small {
+  margin-left: auto;
+}
+.tkmodule label {
+  flex: 0 1 210px;
+}
+.tkmodule textarea {
+  flex: 1 1 250px;
+  min-height: 3em;
+}
+.tkpaper {
+  background: white;
+  border: 1px solid #ced9de;
+  padding: clamp(15px, 5vw, 54px);
+  margin: 22px auto;
+  max-width: 740px;
+  box-shadow: 0 5px 16px #22374b0d;
+}
+.tkpaper p {
+  font:
+    17px/1.45 'Times New Roman',
+    serif;
+  white-space: pre-wrap;
+  color: #182838;
+}
+.tkscroll {
+  overflow: auto;
+  margin-top: 18px;
+}
+.tkscroll table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.tkscroll td,
+.tkscroll th {
+  text-align: left;
+  padding: 10px;
+  border-bottom: 1px solid #dce5ea;
+}
+#tkeditor {
+  scroll-margin-top: 80px;
+}
+.tkl textarea {
+  min-height: 0;
+}
+.tkl .actions {
+  margin: 16px 0;
+  flex-wrap: wrap;
+}

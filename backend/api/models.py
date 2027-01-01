@@ -50,3 +50,26 @@ class Conversion(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["post", "kind"], name="single_message_action")]
+
+
+class Letter(models.Model):
+    case = models.ForeignKey(Case, models.PROTECT, related_name="letters")
+    author = models.ForeignKey("auth.User", models.PROTECT)
+    created = models.DateTimeField(auto_now_add=True)
+    modified = models.DateTimeField(auto_now=True)
+    first_final = models.DateTimeField(null=True)
+    state = models.CharField(max_length=24, default="Draft")
+    review = models.CharField(max_length=24, default="Optional")
+    version = models.PositiveIntegerField(default=1)
+    serial = models.PositiveIntegerField(default=0)
+    content = models.JSONField()
+
+
+class LetterEvent(models.Model):
+    letter = models.ForeignKey(Letter, models.PROTECT, related_name="events")
+    actor = models.ForeignKey("auth.User", models.PROTECT)
+    at = models.DateTimeField(auto_now_add=True)
+    action = models.CharField(max_length=32)
+    comment = models.TextField(blank=True)
+    version = models.PositiveIntegerField()
+    snapshot = models.JSONField()

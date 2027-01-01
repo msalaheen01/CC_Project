@@ -1,0 +1,90 @@
+{
+  "intake_date": {
+    "state": "missing",
+    "exact_text": null
+  },
+  "staff_member": {
+    "state": "missing",
+    "exact_text": null
+  },
+  "first_name": {
+    "state": "missing",
+    "exact_text": null
+  },
+  "last_name": {
+    "state": "missing",
+    "exact_text": null
+  },
+  "telephone": {
+    "state": "missing",
+    "exact_text": null
+  },
+  "email": {
+    "state": "missing",
+    "exact_text": null
+  },
+  "street_address": {
+    "state": "missing",
+    "exact_text": null
+  },
+  "apartment": {
+    "state": "missing",
+    "exact_text": null
+  },
+  "city_state": {
+    "state": "missing",
+    "exact_text": null
+  },
+  "zip_code": {
+    "state": "missing",
+    "exact_text": null
+  },
+  "preferred_language": {
+    "state": "missing",
+    "exact_text": null
+  },
+  "contact_preference": {
+    "state": "missing",
+    "exact_text": null
+  },
+  "issue_description": {
+    "state": "missing",
+    "exact_text": null
+  },
+  "requested_assistance": {
+    "state": "missing",
+    "exact_text": null
+  },
+  "agency_reference": {
+    "state": "missing",
+    "exact_text": null
+  },
+  "staff_initials": {
+    "state": "missing",
+    "exact_text": null
+  },
+  "category_housing": {
+    "state": "missing",
+    "exact_text": null
+  },
+  "category_benefits": {
+    "state": "missing",
+    "exact_text": null
+  },
+  "category_public_safety": {
+    "state": "missing",
+    "exact_text": null
+  },
+  "category_transportation": {
+    "state": "missing",
+    "exact_text": null
+  },
+  "category_sanitation": {
+    "state": "missing",
+    "exact_text": null
+  },
+  "category_other": {
+    "state": "missing",
+    "exact_text": null
+  }
+}

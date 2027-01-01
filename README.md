@@ -258,3 +258,11 @@ on a temporary port. It creates a temporary SQLite test database.
 ```powershell
 .\backend\.venv\Scripts\python.exe backend\manage.py test browser_check --settings=config.browser_settings
 ```
+
+## Phase 6B
+
+See the [fictional intake benchmark](docs/phase-6b/README.md) and [cloud API decision](docs/phase-6b/decision.md). External processing defaults off. The local application requires no API key.
+
+## Phase 6D
+
+Open **Thank-You Letters** inside a case or **TKL Log** in the sidebar. Follow the [setup and acceptance walkthrough](docs/phase-6d/README.md) to install the Word dependency, migrate and load five fictional examples. See the [verification report](docs/phase-6d/verification.md).

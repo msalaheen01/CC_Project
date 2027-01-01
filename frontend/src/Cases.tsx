@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Workflow } from './Workflow'
+import { CaseLetters } from './Letters'
 import { CaseMessages } from './Messages'
 import type { Dependency } from './workflowTypes'
 import type { Activity, Case, Context, Event, Ownership, Page, Person, Ref } from './types'
@@ -476,6 +477,7 @@ export function Workspace({ id, user, catalog }: Context & { id: string }) {
               {c.issue_location ? ' · ' + c.issue_location : ''}
             </small>
           </section>
+          <CaseLetters id={id} closed={c.status === 'closed'} />
           <Workflow record={c} catalog={catalog} user={user} />
           {user.staff && <CaseMessages id={id} staff={catalog.staff} />}
           <section className="panel pad">
