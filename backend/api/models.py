@@ -90,3 +90,14 @@ class Finding(models.Model):
     revision = models.PositiveIntegerField(default=1)
     snapshot = models.JSONField(default=dict)
     fingerprint = models.CharField(max_length=64)
+
+
+class CommunityMark(models.Model):
+    # Personal decisions apply only to the exact authorized group fingerprint.
+    user = models.ForeignKey("auth.User", models.CASCADE)
+    signature = models.CharField(max_length=64)
+    state = models.CharField(max_length=16, default="new")
+    excluded = models.JSONField(default=list)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "signature"], name="personal_community_mark")]

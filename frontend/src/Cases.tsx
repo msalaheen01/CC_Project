@@ -80,6 +80,26 @@ function StaffSelect({ staff, current, me }: { staff: Ref[]; current?: number | 
   )
 }
 
+function CommunityFields({record}: {record?: Case}) {
+  return <>
+    <p>Optional community context. Enter only documented relationships.</p>
+    <div className="grid">
+      <label>Housing development or property group
+        <input name="development" maxLength={160} defaultValue={record?.development}/>
+      </label>
+      <label>Property management organization
+        <input name="management" maxLength={160} defaultValue={record?.management}/>
+      </label>
+      <label>Health or safety concern
+        <select name="safety_concern" defaultValue={String(record?.safety_concern ?? false)}>
+          <option value="false">None recorded</option>
+          <option value="true">Concern reported</option>
+        </select>
+      </label>
+    </div>
+  </>
+}
+
 export function Intake({ catalog, user }: Context) {
   const [selected, choose] = useState(location.hash.split('/')[2] || '')
   const [links, setLinks] = useState<Record<string, string>>({})
@@ -150,6 +170,7 @@ export function Intake({ catalog, user }: Context) {
             Issue location (optional)
             <input name="issue_location" />
           </label>
+          <CommunityFields/>
         </section>
         <section className="panel pad">
           <h2>Agency involvement</h2>
@@ -392,7 +413,7 @@ export function Workspace({ id, user, catalog }: Context & { id: string }) {
               {notice}
             </p>
           )}
-          {action && action !== 'activity' && (
+          {action && action !== 'activity' && action !== 'context' && (
             <section className="panel pad" key={action}>
               <h2>{label(action)} case</h2>
               <Form
@@ -479,6 +500,23 @@ export function Workspace({ id, user, catalog }: Context & { id: string }) {
               Opened {stamp(c.opened_at)}
               {c.issue_location ? ' · ' + c.issue_location : ''}
             </small>
+          </section>
+          <section className="panel pad">
+            <div className="bar">
+              <h2>Community context</h2>
+              <button onClick={()=>set('context')}>Edit context</button>
+            </div>
+            {action === 'context' ? <Form submit="Save context" cancel={cancel} save={async fields=>{
+              if (!confirmLetterExit()) return
+              await api(url,fields,'PATCH')
+              cancel()
+              notify('Community context updated.')
+              update(version+1)
+            }}>
+              <label>Issue location<input name="issue_location" defaultValue={c.issue_location} maxLength={255}/></label>
+              <CommunityFields record={c}/>
+            </Form> : <p>{[c.development, c.management, c.safety_concern && 'Health or safety concern reported']
+              .filter(Boolean).join(' / ') || 'No additional context recorded'}</p>}
           </section>
           <CaseLetters id={id} closed={c.status === 'closed'} />
           <Workflow record={c} catalog={catalog} user={user} />

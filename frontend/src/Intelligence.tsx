@@ -5,6 +5,11 @@ import { Breakdown, Findings } from './Findings'
 import './intelligence.css'
 
 type Search = Record<string, string>
+const filterNames: Search = {
+  staff: 'Assigned staff', start: 'Opened from', end: 'Opened through',
+  review: 'CARE review due', agency: 'Agency follow-up overdue', unresolved: 'Open or unresolved',
+  number: 'Case number', name: 'Constituent name', location: 'Location source',
+}
 type Hit = {
   id: number
   number: string
@@ -56,13 +61,13 @@ export default function Intelligence({
     try {
       const result = await api<{filters:Search}>('intelligence/question/', {question})
       explain('')
-      toggle(true)
+      toggle(false)
       run({...result.filters, question, mode:draft.mode ?? ''})
-    } catch(e) { explain(msg(e)) }
+    } catch(e) { explain(msg(e)); toggle(true) }
   }
   const [draft, edit] = useState(search)
   const [expanded, toggle] = useState(
-    Object.keys(search).some((k) => !['page', 'query', 'mode'].includes(k)),
+    Boolean(search.query || search.page) && !search.question,
   )
   const [reply, set] = useState<{ request: Search; data?: Page; error?: string }>()
   useEffect(() => {
@@ -84,6 +89,7 @@ export default function Intelligence({
   })
   function run(next: Search) {
     const values = Object.fromEntries(Object.entries(next).filter(([, v]) => v.trim()))
+    explain('')
     edit(values)
     submit(values)
   }
@@ -102,11 +108,32 @@ export default function Intelligence({
         <div className="discovery-search">
           <input id="ask" required maxLength={320} value={question} onChange={e=>ask(e.target.value)}
             placeholder="Show unresolved heating complaints from the last three months"/>
-          <button className="primary">Interpret question</button>
+          <select aria-label="Search method" {...field('mode')}>
+            <option value="">Keyword</option>
+            <option value="semantic">Semantic</option>
+            <option value="hybrid">Hybrid</option>
+          </select>
+          <button className="primary">Search</button>
         </div>
-        <small>Starts a new search. Check the topic and filters below. Exact category names select the recorded category.</small>
+        <div className="discovery-tools">
+          <button type="button" aria-expanded={expanded} onClick={() => toggle(!expanded)}>
+            {expanded ? 'Hide filters' : 'Edit topic and filters'}
+            {selected ? ' (' + selected + ')' : ''}
+          </button>
+          <button type="button" onClick={() => {ask(''); toggle(false); run({})}}>
+            Clear search
+          </button>
+          <small>
+            {draft.mode === 'semantic'
+              ? 'Similar meaning using a local model'
+              : draft.mode === 'hybrid'
+                ? 'Keyword and local similarity matches combined'
+                : 'Any matching term, strongest matches first'}
+          </small>
+        </div>
         {clarify && <p role="alert">{clarify} Previous results remain below.</p>}
       </form>
+      {expanded && (
       <form
         className="panel"
         onSubmit={(e) => {
@@ -123,32 +150,10 @@ export default function Intelligence({
             placeholder="Try “broken street lights” or “heating outage”"
             {...field('query')}
           />
-          <select aria-label="Search method" {...field('mode')}>
-            <option value="">Keyword</option>
-            <option value="semantic">Semantic</option>
-            <option value="hybrid">Hybrid</option>
-          </select>
           <button type="submit" className="primary">
-            Search cases
+            Apply filters
           </button>
         </div>
-        <div className="discovery-tools">
-          <button type="button" aria-expanded={expanded} onClick={() => toggle(!expanded)}>
-            {expanded ? 'Hide filters' : 'Filters'}
-            {selected ? ' (' + selected + ')' : ''}
-          </button>
-          <button type="button" onClick={() => {ask(''); explain(''); run({})}}>
-            Clear search
-          </button>
-          <small>
-            {draft.mode === 'semantic'
-              ? 'Similar meaning using a local model'
-              : draft.mode === 'hybrid'
-                ? 'Keyword and local similarity matches combined'
-                : 'Any matching term, strongest matches first'}
-          </small>
-        </div>
-        {expanded && (
           <div className="discovery-filters">
             <label>
               Constituent name
@@ -204,8 +209,8 @@ export default function Intelligence({
               <input type="date" {...field('end')} />
             </label>
           </div>
-        )}
       </form>
+      )}
       {!current && <p role="status">Searching visible cases…</p>}
       {current?.error && (
         <p role="alert">
@@ -215,25 +220,31 @@ export default function Intelligence({
       {data && (
         <>
           {data.warning && <p role="alert">{data.warning}</p>}
-          <h2>Preliminary search results</h2>
+          <div className="discovery-heading">
+            <h2>Preliminary search results</h2>
+            <div className="discovery-tools">
+              <button onClick={() => submit({ ...search })}>Refresh results</button>
+              <button onClick={() => document.getElementById('matching-cases')?.focus()}>View cases</button>
+            </div>
+          </div>
           {search.question && <p>Original question / {search.question}</p>}
           <div className="discovery-line">
             {Object.entries(search).filter(([k])=>!['question','mode','page','query'].includes(k)).map(([k,v])=>
               <span className="discovery-hit" key={k}>
-                {k==='address' ? (search.location==='residence'?'Residence':'Issue location') : label(k)} / {
+                {k==='address' ? (search.location==='residence'?'Residence':'Issue location') : filterNames[k] ?? label(k)} / {
                   k==='staff' ? (v==='0'?'Unassigned':data.staff[v]??v) :
                   k==='category' ? data.categories[v]??v :
                   ['review','agency','unresolved'].includes(k) ? 'Yes' : v}
               </span>)}
           </div>
           <div className="discovery-heading">
-            <h2>
+            <strong>
               {search.query
                 ? 'Matches for “' + search.query + '”'
                 : selected
                   ? 'Filtered cases'
                   : 'All visible cases'}
-            </h2>
+            </strong>
             <small>
               {search.query ? label(data.mode) + ' search' : 'Structured search'} / As of{' '}
               {new Date(data.at).toLocaleString()}
@@ -255,7 +266,11 @@ export default function Intelligence({
               'Similarity is a ranking signal, not a probability. Check the underlying records.'}
           </small>
           <Breakdown stats={data}/>
-          <Findings key={data.token} token={data.token} counters={counters} search={search}/>
+          <details>
+            <summary>Staff fact-finding and saved reviews</summary>
+            <Findings key={data.token} token={data.token} counters={counters} search={search}/>
+          </details>
+          <h2 id="matching-cases" tabIndex={-1}>Underlying cases</h2>
           <div className="panel discovery-list">
             {!data.rows.length && (
               <p role="status">No matching cases. Try a shorter phrase or clear a filter.</p>

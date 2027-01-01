@@ -21,6 +21,8 @@ class BrowserCheck(LiveServerTestCase):
 
     def test_office_workflows(self):
         call_command("seed_cases")
+        if os.environ.get("COMMUNITY_DEMO"):
+            call_command("seed_community")
         sample = Case.objects.get(case_number="DEMO-002")
         for index in range(24):
             create_case(Case(

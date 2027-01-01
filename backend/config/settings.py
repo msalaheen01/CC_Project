@@ -158,3 +158,9 @@ try:
     TKL_REQUESTS_PER_MINUTE = int(os.getenv("TKL_REQUESTS_PER_MINUTE", "6"))
 except ValueError:
     TKL_REQUESTS_PER_MINUTE = 0
+
+# Prototype assumptions for Community Issues only. Independent of CARE.
+COMMUNITY_SIMILARITY = 0.50
+COMMUNITY_CONCENTRATION = 3
+COMMUNITY_SURGE_MIN = 4
+COMMUNITY_SURGE_DELTA = 3

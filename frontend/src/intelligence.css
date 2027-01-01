@@ -132,3 +132,13 @@
 .finding fieldset label { margin:12px 0; }
 .finding .discovery-tools { align-items:end; margin-bottom:12px; }
 .finding label, .finding select { max-width:100%; }
+
+/* Keep review actions in flow inside the disclosure, outside account-menu styling. */
+.discovery details .finding button {
+  position: static;
+  width: auto;
+  box-shadow: none;
+  z-index: auto;
+}
+.discovery > details > summary::before { content: '+ '; }
+.discovery > details[open] > summary::before { content: '\2212 '; }

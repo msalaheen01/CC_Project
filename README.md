@@ -282,3 +282,7 @@ Use the [simplified TKL walkthrough and screenshots](docs/phase-6e1/README.md) f
 ## Phase 7B
 
 Run the normal Django migration step to create the fact-finding report table. Open Case Intelligence for editable question filters, preliminary breakdowns and staff reviews. The [decision report, screenshots, acceptance walkthrough and benchmark](docs/phase-7b/README.md) cover setup, privacy, definitions and limitations.
+
+## Phase 7C
+
+Run the normal Django migration step before opening Community Issues. Choose a reporting month and select Analyze Community Issues to generate the internal Monthly Community Brief using existing local MiniLM assets when installed. Analysis runs only on request. See the [decision report, optional fictional demo command, thresholds and walkthrough](docs/phase-7c/README.md).

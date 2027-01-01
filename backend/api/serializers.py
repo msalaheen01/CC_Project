@@ -128,7 +128,7 @@ class Case(Record):
     class Meta:
         model = m.Case
         fields = ("id", "case_number", "primary_constituent", "category", "title", "description",
-                  "issue_location", "priority", "status", "opened_at", "closed_at", "updated_at",
+                  "issue_location", "development", "management", "safety_concern", "priority", "status", "opened_at", "closed_at", "updated_at",
                   "agencies", "owner", "assignment", "links")
         read_only_fields = ("status", "opened_at", "closed_at")
 

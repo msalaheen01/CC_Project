@@ -54,7 +54,13 @@ def interpret(question, today, staff, categories):
     """Consume a small grammar. Residual topics must be simple noun phrases."""
     text = " ".join(question.lower().strip(" ?.").split())
     if not text or re.search(r"\b(?:nearby|recently|recent|yesterday|today|tomorrow|last year|this year|last week|this week|except|excluding|priority|urgent|within|more than|less than|instead of|not|without|either|or)\b", text):
-        raise ValidationError("Please specify a single topic and exact supported filters.")
+        if re.search(r"\b(recent|recently|yesterday|today|tomorrow|last year|this year|last week|this week)\b", text):
+            raise ValidationError("Which dates do you mean? Set Opened from and Opened through below, "
+                                  "or ask for the last three months.")
+        if "nearby" in text:
+            raise ValidationError("Which building? Enter its exact name or address under Building or address.")
+        raise ValidationError("Try one topic at a time, such as 'Show heating complaints'. "
+                              "Use the filters below for supported conditions.")
     result = {}
 
     def take(pattern):
@@ -67,7 +73,7 @@ def interpret(question, today, staff, categories):
     def resolve(values, name, kind):
         hits = [k for k, v in values.items() if v.lower() == name.strip()]
         if len(hits) != 1:
-            raise ValidationError(f"Choose a specific {kind} in Filters.")
+            raise ValidationError(f"Which {kind} do you mean? Choose a single match from the filters below.")
         return hits[0]
 
     take(r"^(?:how many|count|show(?: me)?|find|monthly (?:volume|trend)s?(?: of| for)?|"
@@ -122,7 +128,7 @@ def interpret(question, today, staff, categories):
                              r"open|closed|new|unresolved|resolved|assigned|neglected|overdue|excluding|"
                              r"my|our|here|there|most|which|how|when|where|why|urgent|priority|more|less|"
                              r"days?|months?|years?|weeks?|than|all|those|them|that|these)\b", topic)):
-            raise ValidationError("Please clarify the topic, exact dates or other constraints using Filters.")
+            raise ValidationError("Try a short topic such as 'heating' and select the dates, status or location below.")
         result["query"] = topic
     if not result and not re.search(r"\b(cases?|reports?|complaints?)\b", question.lower()):
         raise ValidationError("Specify a topic or ask for cases.")

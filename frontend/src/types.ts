@@ -58,6 +58,9 @@ export interface Case {
   status: string
   priority: string
   issue_location: string
+  development: string
+  management: string
+  safety_concern: boolean
   opened_at: string
   owner: number | null
   agencies: number[]

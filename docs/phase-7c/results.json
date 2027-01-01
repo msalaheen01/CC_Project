@@ -1,0 +1,193 @@
+{
+  "structured": {
+    "found": 5,
+    "missed": 0,
+    "false": 0,
+    "duplicates": 0,
+    "relevant": 18,
+    "irrelevant": 5,
+    "missed_members": 0,
+    "correct_signals": 13,
+    "extra_signals": 2,
+    "missed_signals": 0,
+    "hidden_record_influence": false,
+    "ms": [
+      13.51,
+      13.45,
+      13.2,
+      13.17
+    ],
+    "groups": [
+      {
+        "members": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          8,
+          9,
+          28
+        ],
+        "signals": [
+          "increase",
+          "concentration",
+          "safety",
+          "persistent"
+        ],
+        "context": "Larkspur Gardens",
+        "match": "Heating across Larkspur Gardens"
+      },
+      {
+        "members": [
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "signals": [
+          "increase",
+          "concentration",
+          "new"
+        ],
+        "context": "Kite Court",
+        "match": "Sanitation at Kite Court"
+      },
+      {
+        "members": [
+          18,
+          19,
+          20,
+          29
+        ],
+        "signals": [
+          "increase",
+          "concentration",
+          "new"
+        ],
+        "context": "Fictional Oriel Benefits",
+        "match": "Benefit processing delays"
+      },
+      {
+        "members": [
+          15,
+          16,
+          17
+        ],
+        "signals": [
+          "concentration",
+          "agency",
+          "new"
+        ],
+        "context": "Fictional Wren Lighting",
+        "match": "Streetlights with outstanding inquiries"
+      },
+      {
+        "members": [
+          30,
+          31,
+          32
+        ],
+        "signals": [
+          "concentration",
+          "new"
+        ],
+        "context": "Finch Reading Room",
+        "match": "Library access interruptions"
+      }
+    ]
+  },
+  "semantic": {
+    "found": 5,
+    "missed": 0,
+    "false": 0,
+    "duplicates": 0,
+    "relevant": 18,
+    "irrelevant": 0,
+    "missed_members": 0,
+    "correct_signals": 13,
+    "extra_signals": 0,
+    "missed_signals": 0,
+    "hidden_record_influence": false,
+    "ms": [
+      359.93,
+      12.53,
+      12.41,
+      12.46
+    ],
+    "groups": [
+      {
+        "members": [
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "signals": [
+          "increase",
+          "concentration",
+          "new"
+        ],
+        "context": "Kite Court",
+        "match": "Sanitation at Kite Court"
+      },
+      {
+        "members": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "signals": [
+          "concentration",
+          "safety",
+          "persistent"
+        ],
+        "context": "Larkspur Gardens",
+        "match": "Heating across Larkspur Gardens"
+      },
+      {
+        "members": [
+          15,
+          16,
+          17
+        ],
+        "signals": [
+          "concentration",
+          "agency",
+          "new"
+        ],
+        "context": "Fictional Wren Lighting",
+        "match": "Streetlights with outstanding inquiries"
+      },
+      {
+        "members": [
+          18,
+          19,
+          20
+        ],
+        "signals": [
+          "concentration",
+          "new"
+        ],
+        "context": "Fictional Oriel Benefits",
+        "match": "Benefit processing delays"
+      },
+      {
+        "members": [
+          30,
+          31,
+          32
+        ],
+        "signals": [
+          "concentration",
+          "new"
+        ],
+        "context": "Finch Reading Room",
+        "match": "Library access interruptions"
+      }
+    ]
+  }
+}

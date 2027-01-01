@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import Mail from './Mail'
 import Intelligence from './Intelligence'
+import Community from './Community'
 import { LetterLog } from './Letters'
 import { confirmLetterExit } from './letterNavigation'
 import Messages, { MessageCount } from './Messages'
@@ -20,6 +21,7 @@ const icons = {
   Dashboard: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   Cases: 'M2 7V5h8l2 3h10v12H2z M2 11h20',
   Intelligence: 'M16 16l6 6 M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M6 12v-2 M10 12V6 M14 12V8',
+  Community: 'M3 21V8l6-4v17m0-10 6-4 6 4v10M1 21h22M5 12h1m-1 4h1m7-2h4m-4 3h4',
   Letters: 'M5 2h10l4 4v16H5z M8 9h8M8 13h8M8 17h5',
   Mail: 'M2 5h20v14H2z M2 5l10 8 10-8',
   Messages: 'M3 4h18v13H9l-6 4z M7 9h10 M7 13h6',
@@ -258,7 +260,7 @@ export default function App() {
                 >
                   <path d={icons[title]} />
                 </svg>
-                {title === 'Letters' ? 'TKL Log' : title === 'Intelligence' ? 'Case Intelligence' : title}
+                {title === 'Letters' ? 'TKL Log' : title === 'Intelligence' ? 'Case Intelligence' : title === 'Community' ? 'Community Issues' : title}
                 {title === 'Messages' && user.staff && <MessageCount key={user.staff} path={path} />}
               </a>
             ))}
@@ -307,7 +309,7 @@ export default function App() {
         </header>
         <main key={[user.name, user.role, user.staff].join(':')}>
           {notice && <ErrorBox text={notice} />}
-          {area === 'intelligence' ? (
+          {area === 'community' ? <Community/> : area === 'intelligence' ? (
             <Intelligence search={search} submit={setSearch} />
           ) : area === 'lab' && user.lab ? (
             <Evaluation />

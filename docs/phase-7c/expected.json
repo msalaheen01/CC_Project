@@ -1,0 +1,21 @@
+﻿{
+  "scope": "Fictional liaison, January 2026, record 27 inaccessible",
+  "groups": [
+    {"name":"Heating across Larkspur Gardens","members":[1,2,3,4],"signals":["concentration","persistent","safety"]},
+    {"name":"Sanitation at Kite Court","members":[10,11,12,13,14],"signals":["concentration","increase","new"]},
+    {"name":"Streetlights with outstanding inquiries","members":[15,16,17],"signals":["concentration","agency","new"]},
+    {"name":"Benefit processing delays","members":[18,19,20],"signals":["concentration","new"]},
+    {"name":"Library access interruptions","members":[30,31,32],"signals":["concentration","new"]}
+  ],
+  "negative_controls": {
+    "5-7":"Negated heating and unrelated sites",
+    "8-9":"Other repairs under the same management",
+    "21-22":"Two reports without special indicators",
+    "23-25":"Duplicate or near-duplicate reports at one site on the same day",
+    "26":"Recorded resolved closure",
+    "27":"Unauthorized related case",
+    "28":"Multi-issue record with no common cause established",
+    "29":"Unrelated request at the same agency"
+  },
+  "matching":"One-to-one by greatest overlap covering at least half the expected group and at least half the proposed group. Extra overlapping candidates count as duplicates. Compare flags and members separately."
+}
