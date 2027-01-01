@@ -278,3 +278,7 @@ Use the [simplified TKL walkthrough and screenshots](docs/phase-6e1/README.md) f
 ## Phase 7A
 
 [Case Intelligence](docs/phase-7a/README.md) provides structured filters, keyword search and optional offline semantic and hybrid retrieval. Keyword search remains the default. Follow the [local installation guide and held-out report](docs/phase-7a/semantic-report.md) for MiniLM. No model is downloaded when running the app.
+
+## Phase 7B
+
+Run the normal Django migration step to create the fact-finding report table. Open Case Intelligence for editable question filters, preliminary breakdowns and staff reviews. The [decision report, screenshots, acceptance walkthrough and benchmark](docs/phase-7b/README.md) cover setup, privacy, definitions and limitations.

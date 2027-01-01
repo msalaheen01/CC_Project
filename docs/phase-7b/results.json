@@ -1,0 +1,1639 @@
+{
+  "clarified": [
+    "Recent noise complaints",
+    "Cases at that building",
+    "Mold or trash cases",
+    "Issues assigned to Jones",
+    "Urgent leak complaints"
+  ],
+  "keyword": {
+    "summary": {
+      "precision": 0.8138888888888889,
+      "recall": 0.7424603174603175,
+      "median_ms": 13.875,
+      "max_ms": 45.07,
+      "inspected": 49,
+      "added": 15,
+      "removed": 7,
+      "exact": 52,
+      "mae": 0.3472222222222222
+    },
+    "runs": [
+      {
+        "question": "How many leak complaints at 12 Reed Road?",
+        "filters": {
+          "address": "12 reed road",
+          "query": "leak"
+        },
+        "expected": [
+          1,
+          5
+        ],
+        "found": [
+          1,
+          5
+        ],
+        "ms": 14.4,
+        "precision": 1.0,
+        "recall": 1.0,
+        "exact": 6,
+        "error": 0,
+        "removed": 0,
+        "added": [],
+        "counts": {
+          "total": 2,
+          "closed": 1,
+          "unresolved": 2,
+          "resolved": 0,
+          "agency": 0,
+          "review": 1
+        },
+        "reviewed": {
+          "total": 2,
+          "closed": 1,
+          "unresolved": 2,
+          "resolved": 0,
+          "agency": 0,
+          "review": 1
+        }
+      },
+      {
+        "question": "Show leak complaints",
+        "filters": {
+          "query": "leak"
+        },
+        "expected": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8
+        ],
+        "found": [
+          1,
+          2,
+          3,
+          5,
+          7
+        ],
+        "ms": 13.3,
+        "precision": 0.6,
+        "recall": 0.5,
+        "exact": 2,
+        "error": 4,
+        "removed": 2,
+        "added": [
+          4,
+          6,
+          8
+        ],
+        "counts": {
+          "total": 5,
+          "closed": 1,
+          "unresolved": 5,
+          "resolved": 0,
+          "agency": 0,
+          "review": 4
+        },
+        "reviewed": {
+          "total": 6,
+          "closed": 1,
+          "unresolved": 6,
+          "resolved": 0,
+          "agency": 1,
+          "review": 5
+        }
+      },
+      {
+        "question": "Which buildings have the most mold complaints?",
+        "filters": {
+          "query": "mold"
+        },
+        "expected": [
+          5,
+          9,
+          10,
+          12,
+          13,
+          14,
+          16
+        ],
+        "found": [
+          5,
+          9,
+          10,
+          11,
+          13,
+          14
+        ],
+        "ms": 13.43,
+        "precision": 0.8333333333333334,
+        "recall": 0.7142857142857143,
+        "exact": 2,
+        "error": 4,
+        "removed": 1,
+        "added": [
+          12,
+          16
+        ],
+        "counts": {
+          "total": 6,
+          "closed": 2,
+          "unresolved": 5,
+          "resolved": 1,
+          "agency": 0,
+          "review": 4
+        },
+        "reviewed": {
+          "total": 7,
+          "closed": 2,
+          "unresolved": 6,
+          "resolved": 1,
+          "agency": 1,
+          "review": 5
+        }
+      },
+      {
+        "question": "Monthly trends for trash cases",
+        "filters": {
+          "query": "trash"
+        },
+        "expected": [
+          17,
+          18,
+          20,
+          21,
+          22,
+          23,
+          24
+        ],
+        "found": [
+          17,
+          18,
+          19,
+          21,
+          23,
+          24
+        ],
+        "ms": 13.69,
+        "precision": 0.8333333333333334,
+        "recall": 0.7142857142857143,
+        "exact": 3,
+        "error": 3,
+        "removed": 1,
+        "added": [
+          20,
+          22
+        ],
+        "counts": {
+          "total": 6,
+          "closed": 0,
+          "unresolved": 6,
+          "resolved": 0,
+          "agency": 2,
+          "review": 6
+        },
+        "reviewed": {
+          "total": 7,
+          "closed": 1,
+          "unresolved": 6,
+          "resolved": 1,
+          "agency": 2,
+          "review": 6
+        }
+      },
+      {
+        "question": "Show noise cases by building",
+        "filters": {
+          "query": "noise"
+        },
+        "expected": [
+          25,
+          26,
+          28,
+          29,
+          30,
+          32
+        ],
+        "found": [
+          25,
+          26,
+          27,
+          29,
+          30,
+          31
+        ],
+        "ms": 15.73,
+        "precision": 0.6666666666666666,
+        "recall": 0.6666666666666666,
+        "exact": 6,
+        "error": 0,
+        "removed": 2,
+        "added": [
+          28,
+          32
+        ],
+        "counts": {
+          "total": 6,
+          "closed": 2,
+          "unresolved": 5,
+          "resolved": 1,
+          "agency": 0,
+          "review": 4
+        },
+        "reviewed": {
+          "total": 6,
+          "closed": 2,
+          "unresolved": 5,
+          "resolved": 1,
+          "agency": 0,
+          "review": 4
+        }
+      },
+      {
+        "question": "Count pest complaints",
+        "filters": {
+          "query": "pest"
+        },
+        "expected": [
+          13,
+          21,
+          33,
+          34,
+          36,
+          37,
+          38
+        ],
+        "found": [
+          34,
+          13,
+          38,
+          35,
+          33,
+          21
+        ],
+        "ms": 14.06,
+        "precision": 0.8333333333333334,
+        "recall": 0.7142857142857143,
+        "exact": 3,
+        "error": 3,
+        "removed": 1,
+        "added": [
+          36,
+          37
+        ],
+        "counts": {
+          "total": 6,
+          "closed": 1,
+          "unresolved": 6,
+          "resolved": 0,
+          "agency": 0,
+          "review": 2
+        },
+        "reviewed": {
+          "total": 7,
+          "closed": 0,
+          "unresolved": 7,
+          "resolved": 0,
+          "agency": 0,
+          "review": 2
+        }
+      },
+      {
+        "question": "Show closed noise cases",
+        "filters": {
+          "status": "closed",
+          "query": "noise"
+        },
+        "expected": [
+          25,
+          30
+        ],
+        "found": [
+          25,
+          30
+        ],
+        "ms": 11.79,
+        "precision": 1.0,
+        "recall": 1.0,
+        "exact": 6,
+        "error": 0,
+        "removed": 0,
+        "added": [],
+        "counts": {
+          "total": 2,
+          "closed": 2,
+          "unresolved": 1,
+          "resolved": 1,
+          "agency": 0,
+          "review": 0
+        },
+        "reviewed": {
+          "total": 2,
+          "closed": 2,
+          "unresolved": 1,
+          "resolved": 1,
+          "agency": 0,
+          "review": 0
+        }
+      },
+      {
+        "question": "Show unresolved mold complaints at Cedar Court East",
+        "filters": {
+          "address": "cedar court east",
+          "unresolved": "1",
+          "query": "mold"
+        },
+        "expected": [
+          12,
+          16
+        ],
+        "found": [],
+        "ms": 14.98,
+        "precision": 0.0,
+        "recall": 0.0,
+        "exact": 2,
+        "error": 7,
+        "removed": 0,
+        "added": [
+          12,
+          16
+        ],
+        "counts": {
+          "total": 0,
+          "closed": 0,
+          "unresolved": 0,
+          "resolved": 0,
+          "agency": 0,
+          "review": 0
+        },
+        "reviewed": {
+          "total": 2,
+          "closed": 0,
+          "unresolved": 2,
+          "resolved": 0,
+          "agency": 1,
+          "review": 2
+        }
+      },
+      {
+        "question": "Show new pest cases from 2025-01-08 to 2025-01-12",
+        "filters": {
+          "start": "2025-01-08",
+          "end": "2025-01-12",
+          "status": "new",
+          "query": "pest"
+        },
+        "expected": [
+          33,
+          34,
+          36,
+          37,
+          38
+        ],
+        "found": [
+          34,
+          38,
+          33
+        ],
+        "ms": 13.63,
+        "precision": 1.0,
+        "recall": 0.6,
+        "exact": 4,
+        "error": 4,
+        "removed": 0,
+        "added": [
+          36,
+          37
+        ],
+        "counts": {
+          "total": 3,
+          "closed": 0,
+          "unresolved": 3,
+          "resolved": 0,
+          "agency": 0,
+          "review": 0
+        },
+        "reviewed": {
+          "total": 5,
+          "closed": 0,
+          "unresolved": 5,
+          "resolved": 0,
+          "agency": 0,
+          "review": 0
+        }
+      },
+      {
+        "question": "Count cases with overdue agency follow-ups",
+        "filters": {
+          "agency": "1"
+        },
+        "expected": [
+          6,
+          12,
+          18,
+          24
+        ],
+        "found": [
+          6,
+          12,
+          18,
+          24
+        ],
+        "ms": 15.63,
+        "precision": 1.0,
+        "recall": 1.0,
+        "exact": 6,
+        "error": 0,
+        "removed": 0,
+        "added": [],
+        "counts": {
+          "total": 4,
+          "closed": 0,
+          "unresolved": 4,
+          "resolved": 0,
+          "agency": 4,
+          "review": 4
+        },
+        "reviewed": {
+          "total": 4,
+          "closed": 0,
+          "unresolved": 4,
+          "resolved": 0,
+          "agency": 4,
+          "review": 4
+        }
+      },
+      {
+        "question": "Cases with neglected reviews at Cedar Court",
+        "filters": {
+          "review": "1",
+          "address": "cedar court"
+        },
+        "expected": [
+          3,
+          7,
+          11,
+          19,
+          23,
+          27,
+          31
+        ],
+        "found": [
+          3,
+          7,
+          11,
+          19,
+          23,
+          27,
+          31
+        ],
+        "ms": 45.07,
+        "precision": 1.0,
+        "recall": 1.0,
+        "exact": 6,
+        "error": 0,
+        "removed": 0,
+        "added": [],
+        "counts": {
+          "total": 7,
+          "closed": 0,
+          "unresolved": 7,
+          "resolved": 0,
+          "agency": 0,
+          "review": 7
+        },
+        "reviewed": {
+          "total": 7,
+          "closed": 0,
+          "unresolved": 7,
+          "resolved": 0,
+          "agency": 0,
+          "review": 7
+        }
+      },
+      {
+        "question": "Cases assigned to test_intel",
+        "filters": {
+          "staff": "1"
+        },
+        "expected": [
+          2,
+          7
+        ],
+        "found": [
+          2,
+          7
+        ],
+        "ms": 13.57,
+        "precision": 1.0,
+        "recall": 1.0,
+        "exact": 6,
+        "error": 0,
+        "removed": 0,
+        "added": [],
+        "counts": {
+          "total": 2,
+          "closed": 0,
+          "unresolved": 2,
+          "resolved": 0,
+          "agency": 0,
+          "review": 2
+        },
+        "reviewed": {
+          "total": 2,
+          "closed": 0,
+          "unresolved": 2,
+          "resolved": 0,
+          "agency": 0,
+          "review": 2
+        }
+      }
+    ]
+  },
+  "semantic": {
+    "summary": {
+      "precision": 0.9186507936507936,
+      "recall": 0.9603174603174603,
+      "median_ms": 18.32,
+      "max_ms": 276.77,
+      "inspected": 61,
+      "added": 3,
+      "removed": 7,
+      "exact": 63,
+      "mae": 0.16666666666666666
+    },
+    "runs": [
+      {
+        "question": "How many leak complaints at 12 Reed Road?",
+        "filters": {
+          "address": "12 reed road",
+          "query": "leak"
+        },
+        "expected": [
+          1,
+          5
+        ],
+        "found": [
+          5,
+          1
+        ],
+        "ms": 276.77,
+        "precision": 1.0,
+        "recall": 1.0,
+        "exact": 6,
+        "error": 0,
+        "removed": 0,
+        "added": [],
+        "counts": {
+          "total": 2,
+          "closed": 1,
+          "unresolved": 2,
+          "resolved": 0,
+          "agency": 0,
+          "review": 1
+        },
+        "reviewed": {
+          "total": 2,
+          "closed": 1,
+          "unresolved": 2,
+          "resolved": 0,
+          "agency": 0,
+          "review": 1
+        }
+      },
+      {
+        "question": "Show leak complaints",
+        "filters": {
+          "query": "leak"
+        },
+        "expected": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8
+        ],
+        "found": [
+          7,
+          6,
+          3,
+          5,
+          1,
+          2,
+          8,
+          4
+        ],
+        "ms": 54.92,
+        "precision": 0.75,
+        "recall": 1.0,
+        "exact": 3,
+        "error": 6,
+        "removed": 2,
+        "added": [],
+        "counts": {
+          "total": 8,
+          "closed": 1,
+          "unresolved": 8,
+          "resolved": 0,
+          "agency": 1,
+          "review": 7
+        },
+        "reviewed": {
+          "total": 6,
+          "closed": 1,
+          "unresolved": 6,
+          "resolved": 0,
+          "agency": 1,
+          "review": 5
+        }
+      },
+      {
+        "question": "Which buildings have the most mold complaints?",
+        "filters": {
+          "query": "mold"
+        },
+        "expected": [
+          5,
+          9,
+          10,
+          12,
+          13,
+          14,
+          16
+        ],
+        "found": [
+          11,
+          5,
+          10,
+          13,
+          9,
+          14,
+          12,
+          16
+        ],
+        "ms": 18.98,
+        "precision": 0.875,
+        "recall": 1.0,
+        "exact": 3,
+        "error": 3,
+        "removed": 1,
+        "added": [],
+        "counts": {
+          "total": 8,
+          "closed": 2,
+          "unresolved": 7,
+          "resolved": 1,
+          "agency": 1,
+          "review": 6
+        },
+        "reviewed": {
+          "total": 7,
+          "closed": 2,
+          "unresolved": 6,
+          "resolved": 1,
+          "agency": 1,
+          "review": 5
+        }
+      },
+      {
+        "question": "Monthly trends for trash cases",
+        "filters": {
+          "query": "trash"
+        },
+        "expected": [
+          17,
+          18,
+          20,
+          21,
+          22,
+          23,
+          24
+        ],
+        "found": [
+          21,
+          18,
+          19,
+          17,
+          23,
+          24,
+          20
+        ],
+        "ms": 19.5,
+        "precision": 0.8571428571428571,
+        "recall": 0.8571428571428571,
+        "exact": 6,
+        "error": 0,
+        "removed": 1,
+        "added": [
+          22
+        ],
+        "counts": {
+          "total": 7,
+          "closed": 1,
+          "unresolved": 6,
+          "resolved": 1,
+          "agency": 2,
+          "review": 6
+        },
+        "reviewed": {
+          "total": 7,
+          "closed": 1,
+          "unresolved": 6,
+          "resolved": 1,
+          "agency": 2,
+          "review": 6
+        }
+      },
+      {
+        "question": "Show noise cases by building",
+        "filters": {
+          "query": "noise"
+        },
+        "expected": [
+          25,
+          26,
+          28,
+          29,
+          30,
+          32
+        ],
+        "found": [
+          27,
+          30,
+          25,
+          31,
+          26,
+          29
+        ],
+        "ms": 17.66,
+        "precision": 0.6666666666666666,
+        "recall": 0.6666666666666666,
+        "exact": 6,
+        "error": 0,
+        "removed": 2,
+        "added": [
+          28,
+          32
+        ],
+        "counts": {
+          "total": 6,
+          "closed": 2,
+          "unresolved": 5,
+          "resolved": 1,
+          "agency": 0,
+          "review": 4
+        },
+        "reviewed": {
+          "total": 6,
+          "closed": 2,
+          "unresolved": 5,
+          "resolved": 1,
+          "agency": 0,
+          "review": 4
+        }
+      },
+      {
+        "question": "Count pest complaints",
+        "filters": {
+          "query": "pest"
+        },
+        "expected": [
+          13,
+          21,
+          33,
+          34,
+          36,
+          37,
+          38
+        ],
+        "found": [
+          34,
+          33,
+          13,
+          35,
+          21,
+          36,
+          38,
+          37
+        ],
+        "ms": 17.12,
+        "precision": 0.875,
+        "recall": 1.0,
+        "exact": 3,
+        "error": 3,
+        "removed": 1,
+        "added": [],
+        "counts": {
+          "total": 8,
+          "closed": 1,
+          "unresolved": 8,
+          "resolved": 0,
+          "agency": 0,
+          "review": 2
+        },
+        "reviewed": {
+          "total": 7,
+          "closed": 0,
+          "unresolved": 7,
+          "resolved": 0,
+          "agency": 0,
+          "review": 2
+        }
+      },
+      {
+        "question": "Show closed noise cases",
+        "filters": {
+          "status": "closed",
+          "query": "noise"
+        },
+        "expected": [
+          25,
+          30
+        ],
+        "found": [
+          30,
+          25
+        ],
+        "ms": 16.5,
+        "precision": 1.0,
+        "recall": 1.0,
+        "exact": 6,
+        "error": 0,
+        "removed": 0,
+        "added": [],
+        "counts": {
+          "total": 2,
+          "closed": 2,
+          "unresolved": 1,
+          "resolved": 1,
+          "agency": 0,
+          "review": 0
+        },
+        "reviewed": {
+          "total": 2,
+          "closed": 2,
+          "unresolved": 1,
+          "resolved": 1,
+          "agency": 0,
+          "review": 0
+        }
+      },
+      {
+        "question": "Show unresolved mold complaints at Cedar Court East",
+        "filters": {
+          "address": "cedar court east",
+          "unresolved": "1",
+          "query": "mold"
+        },
+        "expected": [
+          12,
+          16
+        ],
+        "found": [
+          12,
+          16
+        ],
+        "ms": 28.01,
+        "precision": 1.0,
+        "recall": 1.0,
+        "exact": 6,
+        "error": 0,
+        "removed": 0,
+        "added": [],
+        "counts": {
+          "total": 2,
+          "closed": 0,
+          "unresolved": 2,
+          "resolved": 0,
+          "agency": 1,
+          "review": 2
+        },
+        "reviewed": {
+          "total": 2,
+          "closed": 0,
+          "unresolved": 2,
+          "resolved": 0,
+          "agency": 1,
+          "review": 2
+        }
+      },
+      {
+        "question": "Show new pest cases from 2025-01-08 to 2025-01-12",
+        "filters": {
+          "start": "2025-01-08",
+          "end": "2025-01-12",
+          "status": "new",
+          "query": "pest"
+        },
+        "expected": [
+          33,
+          34,
+          36,
+          37,
+          38
+        ],
+        "found": [
+          34,
+          33,
+          36,
+          38,
+          37
+        ],
+        "ms": 24.22,
+        "precision": 1.0,
+        "recall": 1.0,
+        "exact": 6,
+        "error": 0,
+        "removed": 0,
+        "added": [],
+        "counts": {
+          "total": 5,
+          "closed": 0,
+          "unresolved": 5,
+          "resolved": 0,
+          "agency": 0,
+          "review": 0
+        },
+        "reviewed": {
+          "total": 5,
+          "closed": 0,
+          "unresolved": 5,
+          "resolved": 0,
+          "agency": 0,
+          "review": 0
+        }
+      },
+      {
+        "question": "Count cases with overdue agency follow-ups",
+        "filters": {
+          "agency": "1"
+        },
+        "expected": [
+          6,
+          12,
+          18,
+          24
+        ],
+        "found": [
+          6,
+          12,
+          18,
+          24
+        ],
+        "ms": 15.72,
+        "precision": 1.0,
+        "recall": 1.0,
+        "exact": 6,
+        "error": 0,
+        "removed": 0,
+        "added": [],
+        "counts": {
+          "total": 4,
+          "closed": 0,
+          "unresolved": 4,
+          "resolved": 0,
+          "agency": 4,
+          "review": 4
+        },
+        "reviewed": {
+          "total": 4,
+          "closed": 0,
+          "unresolved": 4,
+          "resolved": 0,
+          "agency": 4,
+          "review": 4
+        }
+      },
+      {
+        "question": "Cases with neglected reviews at Cedar Court",
+        "filters": {
+          "review": "1",
+          "address": "cedar court"
+        },
+        "expected": [
+          3,
+          7,
+          11,
+          19,
+          23,
+          27,
+          31
+        ],
+        "found": [
+          3,
+          7,
+          11,
+          19,
+          23,
+          27,
+          31
+        ],
+        "ms": 12.77,
+        "precision": 1.0,
+        "recall": 1.0,
+        "exact": 6,
+        "error": 0,
+        "removed": 0,
+        "added": [],
+        "counts": {
+          "total": 7,
+          "closed": 0,
+          "unresolved": 7,
+          "resolved": 0,
+          "agency": 0,
+          "review": 7
+        },
+        "reviewed": {
+          "total": 7,
+          "closed": 0,
+          "unresolved": 7,
+          "resolved": 0,
+          "agency": 0,
+          "review": 7
+        }
+      },
+      {
+        "question": "Cases assigned to test_intel",
+        "filters": {
+          "staff": "1"
+        },
+        "expected": [
+          2,
+          7
+        ],
+        "found": [
+          2,
+          7
+        ],
+        "ms": 11.42,
+        "precision": 1.0,
+        "recall": 1.0,
+        "exact": 6,
+        "error": 0,
+        "removed": 0,
+        "added": [],
+        "counts": {
+          "total": 2,
+          "closed": 0,
+          "unresolved": 2,
+          "resolved": 0,
+          "agency": 0,
+          "review": 2
+        },
+        "reviewed": {
+          "total": 2,
+          "closed": 0,
+          "unresolved": 2,
+          "resolved": 0,
+          "agency": 0,
+          "review": 2
+        }
+      }
+    ]
+  },
+  "hybrid": {
+    "summary": {
+      "precision": 0.9186507936507936,
+      "recall": 0.9603174603174603,
+      "median_ms": 20.07,
+      "max_ms": 60.11,
+      "inspected": 61,
+      "added": 3,
+      "removed": 7,
+      "exact": 63,
+      "mae": 0.16666666666666666
+    },
+    "runs": [
+      {
+        "question": "How many leak complaints at 12 Reed Road?",
+        "filters": {
+          "address": "12 reed road",
+          "query": "leak"
+        },
+        "expected": [
+          1,
+          5
+        ],
+        "found": [
+          1,
+          5
+        ],
+        "ms": 27.85,
+        "precision": 1.0,
+        "recall": 1.0,
+        "exact": 6,
+        "error": 0,
+        "removed": 0,
+        "added": [],
+        "counts": {
+          "total": 2,
+          "closed": 1,
+          "unresolved": 2,
+          "resolved": 0,
+          "agency": 0,
+          "review": 1
+        },
+        "reviewed": {
+          "total": 2,
+          "closed": 1,
+          "unresolved": 2,
+          "resolved": 0,
+          "agency": 0,
+          "review": 1
+        }
+      },
+      {
+        "question": "Show leak complaints",
+        "filters": {
+          "query": "leak"
+        },
+        "expected": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8
+        ],
+        "found": [
+          1,
+          7,
+          3,
+          2,
+          5,
+          6,
+          8,
+          4
+        ],
+        "ms": 60.11,
+        "precision": 0.75,
+        "recall": 1.0,
+        "exact": 3,
+        "error": 6,
+        "removed": 2,
+        "added": [],
+        "counts": {
+          "total": 8,
+          "closed": 1,
+          "unresolved": 8,
+          "resolved": 0,
+          "agency": 1,
+          "review": 7
+        },
+        "reviewed": {
+          "total": 6,
+          "closed": 1,
+          "unresolved": 6,
+          "resolved": 0,
+          "agency": 1,
+          "review": 5
+        }
+      },
+      {
+        "question": "Which buildings have the most mold complaints?",
+        "filters": {
+          "query": "mold"
+        },
+        "expected": [
+          5,
+          9,
+          10,
+          12,
+          13,
+          14,
+          16
+        ],
+        "found": [
+          5,
+          11,
+          10,
+          9,
+          13,
+          14,
+          12,
+          16
+        ],
+        "ms": 20.33,
+        "precision": 0.875,
+        "recall": 1.0,
+        "exact": 3,
+        "error": 3,
+        "removed": 1,
+        "added": [],
+        "counts": {
+          "total": 8,
+          "closed": 2,
+          "unresolved": 7,
+          "resolved": 1,
+          "agency": 1,
+          "review": 6
+        },
+        "reviewed": {
+          "total": 7,
+          "closed": 2,
+          "unresolved": 6,
+          "resolved": 1,
+          "agency": 1,
+          "review": 5
+        }
+      },
+      {
+        "question": "Monthly trends for trash cases",
+        "filters": {
+          "query": "trash"
+        },
+        "expected": [
+          17,
+          18,
+          20,
+          21,
+          22,
+          23,
+          24
+        ],
+        "found": [
+          18,
+          17,
+          21,
+          19,
+          23,
+          24,
+          20
+        ],
+        "ms": 20.11,
+        "precision": 0.8571428571428571,
+        "recall": 0.8571428571428571,
+        "exact": 6,
+        "error": 0,
+        "removed": 1,
+        "added": [
+          22
+        ],
+        "counts": {
+          "total": 7,
+          "closed": 1,
+          "unresolved": 6,
+          "resolved": 1,
+          "agency": 2,
+          "review": 6
+        },
+        "reviewed": {
+          "total": 7,
+          "closed": 1,
+          "unresolved": 6,
+          "resolved": 1,
+          "agency": 2,
+          "review": 6
+        }
+      },
+      {
+        "question": "Show noise cases by building",
+        "filters": {
+          "query": "noise"
+        },
+        "expected": [
+          25,
+          26,
+          28,
+          29,
+          30,
+          32
+        ],
+        "found": [
+          25,
+          27,
+          26,
+          30,
+          29,
+          31
+        ],
+        "ms": 18.69,
+        "precision": 0.6666666666666666,
+        "recall": 0.6666666666666666,
+        "exact": 6,
+        "error": 0,
+        "removed": 2,
+        "added": [
+          28,
+          32
+        ],
+        "counts": {
+          "total": 6,
+          "closed": 2,
+          "unresolved": 5,
+          "resolved": 1,
+          "agency": 0,
+          "review": 4
+        },
+        "reviewed": {
+          "total": 6,
+          "closed": 2,
+          "unresolved": 5,
+          "resolved": 1,
+          "agency": 0,
+          "review": 4
+        }
+      },
+      {
+        "question": "Count pest complaints",
+        "filters": {
+          "query": "pest"
+        },
+        "expected": [
+          13,
+          21,
+          33,
+          34,
+          36,
+          37,
+          38
+        ],
+        "found": [
+          34,
+          13,
+          33,
+          35,
+          38,
+          21,
+          36,
+          37
+        ],
+        "ms": 20.03,
+        "precision": 0.875,
+        "recall": 1.0,
+        "exact": 3,
+        "error": 3,
+        "removed": 1,
+        "added": [],
+        "counts": {
+          "total": 8,
+          "closed": 1,
+          "unresolved": 8,
+          "resolved": 0,
+          "agency": 0,
+          "review": 2
+        },
+        "reviewed": {
+          "total": 7,
+          "closed": 0,
+          "unresolved": 7,
+          "resolved": 0,
+          "agency": 0,
+          "review": 2
+        }
+      },
+      {
+        "question": "Show closed noise cases",
+        "filters": {
+          "status": "closed",
+          "query": "noise"
+        },
+        "expected": [
+          25,
+          30
+        ],
+        "found": [
+          25,
+          30
+        ],
+        "ms": 16.91,
+        "precision": 1.0,
+        "recall": 1.0,
+        "exact": 6,
+        "error": 0,
+        "removed": 0,
+        "added": [],
+        "counts": {
+          "total": 2,
+          "closed": 2,
+          "unresolved": 1,
+          "resolved": 1,
+          "agency": 0,
+          "review": 0
+        },
+        "reviewed": {
+          "total": 2,
+          "closed": 2,
+          "unresolved": 1,
+          "resolved": 1,
+          "agency": 0,
+          "review": 0
+        }
+      },
+      {
+        "question": "Show unresolved mold complaints at Cedar Court East",
+        "filters": {
+          "address": "cedar court east",
+          "unresolved": "1",
+          "query": "mold"
+        },
+        "expected": [
+          12,
+          16
+        ],
+        "found": [
+          12,
+          16
+        ],
+        "ms": 28.12,
+        "precision": 1.0,
+        "recall": 1.0,
+        "exact": 6,
+        "error": 0,
+        "removed": 0,
+        "added": [],
+        "counts": {
+          "total": 2,
+          "closed": 0,
+          "unresolved": 2,
+          "resolved": 0,
+          "agency": 1,
+          "review": 2
+        },
+        "reviewed": {
+          "total": 2,
+          "closed": 0,
+          "unresolved": 2,
+          "resolved": 0,
+          "agency": 1,
+          "review": 2
+        }
+      },
+      {
+        "question": "Show new pest cases from 2025-01-08 to 2025-01-12",
+        "filters": {
+          "start": "2025-01-08",
+          "end": "2025-01-12",
+          "status": "new",
+          "query": "pest"
+        },
+        "expected": [
+          33,
+          34,
+          36,
+          37,
+          38
+        ],
+        "found": [
+          34,
+          33,
+          38,
+          36,
+          37
+        ],
+        "ms": 22.64,
+        "precision": 1.0,
+        "recall": 1.0,
+        "exact": 6,
+        "error": 0,
+        "removed": 0,
+        "added": [],
+        "counts": {
+          "total": 5,
+          "closed": 0,
+          "unresolved": 5,
+          "resolved": 0,
+          "agency": 0,
+          "review": 0
+        },
+        "reviewed": {
+          "total": 5,
+          "closed": 0,
+          "unresolved": 5,
+          "resolved": 0,
+          "agency": 0,
+          "review": 0
+        }
+      },
+      {
+        "question": "Count cases with overdue agency follow-ups",
+        "filters": {
+          "agency": "1"
+        },
+        "expected": [
+          6,
+          12,
+          18,
+          24
+        ],
+        "found": [
+          6,
+          12,
+          18,
+          24
+        ],
+        "ms": 15.45,
+        "precision": 1.0,
+        "recall": 1.0,
+        "exact": 6,
+        "error": 0,
+        "removed": 0,
+        "added": [],
+        "counts": {
+          "total": 4,
+          "closed": 0,
+          "unresolved": 4,
+          "resolved": 0,
+          "agency": 4,
+          "review": 4
+        },
+        "reviewed": {
+          "total": 4,
+          "closed": 0,
+          "unresolved": 4,
+          "resolved": 0,
+          "agency": 4,
+          "review": 4
+        }
+      },
+      {
+        "question": "Cases with neglected reviews at Cedar Court",
+        "filters": {
+          "review": "1",
+          "address": "cedar court"
+        },
+        "expected": [
+          3,
+          7,
+          11,
+          19,
+          23,
+          27,
+          31
+        ],
+        "found": [
+          3,
+          7,
+          11,
+          19,
+          23,
+          27,
+          31
+        ],
+        "ms": 12.8,
+        "precision": 1.0,
+        "recall": 1.0,
+        "exact": 6,
+        "error": 0,
+        "removed": 0,
+        "added": [],
+        "counts": {
+          "total": 7,
+          "closed": 0,
+          "unresolved": 7,
+          "resolved": 0,
+          "agency": 0,
+          "review": 7
+        },
+        "reviewed": {
+          "total": 7,
+          "closed": 0,
+          "unresolved": 7,
+          "resolved": 0,
+          "agency": 0,
+          "review": 7
+        }
+      },
+      {
+        "question": "Cases assigned to test_intel",
+        "filters": {
+          "staff": "1"
+        },
+        "expected": [
+          2,
+          7
+        ],
+        "found": [
+          2,
+          7
+        ],
+        "ms": 13.23,
+        "precision": 1.0,
+        "recall": 1.0,
+        "exact": 6,
+        "error": 0,
+        "removed": 0,
+        "added": [],
+        "counts": {
+          "total": 2,
+          "closed": 0,
+          "unresolved": 2,
+          "resolved": 0,
+          "agency": 0,
+          "review": 2
+        },
+        "reviewed": {
+          "total": 2,
+          "closed": 0,
+          "unresolved": 2,
+          "resolved": 0,
+          "agency": 0,
+          "review": 2
+        }
+      }
+    ]
+  }
+}

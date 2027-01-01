@@ -1,4 +1,4 @@
-﻿.discovery {
+.discovery {
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -116,3 +116,19 @@
 }
 
 .discovery-search select { width: auto; padding: 12px; }
+
+.discovery form + form { margin-top: 14px; border-top: 1px solid var(--line); }
+.breakdowns { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr)); gap:14px; margin:18px 0; }
+.breakdowns section { padding:16px; background:white; border:1px solid var(--line); border-radius:8px; max-height:250px; overflow:auto; }
+.breakdowns h3 { font-size:15px; margin:0 0 12px; }
+.breakdowns section div { display:flex;justify-content:space-between;gap:12px;padding:6px 0; border-top:1px solid var(--line); }
+.discovery summary { cursor:pointer; color:var(--teal); margin:12px 0; }
+.finding { padding:20px; margin-top:16px; }
+.finding h2 { margin:0 0 12px; }
+.finding article { border-top:1px solid var(--line); padding:14px 0; }
+.finding article label { display:flex; flex-direction:row; align-items:center; gap:8px; margin-bottom:6px; }
+.finding input[type=checkbox] { width:18px; height:18px; min-height:0; accent-color:var(--teal); }
+.finding fieldset { border:0; padding:0; min-width:0; }
+.finding fieldset label { margin:12px 0; }
+.finding .discovery-tools { align-items:end; margin-bottom:12px; }
+.finding label, .finding select { max-width:100%; }

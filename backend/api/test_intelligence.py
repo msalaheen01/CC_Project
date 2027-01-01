@@ -57,7 +57,7 @@ class IntelligenceTests(APITestCase):
                            lexical(terms("cold rooms"), "Cold", "none")[0])
         self.person.addresses.create(address_line_1="7 Hill Road", valid_from=self.now.date(),
                                      city="Bay", state="NY", postal_code="00000")
-        self.assertEqual(self.search(address="7 Hill Rd")["counts"]["total"], 2)
+        self.assertEqual(self.search(address="7 Hill Rd", location="residence")["counts"]["total"], 2)
         self.assertEqual(self.search(query="Hill")["counts"]["total"], 0)
 
     def test_denied_records_have_no_effect(self):

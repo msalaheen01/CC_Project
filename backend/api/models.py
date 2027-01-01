@@ -1,4 +1,4 @@
-﻿from django.db import models
+from django.db import models
 from django.utils import timezone
 
 from cases.models import Case, CaseFlag, CaseOwnership, CaseTask, StaffProfile
@@ -73,3 +73,20 @@ class LetterEvent(models.Model):
     comment = models.TextField(blank=True)
     version = models.PositiveIntegerField()
     snapshot = models.JSONField()
+
+
+class Finding(models.Model):
+    creator = models.ForeignKey("auth.User", models.PROTECT, related_name="+")
+    reviewer = models.ForeignKey("auth.User", models.PROTECT, related_name="+")
+    created = models.DateTimeField(default=timezone.now)
+    reviewed = models.DateTimeField(null=True)
+    question = models.TextField(blank=True)
+    filters = models.JSONField()
+    method = models.CharField(max_length=32)
+    candidates = models.JSONField()
+    added = models.JSONField(default=list)
+    excluded = models.JSONField(default=list)
+    notes = models.TextField(blank=True)
+    revision = models.PositiveIntegerField(default=1)
+    snapshot = models.JSONField(default=dict)
+    fingerprint = models.CharField(max_length=64)

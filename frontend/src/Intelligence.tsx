@@ -1,6 +1,7 @@
 ﻿import { useEffect, useState } from 'react'
 import { api } from './api'
 import { label, msg } from './helpers'
+import { Breakdown, Findings } from './Findings'
 import './intelligence.css'
 
 type Search = Record<string, string>
@@ -14,6 +15,7 @@ type Hit = {
   opened: string
   closed: string | null
   outcome: string
+  location: string
   reasons: string[]
   agency_due: boolean
   review_due: boolean
@@ -27,6 +29,9 @@ const counters = {
   review: 'CARE review due',
 }
 type Page = {
+  token: string
+  definitions: string
+  groups: Record<string,[string,number][]>
   mode: string
   warning: string
   rows: Hit[]
@@ -45,6 +50,16 @@ export default function Intelligence({
   search: Search
   submit: (s: Search) => void
 }) {
+  const [question, ask] = useState(search.question ?? '')
+  const [clarify, explain] = useState('')
+  async function interpret() {
+    try {
+      const result = await api<{filters:Search}>('intelligence/question/', {question})
+      explain('')
+      toggle(true)
+      run({...result.filters, question, mode:draft.mode ?? ''})
+    } catch(e) { explain(msg(e)) }
+  }
   const [draft, edit] = useState(search)
   const [expanded, toggle] = useState(
     Object.keys(search).some((k) => !['page', 'query', 'mode'].includes(k)),
@@ -72,7 +87,7 @@ export default function Intelligence({
     edit(values)
     submit(values)
   }
-  const selected = Object.keys(search).filter((k) => !['page', 'query', 'mode'].includes(k)).length
+  const selected = Object.keys(search).filter((k) => !['page', 'query', 'mode', 'question'].includes(k)).length
   const options = (values: Search = {}) =>
     Object.entries(values).map(([id, name]) => (
       <option key={id} value={id}>
@@ -82,7 +97,16 @@ export default function Intelligence({
   return (
     <div className="discovery">
       <h1>Case Intelligence</h1>
-      <p>Find related issues across the cases you can access.</p>
+      <form className="panel" onSubmit={e=>{e.preventDefault(); void interpret()}}>
+        <label htmlFor="ask">Ask about accessible cases</label>
+        <div className="discovery-search">
+          <input id="ask" required maxLength={320} value={question} onChange={e=>ask(e.target.value)}
+            placeholder="Show unresolved heating complaints from the last three months"/>
+          <button className="primary">Interpret question</button>
+        </div>
+        <small>Starts a new search. Check the topic and filters below. Exact category names select the recorded category.</small>
+        {clarify && <p role="alert">{clarify} Previous results remain below.</p>}
+      </form>
       <form
         className="panel"
         onSubmit={(e) => {
@@ -113,7 +137,7 @@ export default function Intelligence({
             {expanded ? 'Hide filters' : 'Filters'}
             {selected ? ' (' + selected + ')' : ''}
           </button>
-          <button type="button" onClick={() => run({})}>
+          <button type="button" onClick={() => {ask(''); explain(''); run({})}}>
             Clear search
           </button>
           <small>
@@ -133,6 +157,13 @@ export default function Intelligence({
             <label>
               Case number
               <input {...field('number')} />
+            </label>
+            <label>
+              Location source
+              <select {...field('location')}>
+                <option value="">Issue location (exact)</option>
+                <option value="residence">Constituent residence</option>
+              </select>
             </label>
             <label>
               Building or address
@@ -162,6 +193,8 @@ export default function Intelligence({
                 {options(reply?.data?.staff)}
               </select>
             </label>
+            {Object.entries({agency:'Agency follow-up overdue', review:'CARE review due', unresolved:'Open or unresolved'}).map(([k,v])=>
+              <label key={k}>{v}<select {...field(k)}><option value="">Any</option><option value="1">Yes</option></select></label>)}
             <label>
               Opened from
               <input type="date" {...field('start')} />
@@ -182,6 +215,17 @@ export default function Intelligence({
       {data && (
         <>
           {data.warning && <p role="alert">{data.warning}</p>}
+          <h2>Preliminary search results</h2>
+          {search.question && <p>Original question / {search.question}</p>}
+          <div className="discovery-line">
+            {Object.entries(search).filter(([k])=>!['question','mode','page','query'].includes(k)).map(([k,v])=>
+              <span className="discovery-hit" key={k}>
+                {k==='address' ? (search.location==='residence'?'Residence':'Issue location') : label(k)} / {
+                  k==='staff' ? (v==='0'?'Unassigned':data.staff[v]??v) :
+                  k==='category' ? data.categories[v]??v :
+                  ['review','agency','unresolved'].includes(k) ? 'Yes' : v}
+              </span>)}
+          </div>
           <div className="discovery-heading">
             <h2>
               {search.query
@@ -204,12 +248,14 @@ export default function Intelligence({
             ))}
           </div>
           <small>
-            Counts cover all matching records, not every real-world incident. Open or unresolved includes
+            These are preliminary counts of case records. People, households and incidents may appear more than once. Open or unresolved includes
             new, open, partially resolved and unresolved cases. Closure alone does not establish
             resolution.{' '}
             {data.mode !== 'keyword' &&
               'Similarity is a ranking signal, not a probability. Check the underlying records.'}
           </small>
+          <Breakdown stats={data}/>
+          <Findings key={data.token} token={data.token} counters={counters} search={search}/>
           <div className="panel discovery-list">
             {!data.rows.length && (
               <p role="status">No matching cases. Try a shorter phrase or clear a filter.</p>
@@ -219,7 +265,7 @@ export default function Intelligence({
                 <div className="discovery-line">
                   <a href={'#cases/' + r.id}>{r.number}</a>
                   <span className={'badge ' + r.status}>{label(r.status)}</span>
-                  <span>{r.category}</span>
+                  <span>{r.category}</span><span>{r.location}</span>
                   {r.outcome && <strong>{label(r.outcome)}</strong>}
                   <small>
                     Opened {r.opened}
