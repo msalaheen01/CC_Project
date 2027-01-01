@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Workflow } from './Workflow'
 import { CaseLetters } from './Letters'
+import { confirmLetterExit } from './letterNavigation'
 import { CaseMessages } from './Messages'
 import type { Dependency } from './workflowTypes'
 import type { Activity, Case, Context, Event, Ownership, Page, Person, Ref } from './types'
@@ -267,6 +268,7 @@ function ActivityForm({ id, done, cancel }: { id: string; done: () => void; canc
       submit="Save activity"
       cancel={cancel}
       save={async (fields) => {
+        if (!confirmLetterExit()) return
         await api('activities/', { ...fields, case: id })
         done()
       }}
@@ -397,6 +399,7 @@ export function Workspace({ id, user, catalog }: Context & { id: string }) {
                 submit={'Confirm ' + action}
                 cancel={cancel}
                 save={async (fields) => {
+                  if (!confirmLetterExit()) return
                   await api(url + action + '/', fields)
                   if (action === 'assign' && user.role === 'liaison' && Number(fields.staff) !== user.staff) {
                     go('cases')

@@ -114,8 +114,8 @@ class LetterTests(APITestCase):
         self.act("Finalize", 400)
         c["confirmed"] = True
         self.act("Save", content=c)
-        dec = datetime(2026, 12, 31, 23, 59, tzinfo=timezone.utc)
-        jan = datetime(2027, 1, 1, tzinfo=timezone.utc)
+        dec = datetime(2027, 1, 1, 4, 59, tzinfo=timezone.utc)
+        jan = datetime(2027, 1, 1, 5, tzinfo=timezone.utc)
         Letter.objects.filter(pk=self.l.pk).update(created=dec)
         with patch("django.utils.timezone.now", return_value=jan):
             self.act("Finalize")
@@ -140,6 +140,34 @@ class LetterTests(APITestCase):
         self.assertEqual(counts("2027-02")["Finalized YTD"], 1)
         self.assertEqual(counts("2028-01")["Finalized YTD"], 0)
 
+    def test_summer_midnight_and_prior_outstanding(self):
+        before = datetime(2026, 7, 1, 3, 59, tzinfo=timezone.utc)
+        midnight = datetime(2026, 7, 1, 4, tzinfo=timezone.utc)
+        Letter.objects.filter(pk=self.l.pk).update(created=before)
+        with patch("django.utils.timezone.now", return_value=before):
+            june = self.client.get("/api/letters/?q=TKL-02").json()
+            self.assertEqual(june["counts"]["Outstanding drafts"], 1)
+        with patch("django.utils.timezone.now", return_value=midnight):
+            july = self.client.get("/api/letters/?q=TKL-02").json()
+            self.assertEqual(july["counts"]["Outstanding drafts"], 0)
+            self.assertEqual(july["counts"]["Outstanding (all dates)"], 1)
+            self.assertFalse(july["rows"])
+        self.act("Submit")
+        pending = self.client.get("/api/letters/?q=TKL-02&month=2026-07&all=outstanding").json()
+        self.assertEqual(pending["counts"]["Outstanding (all dates)"], 1)
+        self.assertEqual([r["id"] for r in pending["rows"]], [self.l.pk])
+        self.assertEqual(pending["rows"][0]["state"], "In review")
+        self.act("Withdraw")
+        self.close()
+        with patch("django.utils.timezone.now", return_value=midnight):
+            self.act("Finalize")
+        self.assertEqual(self.client.get("/api/letters/?q=TKL-02&month=2026-07").json()[
+            "counts"]["First finalized"], 1)
+        self.assertFalse(self.client.get("/api/letters/?q=TKL-02&all=outstanding").json()["rows"])
+        self.act("Correct")
+        self.assertEqual(self.client.get("/api/letters/?q=TKL-02").json()["counts"][
+            "Outstanding (all dates)"], 1)
+
     def test_access(self):
         self.act("Submit")
         self.client.force_authenticate(self.lead)
@@ -163,7 +191,7 @@ class LetterTests(APITestCase):
         call_command("seed_letters")
         log = self.client.get("/api/letters/").json()
         self.assertEqual(len(log["rows"]), 5)
-        self.assertEqual(list(log["counts"].values()), [5, 2, 1, 2, 2])
+        self.assertEqual(list(log["counts"].values()), [5, 2, 1, 2, 2, 3])
         self.assertEqual(len(self.client.get("/api/letters/?state=In+review").json()["rows"]), 1)
         self.url = f"/api/letters/{Letter.objects.get(case__case_number='TKL-03').pk}/"
         self.assertIn("outcome remains unconfirmed", self.word()[1])

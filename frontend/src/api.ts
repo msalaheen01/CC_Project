@@ -19,9 +19,11 @@ export async function api<T>(
   path: string,
   body?: unknown,
   method = body === undefined ? 'GET' : 'POST',
+  signal?: AbortSignal,
 ): Promise<T> {
   const response = await fetch('/api/' + path, {
     method,
+    signal,
     credentials: 'same-origin',
     cache: 'no-store',
     headers: method === 'GET' ? {} : { 'Content-Type': 'application/json', 'X-CSRFToken': token },

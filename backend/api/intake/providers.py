@@ -1,6 +1,5 @@
-﻿import base64
+import base64
 import io
-import json
 import logging
 import math
 import os
@@ -9,7 +8,8 @@ import subprocess
 
 from PIL import Image, ImageOps
 
-from .contract import MARKS, REGIONS, TEMPLATE, WIRE, unique
+from .contract import MARKS, REGIONS, TEMPLATE, WIRE
+from ..structured_ai import ProviderError, parse_output, request_output
 
 MODEL = "gpt-5.4-mini-2026-03-17"
 VERSION = "full-page/1"
@@ -106,22 +106,12 @@ def vision(png, meta, *, synthetic):
     previous = logging.root.manager.disable
     logging.disable(logging.CRITICAL)
     try:
-        import httpx2
-        import openai
-
         url = "data:image/png;base64," + base64.b64encode(png).decode("ascii")
-        with openai.OpenAI(base_url="https://api.openai.com/v1", timeout=60,
-                           max_retries=0, http_client=httpx2.Client(
-                               trust_env=False, follow_redirects=False)) as client:
-            response = client.responses.create(
-                model=model, instructions=PROMPT, store=False, max_output_tokens=4096,
-                input=[{"role": "user", "content": [
-                    {"type": "input_image", "image_url": url, "detail": "high"}]}],
-                text={"format": {"type": "json_schema", "name": "intake_v1",
-                                 "schema": WIRE, "strict": True}})
-    except Exception as exc:
-        raise Failure("timeout" if type(exc).__name__ == "APITimeoutError"
-                      else "api_failure") from None
+        response = request_output(
+            model=model, instructions=PROMPT, timeout=60, limit=4096, schema=WIRE,
+            name="intake_v1", content={"type": "input_image", "image_url": url, "detail": "high"})
+    except ProviderError as exc:
+        raise Failure(str(exc)) from None
     finally:
         logging.disable(previous)
     meta["model"] = response.model or model
@@ -132,15 +122,10 @@ def vision(png, meta, *, synthetic):
         meta["tokens"] = dict(input=i, cached=c, output=o)
         if meta["model"] == MODEL and c is not None and 0 <= c <= i:
             meta["usd"] = round(((i-c)*.75 + c*.075 + o*4.50)/1_000_000, 10)
-    if response.status != "completed":
-        raise Failure("incomplete")
-    parts = [p for message in response.output if message.type == "message"
-             for p in message.content]
-    if any(p.type == "refusal" for p in parts):
-        raise Failure("refusal")
-    if len(parts) != 1 or parts[0].type != "output_text":
-        raise Failure("invalid_output")
-    return json.loads(parts[0].text, object_pairs_hook=unique)
+    try:
+        return parse_output(response)
+    except ProviderError as exc:
+        raise Failure(str(exc)) from None
 
 
 PROVIDERS = {"manual": ("manual", lambda data, meta, *, synthetic: data), "mock": ("none", mock),

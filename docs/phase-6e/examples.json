@@ -1,0 +1,121 @@
+[
+  {
+    "id": "L01",
+    "scenario": "Heating repair",
+    "issue": "a heating outage",
+    "modules": {
+      "Agency outreach": "We asked the housing office for an inspection.",
+      "Assistance provided": "We relayed the inspection schedule."
+    },
+    "outcome": "Constituent confirmed",
+    "instructions": "The resident confirmed the heat is back. Do not credit staff for repairs.",
+    "disabled": []
+  },
+  {
+    "id": "L02",
+    "scenario": "Inspection follow-up",
+    "issue": "a delayed sidewalk inspection",
+    "modules": {
+      "Agency outreach": "We requested a site visit.",
+      "Staff follow-ups": "We followed up twice. No appointment date was provided."
+    },
+    "outcome": "Assistance only",
+    "instructions": "Emphasize our follow-up efforts. No scheduling promise.",
+    "disabled": []
+  },
+  {
+    "id": "L03",
+    "scenario": "Management",
+    "issue": "access to a community room",
+    "modules": {
+      "Management coordination": "We asked the site manager to clarify the access procedure."
+    },
+    "outcome": "Assistance only",
+    "instructions": "Use simpler language. No access approval was promised.",
+    "disabled": []
+  },
+  {
+    "id": "L04",
+    "scenario": "Benefits",
+    "issue": "a benefit renewal",
+    "modules": {
+      "Assistance provided": "We explained the checklist and helped organize the supporting documents."
+    },
+    "outcome": "Assistance only",
+    "instructions": "Do not imply approval or submission.",
+    "disabled": []
+  },
+  {
+    "id": "L05",
+    "scenario": "Referral",
+    "issue": "finding tenant advice",
+    "modules": {
+      "Referrals and appointments": "We shared a housing clinic's intake hours."
+    },
+    "outcome": "Referral or information",
+    "instructions": "Keep the outcome to one sentence. No appointment was booked.",
+    "disabled": []
+  },
+  {
+    "id": "L06",
+    "scenario": "Agency report",
+    "issue": "a broken path light",
+    "modules": {
+      "Agency outreach": "We notified the lighting office.",
+      "Staff follow-ups": "The agency reported replacing the bulb."
+    },
+    "outcome": "Agency reported",
+    "instructions": "Attribute the repair to the agency report. No independent confirmation.",
+    "disabled": []
+  },
+  {
+    "id": "L07",
+    "scenario": "Minimal role",
+    "issue": "finding a public schedule",
+    "modules": {
+      "Assistance provided": "We shared a timetable."
+    },
+    "outcome": "Referral or information",
+    "instructions": "Make this shorter. No advocacy or coordination.",
+    "disabled": []
+  },
+  {
+    "id": "L08",
+    "scenario": "Multiple steps",
+    "issue": "access to a shuttle stop",
+    "modules": {
+      "Agency outreach": "We requested an accessibility review.",
+      "Management coordination": "We discussed the request with the route manager.",
+      "Staff follow-ups": "We asked for an update twice.",
+      "Referrals and appointments": "We shared the alternate route map."
+    },
+    "outcome": "Assistance only",
+    "instructions": "Make this sound less repetitive. Do not claim the route changed.",
+    "disabled": []
+  },
+  {
+    "id": "L09",
+    "scenario": "Missing outcome",
+    "issue": "a permit inquiry",
+    "modules": {
+      "Agency outreach": "We forwarded a question about the permit process."
+    },
+    "outcome": "",
+    "instructions": "No outcome supplied. Leave the outcome blank.",
+    "disabled": []
+  },
+  {
+    "id": "L10",
+    "scenario": "Exclusion",
+    "issue": "a missed collection",
+    "modules": {
+      "Management coordination": "We discussed the route with management.",
+      "Staff follow-ups": "We asked the collection office to check the route."
+    },
+    "outcome": "Assistance only",
+    "instructions": "Do not mention management.",
+    "disabled": [
+      "Management coordination"
+    ]
+  }
+]

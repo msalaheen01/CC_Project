@@ -266,3 +266,7 @@ See the [fictional intake benchmark](docs/phase-6b/README.md) and [cloud API dec
 ## Phase 6D
 
 Open **Thank-You Letters** inside a case or **TKL Log** in the sidebar. Follow the [setup and acceptance walkthrough](docs/phase-6d/README.md) to install the Word dependency, migrate and load five fictional examples. See the [verification report](docs/phase-6d/verification.md).
+
+## Phase 6E
+
+[Optional writing assistance](docs/phase-6e/README.md) is off by default. Use the local mock for the [acceptance walkthrough](docs/phase-6e/README.md#manual-walkthrough). No key is needed for the existing letter workflow. [Evaluation materials](docs/phase-6e/evaluation.md) and [verification report](docs/phase-6e/verification.md) are available.

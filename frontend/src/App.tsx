@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import Mail from './Mail'
 import { LetterLog } from './Letters'
+import { confirmLetterExit } from './letterNavigation'
 import Messages, { MessageCount } from './Messages'
 import Followups from './Followups'
 import Evaluation from './Evaluation'
@@ -159,7 +160,11 @@ export default function App() {
   })
   useEffect(() => {
     let active = true
-    const route = () => {
+    const route = (event: HashChangeEvent) => {
+      if (!confirmLetterExit()) {
+        history.replaceState(history.state, '', event.oldURL)
+        return
+      }
       setPath(location.hash.slice(1))
       window.scrollTo(0, 0)
     }
@@ -210,6 +215,7 @@ export default function App() {
     )
   const area = path.split('/')[0] || 'dashboard'
   const logout = async () => {
+    if (!confirmLetterExit()) return
     try {
       await api('session/', undefined, 'DELETE')
       setNotice('')

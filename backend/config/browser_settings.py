@@ -9,3 +9,5 @@ DATABASES = {
         "TEST": {"NAME": BASE_DIR / f"browser-{uuid4().hex}.sqlite3"},
     }
 }
+
+TKL_PROVIDER = "mock"

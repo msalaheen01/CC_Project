@@ -3,6 +3,7 @@ import re
 from copy import deepcopy
 from datetime import date
 from io import BytesIO
+from zoneinfo import ZoneInfo
 
 from django.db import transaction
 from django.db.models import Q
@@ -16,6 +17,7 @@ from rest_framework.views import APIView
 from .access import visible_cases
 from .models import Letter
 
+REPORT_ZONE = ZoneInfo("America/New_York")
 MODULES = ["Agency outreach", "Management coordination", "Staff follow-ups",
            "Referrals and appointments", "Assistance provided", "Additional details"]
 OUTCOMES = {
@@ -34,7 +36,7 @@ def name(user):
 def initial(case):
     p = case.primary_constituent
     recipient = f"{p.first_name} {p.last_name}"
-    today = timezone.localdate()
+    today = timezone.localdate(timezone=REPORT_ZONE)
     addr = p.addresses.filter(valid_from__lte=today).filter(
         Q(valid_until=None) | Q(valid_until__gte=today)).order_by("-is_primary", "-valid_from").first()
     address = "\n".join(filter(None, [addr.address_line_1, addr.address_line_2,
@@ -110,7 +112,7 @@ def change(letter, user, manager, data):
         letter.version += 1
         letter.state, letter.review = "Draft", "Optional"
         letter.content["confirmed"] = False
-        letter.content["date"] = timezone.localdate().isoformat()
+        letter.content["date"] = timezone.localdate(timezone=REPORT_ZONE).isoformat()
     elif action == "Save":
         require(state in ("Draft", "Changes requested", "Approved"), "Return to draft before editing.")
         c = data.get("content")
@@ -185,10 +187,12 @@ def summary(l):
 
 
 def detail(l, request):
+    from .letter_writing import provider
+
     history = [dict(action=e.action, by=name(e.actor), at=e.at, comment=e.comment, version=e.version)
                for e in l.events.select_related("actor").order_by("-pk")]
     submitter = l.events.filter(action="Submit").order_by("-pk").values_list("actor_id", flat=True).first()
-    return {**summary(l), "content": l.content, "history": history,
+    return {**summary(l), "writing": provider(), "content": l.content, "history": history,
             "can_review": request.role != "liaison" and request.user.pk not in (l.author_id, submitter)}
 
 
@@ -224,7 +228,7 @@ class Letters(APIView):
     def log(self, request, qs):
         params = request.query_params
         try:
-            month = date.fromisoformat(params.get("month", timezone.localdate().isoformat()[:7]) + "-01")
+            month = date.fromisoformat(params.get("month", timezone.localdate(timezone=REPORT_ZONE).isoformat()[:7]) + "-01")
         except ValueError:
             raise ValidationError("Choose a month.")
         rows = [summary(l) for l in qs.order_by("created" if params.get("sort") == "old" else "-created")]
@@ -234,18 +238,22 @@ class Letters(APIView):
                     r[k] for k in ("constituent", "number", "category", "staff")).casefold()]
 
         def matches(dt):
-            return dt and timezone.localdate(dt).replace(day=1) == month
+            return dt and timezone.localdate(dt, REPORT_ZONE).replace(day=1) == month
 
         created = [r for r in rows if matches(r["created"])]
         finalized = [r for r in rows if matches(r["finalized"])]
         ytd = [r for r in rows if r["finalized"] and
-               month.replace(month=1) <= timezone.localdate(r["finalized"]).replace(day=1) <= month]
+               month.replace(month=1) <= timezone.localdate(r["finalized"], REPORT_ZONE).replace(day=1) <= month]
         counts = {"Drafts created": len(created), "First finalized": len(finalized),
                   "Awaiting review": sum(r["state"] == "In review" for r in created),
                   "Outstanding drafts": sum(r["state"] in ("Draft", "Changes requested", "Approved")
-                                            for r in created), "Finalized YTD": len(ytd)}
-        return Response(dict(options=options, counts=counts, rows=[
-            r for r in rows if params.get("all") == "1" or matches(r["created"]) or matches(r["finalized"])]))
+                                            for r in created), "Finalized YTD": len(ytd),
+                  "Outstanding (all dates)": sum(r["state"] != "Finalized" for r in rows)}
+        if params.get("all") == "outstanding":
+            rows = [r for r in rows if r["state"] != "Finalized"]
+        elif params.get("all") != "1":
+            rows = [r for r in rows if matches(r["created"]) or matches(r["finalized"])]
+        return Response(dict(options=options, counts=counts, rows=rows))
 
     @transaction.atomic
     def post(self, request, case=None, pk=None, version=None):

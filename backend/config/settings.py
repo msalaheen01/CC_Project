@@ -146,3 +146,9 @@ REST_FRAMEWORK = {
     "PAGE_SIZE": 25,
     "EXCEPTION_HANDLER": "api.errors.handle_exception",
 }
+
+# Independent of intake. Never pass credentials to frontend settings.
+TKL_PROVIDER = os.getenv("TKL_PROVIDER", "off")
+TKL_MODEL = os.getenv("TKL_MODEL", "gpt-5.4-mini-2026-03-17")
+TKL_PAID_APPROVED = os.getenv("TKL_PAID_APPROVED") == "1"
+TKL_FICTIONAL_ONLY = os.getenv("TKL_FICTIONAL_ONLY") == "1"

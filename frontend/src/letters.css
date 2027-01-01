@@ -103,3 +103,15 @@
   margin: 16px 0;
   flex-wrap: wrap;
 }
+
+.tkassist {
+  background: #f0f7f7;
+  border: 1px solid #c8e0de;
+  border-radius: 10px;
+  padding: 16px;
+  margin: 18px 0;
+}
+.tkassist h3 { margin-top: 0; }
+.tkassist .actions { justify-content: flex-start; }
+.tkassist select, .tkassist label { max-width: 100%; }
+.tkoriginal { white-space: pre-wrap; }

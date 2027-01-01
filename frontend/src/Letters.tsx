@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
-import { stamp, msg } from './helpers'
+import { msg } from './helpers'
 import { Load } from './ui'
 import './letters.css'
+import Writing from './Writing'
 
 type Row = {
   id: number
@@ -19,7 +20,7 @@ type Row = {
   finalized: string | null
   serial: number
 }
-type Content = Record<
+export type Content = Record<
   | 'office'
   | 'date'
   | 'recipient'
@@ -40,6 +41,7 @@ type Content = Record<
 type Letter = Row & {
   content: Content
   can_review: boolean
+  writing: 'off' | 'mock' | 'openai'
   history: { action: string; by: string; comment: string; version: number; at: string }[]
 }
 type Sources = {
@@ -48,10 +50,16 @@ type Sources = {
 }
 type Log = { rows: Row[]; options: Record<string, string[]>; counts: Record<string, number> }
 const choices = (items: string[]) => items.map((x) => <option key={x}>{x}</option>)
-const day = (s: string) => s.slice(0, 10)
+const timeZone = 'America/New_York'
+const localDate = new Intl.DateTimeFormat('sv-SE', { timeZone, dateStyle: 'short' })
+const localStamp = new Intl.DateTimeFormat('en-US', {
+  timeZone, dateStyle: 'medium', timeStyle: 'short',
+})
+const day = (s: string) => localDate.format(new Date(s))
+const stamp = (s: string) => localStamp.format(new Date(s)) + ' ET'
 
 export function LetterLog() {
-  const [month] = useState(() => new Date().toISOString().slice(0, 7))
+  const [month] = useState(() => localDate.format(new Date()).slice(0, 7))
   const [filters, set] = useState<Record<string, string>>({ month })
   const filter = (k: string) => ({
     value: filters[k] || '',
@@ -83,6 +91,7 @@ export function LetterLog() {
             <select {...filter('all')}>
               <option value="">Created or first finalized in month</option>
               <option value="1">All dates</option>
+              <option value="outstanding">Outstanding (all dates)</option>
             </select>
           </label>
         </div>
@@ -105,15 +114,15 @@ export function LetterLog() {
               <div className="tkcounts">
                 {Object.entries(data.counts).map(([k, v]) => (
                   <div key={k}>
-                    <small>{k}</small>
+                    <small>{k === 'Outstanding drafts' ? 'Outstanding drafts (month)' : k}</small>
                     <strong>{v}</strong>
                   </div>
                 ))}
               </div>
               <small>
-                UTC · Review and outstanding counts show current status for letters created in the
-                selected month. Outstanding includes approved and changes requested. Final totals use
-                first finalization through month end. Filters apply.
+                New York time. Monthly review and outstanding draft counts use the creation month.
+                Outstanding (all dates) includes every unfinished letter, including those in review.
+                Final totals use first finalization. Search and staff, category and status filters apply.
               </small>
               <div className="tkscroll">
                 <table>
@@ -184,9 +193,9 @@ export function CaseLetters({ id, closed }: { id: string; closed: boolean }) {
     <section className="panel pad tkl">
       <div className="bar">
         <h2>Thank-You Letters</h2>
-        <button disabled={busy} onClick={create}>
+        {!selected && <button disabled={busy} onClick={create}>
           Create letter draft
-        </button>
+        </button>}
       </div>
       {error && <p role="alert">{error}</p>}
       <Load<Sources> url={path}>
@@ -242,6 +251,17 @@ function Editor({ initial, sources, closed }: { initial: Letter; sources: Source
     [error, fail] = useState(''),
     [notice, tell] = useState('')
   const dirty = JSON.stringify(l.content) !== JSON.stringify(c)
+  const [proposing, setProposing] = useState(false)
+  const unsaved = dirty || comment.length > 0 || proposing
+  useEffect(() => {
+    if (!unsaved) return
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault()
+      event.returnValue = true
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [unsaved])
   const final = l.state === 'Finalized',
     locked = final || l.state === 'In review'
   const url = 'letters/' + l.id + '/'
@@ -292,7 +312,7 @@ function Editor({ initial, sources, closed }: { initial: Letter; sources: Source
     return (
       <button
         className={action === 'Save' ? 'primary' : ''}
-        disabled={busy || (dirty && !['Save', 'Compose'].includes(action))}
+        disabled={busy || proposing || (dirty && !['Save', 'Compose'].includes(action))}
         onClick={() => act(action)}
       >
         {label}
@@ -322,7 +342,7 @@ function Editor({ initial, sources, closed }: { initial: Letter; sources: Source
     patch({ modules })
   }
   return (
-    <div id="tkeditor">
+    <div id="tkeditor" data-unsaved={unsaved}>
       <div className="tkrow">
         <strong>
           TKL {l.id} · v{l.version} · {l.state}
@@ -386,8 +406,7 @@ function Editor({ initial, sources, closed }: { initial: Letter; sources: Source
             )
           })}
           <p>
-            Changes to modules leave the edited body intact. Regenerate or reconcile it
-            manually before confirming.
+            Use Compose from modules to restore the template body at any time. Module edits leave the body intact until you compose again.
           </p>
           {button('Compose', 'Compose from modules')}
           {input('body', 'Letter body', 7)}
@@ -409,6 +428,8 @@ function Editor({ initial, sources, closed }: { initial: Letter; sources: Source
             </select>
           </label>
           {input('wording', 'Outcome wording', 2)}
+          <Writing mode={l.writing} url={url} serial={l.serial} content={c}
+            onPending={setProposing} onApply={patch} />
           <label className="check">
             <input
               type="checkbox"
